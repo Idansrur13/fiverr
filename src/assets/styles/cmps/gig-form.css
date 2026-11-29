@@ -2,6 +2,12 @@
   margin-block-end: var(--space-lg);
 }
 
+.gig-edit-error {
+  margin-block-end: var(--space-md);
+  font-size: var(--fs-sm);
+  color: var(--clr-error);
+}
+
 .gig-form {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,5 @@
+import { httpService } from './http.service'
 import { storageService } from './storage.service'
-import { userService } from './user.service'
 
 const STORAGE_KEY = 'gigDB'
 const PAGE_SIZE = 12
@@ -7,6 +7,7 @@ const PAGE_SIZE = 12
 export const gigService = {
   query,
   queryPage,
+  querySellerGigs,
   getById,
   save,
   remove,
@@ -71,13 +72,17 @@ function getById(gigId) {
   return storageService.get(STORAGE_KEY, gigId)
 }
 
+function querySellerGigs({ status } = {}) {
+  return httpService.get('seller/gigs', status ? { status } : undefined)
+}
+
 function save(gig) {
-  if (gig.id) return storageService.put(STORAGE_KEY, gig)
-  return storageService.post(STORAGE_KEY, { ...gig, createdAt: Date.now() })
+  if (gig.id) return httpService.put(`gigs/${gig.id}`, gig)
+  return httpService.post('gigs', gig)
 }
 
 function remove(gigId) {
-  return storageService.remove(STORAGE_KEY, gigId)
+  return httpService.delete(`gigs/${gigId}`)
 }
 
 function getDefaultFilter() {
@@ -95,13 +100,21 @@ function getDefaultFilter() {
 function getEmptyGig() {
   return {
     title: '',
-    price: '',
-    daysToMake: 3,
     category: 'graphics-design',
-    images: ['https://picsum.photos/seed/new-gig/800/500'],
     description: '',
-    owner: userService.getLoggedinUser(),
-    reviews: [],
+    tags: [],
+    images: ['https://picsum.photos/seed/new-gig/800/500'],
     status: 'ACTIVE',
+    packages: [
+      {
+        tier: 'BASIC',
+        title: 'Basic',
+        description: '',
+        price: '',
+        daysToMake: 3,
+        revisions: 0,
+        features: [],
+      },
+    ],
   }
 }

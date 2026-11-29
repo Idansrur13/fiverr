@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { gigService } from './gig.service'
+import { httpService } from './http.service'
 import demoGigs from '../data/gigs.json'
 
 const testGigs = [
@@ -86,31 +87,48 @@ describe('gigService', () => {
     it('getById rejects for an unknown id', async () => {
       await expect(gigService.getById('no-such-id')).rejects.toThrow()
     })
+  })
 
-    it('save creates a gig with a new id', async () => {
-      const savedGig = await gigService.save({ title: 'I will draw your portrait', price: 40 })
-      expect(savedGig.id).toBeTruthy()
-      expect(ids(testGigs)).not.toContain(savedGig.id)
-      const gigs = await gigService.query()
-      expect(gigs).toHaveLength(5)
-      expect(await gigService.getById(savedGig.id)).toMatchObject({
-        title: 'I will draw your portrait',
-        price: 40,
-      })
+  describe('seller gigs API', () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
     })
 
-    it('save updates an existing gig', async () => {
-      await gigService.save({ ...testGigs[0], price: 80 })
-      const gig = await gigService.getById('g1')
-      expect(gig.price).toBe(80)
-      expect(gig.title).toBe(testGigs[0].title)
-      expect(await gigService.query()).toHaveLength(4)
+    it('querySellerGigs loads the gigs of the logged in seller', async () => {
+      const sellerGigs = [{ id: 'gig-1', title: 'I will design your logo', status: 'ACTIVE' }]
+      const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue(sellerGigs)
+
+      expect(await gigService.querySellerGigs()).toEqual(sellerGigs)
+      await gigService.querySellerGigs({ status: 'DRAFT' })
+
+      expect(getSpy).toHaveBeenNthCalledWith(1, 'seller/gigs', undefined)
+      expect(getSpy).toHaveBeenNthCalledWith(2, 'seller/gigs', { status: 'DRAFT' })
     })
 
-    it('remove deletes the gig', async () => {
-      await gigService.remove('g3')
-      expect(ids(await gigService.query())).toEqual(['g1', 'g2', 'g4'])
-      await expect(gigService.getById('g3')).rejects.toThrow()
+    it('save creates a new gig with POST /api/gigs', async () => {
+      const gig = { ...gigService.getEmptyGig(), title: 'I will draw your portrait' }
+      const postSpy = vi.spyOn(httpService, 'post').mockResolvedValue({ ...gig, id: 'gig-1' })
+
+      const savedGig = await gigService.save(gig)
+
+      expect(postSpy).toHaveBeenCalledWith('gigs', gig)
+      expect(savedGig.id).toBe('gig-1')
+    })
+
+    it('save updates an existing gig with PUT /api/gigs/:id', async () => {
+      const gig = { ...gigService.getEmptyGig(), id: 'gig-1', title: 'I will draw your portrait' }
+      const putSpy = vi.spyOn(httpService, 'put').mockResolvedValue(gig)
+
+      expect(await gigService.save(gig)).toEqual(gig)
+      expect(putSpy).toHaveBeenCalledWith('gigs/gig-1', gig)
+    })
+
+    it('remove deletes the gig with DELETE /api/gigs/:id', async () => {
+      const deleteSpy = vi.spyOn(httpService, 'delete').mockResolvedValue({ id: 'gig-1' })
+
+      await gigService.remove('gig-1')
+
+      expect(deleteSpy).toHaveBeenCalledWith('gigs/gig-1')
     })
   })
 

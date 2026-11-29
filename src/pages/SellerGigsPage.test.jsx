@@ -5,20 +5,10 @@ import { MemoryRouter, Routes, Route, useParams } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { SellerGigsPage } from './SellerGigsPage'
 import { gigService } from '../services/gig.service'
-import { userService } from '../services/user.service'
 import { store } from '../store/store'
-import { orderService } from '../services/order.service'
+import { SET_GIGS } from '../store/gig.reducer'
 
-const seller = userService.getLoggedinUser()
-const otherSeller = {
-  id: 'u999',
-  fullname: 'Other Seller',
-  imgUrl: 'https://i.pravatar.cc/150?img=12',
-  level: 'LEVEL_1',
-  rating: 4.5,
-}
-
-function makeGig({ id, title, price, status, owner = seller }) {
+function makeGig({ id, title, price, status, ordersCount = 0 }) {
   return {
     id,
     title,
@@ -26,41 +16,22 @@ function makeGig({ id, title, price, status, owner = seller }) {
     daysToMake: 3,
     category: 'graphics-design',
     images: [`https://picsum.photos/seed/${id}/800/500`],
-    description: '',
-    owner,
-    reviews: [],
     status,
-    createdAt: 1768003200000,
-  }
-}
-
-function makeOrder(id, gigId) {
-  return {
-    id,
-    buyer: { id: 'u201', fullname: 'Liam Brooks', imgUrl: '' },
-    seller: { id: seller.id, fullname: seller.fullname, imgUrl: seller.imgUrl },
-    gig: { id: gigId, title: '', imgUrl: '' },
-    price: 45,
-    status: 'PENDING',
-    createdAt: 1768003200000,
-    dueAt: 1768262400000,
+    ordersCount,
   }
 }
 
 const testGigs = [
-  makeGig({ id: 'g1', title: 'I will design your logo', price: 45, status: 'ACTIVE' }),
+  makeGig({
+    id: 'g1',
+    title: 'I will design your logo',
+    price: 45,
+    status: 'ACTIVE',
+    ordersCount: 2,
+  }),
   makeGig({ id: 'g2', title: 'I will build your website', price: 300, status: 'ACTIVE' }),
   makeGig({ id: 'g3', title: 'I will write your blog posts', price: 30, status: 'DRAFT' }),
-  makeGig({
-    id: 'g4',
-    title: 'I will edit your videos',
-    price: 80,
-    status: 'ACTIVE',
-    owner: otherSeller,
-  }),
 ]
-
-const testOrders = [makeOrder('o1', 'g1'), makeOrder('o2', 'g1')]
 
 function EditPageStub() {
   const { gigId } = useParams()
@@ -85,33 +56,40 @@ async function findGigRow(title) {
   return titleLink.closest('tr')
 }
 
-async function getStoredGigIds() {
-  const gigs = await gigService.query()
-  return gigs.map((gig) => gig.id)
-}
-
 describe('SellerGigsPage', () => {
   beforeEach(() => {
-    localStorage.clear()
-    localStorage.setItem('gigDB', JSON.stringify(testGigs))
-    localStorage.setItem('orderDB', JSON.stringify(testOrders))
-    vi.spyOn(orderService, 'query').mockResolvedValue(testOrders)
+    vi.spyOn(gigService, 'querySellerGigs').mockResolvedValue(testGigs)
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('shows only the gigs of the logged in seller', async () => {
+  it('shows the gigs of the logged in seller with their orders count', async () => {
     renderPage()
 
     const logoRow = await findGigRow('I will design your logo')
     expect(screen.getByRole('link', { name: 'I will build your website' })).toBeInTheDocument()
-    expect(screen.queryByText('I will edit your videos')).not.toBeInTheDocument()
 
     expect(logoRow.querySelector('img')).toHaveAttribute('src', testGigs[0].images[0])
     expect(within(logoRow).getByText('$45')).toBeInTheDocument()
     expect(within(logoRow).getByText('2')).toBeInTheDocument()
+    expect(gigService.querySellerGigs).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows an error and no other gigs when the gigs cannot be loaded', async () => {
+    store.dispatch({
+      type: SET_GIGS,
+      gigs: [makeGig({ id: 'g9', title: 'An Explore gig', price: 10, status: 'ACTIVE' })],
+    })
+    gigService.querySellerGigs.mockRejectedValue(new Error('Network Error'))
+    renderPage()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load your gigs, please try again',
+    )
+    expect(screen.queryByText('An Explore gig')).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Active 0' })).toBeInTheDocument()
   })
 
   it('filters gigs by the selected status tab', async () => {
@@ -158,6 +136,7 @@ describe('SellerGigsPage', () => {
 
   it('removes a gig after confirming delete', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const removeSpy = vi.spyOn(gigService, 'remove').mockResolvedValue({ id: 'g1' })
     const user = userEvent.setup()
     renderPage()
 
@@ -165,15 +144,31 @@ describe('SellerGigsPage', () => {
     await user.click(within(logoRow).getByRole('button', { name: 'Delete' }))
 
     expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(removeSpy).toHaveBeenCalledWith('g1')
     await waitFor(() => {
       expect(screen.queryByText('I will design your logo')).not.toBeInTheDocument()
     })
     expect(screen.getByRole('tab', { name: 'Active 1' })).toBeInTheDocument()
-    expect(await getStoredGigIds()).not.toContain('g1')
+  })
+
+  it('keeps the gig and shows an error when delete fails', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.spyOn(gigService, 'remove').mockRejectedValue(new Error('Request failed'))
+    const user = userEvent.setup()
+    renderPage()
+
+    const logoRow = await findGigRow('I will design your logo')
+    await user.click(within(logoRow).getByRole('button', { name: 'Delete' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not delete the gig, please try again',
+    )
+    expect(screen.getByRole('link', { name: 'I will design your logo' })).toBeInTheDocument()
   })
 
   it('keeps the gig when delete is cancelled', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const removeSpy = vi.spyOn(gigService, 'remove')
     const user = userEvent.setup()
     renderPage()
 
@@ -181,8 +176,8 @@ describe('SellerGigsPage', () => {
     await user.click(within(logoRow).getByRole('button', { name: 'Delete' }))
 
     expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(removeSpy).not.toHaveBeenCalled()
     expect(screen.getByRole('link', { name: 'I will design your logo' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Active 2' })).toBeInTheDocument()
-    expect(await getStoredGigIds()).toContain('g1')
   })
 })
