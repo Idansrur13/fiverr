@@ -33,6 +33,10 @@ function renderModal(mode = 'login') {
   return { onClose, user }
 }
 
+async function openEmailStep(user, optionName = 'Continue with email/username') {
+  await user.click(screen.getByRole('button', { name: optionName }))
+}
+
 async function fillLogin(user, { email = 'maya@test.com', password = 'secret123' } = {}) {
   await user.type(screen.getByLabelText('Email'), email)
   await user.type(screen.getByLabelText('Password'), password)
@@ -44,13 +48,69 @@ describe('LoginModal', () => {
     store.dispatch({ type: LOGOUT })
   })
 
-  it('renders the sign in form with email and password', () => {
+  it('renders the first sign in step with the banner and the email option', () => {
     renderModal()
+
     expect(screen.getByRole('dialog', { name: 'Sign in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Success starts here' })).toBeInTheDocument()
+    expect(screen.getByText('Over 700 categories')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Join here' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with email/username' })).toHaveFocus()
+    expect(screen.getByText(/By joining, you agree to our/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+  })
+
+  it('shows the email step after Continue with email', async () => {
+    const { user } = renderModal()
+
+    await openEmailStep(user)
+
+    expect(
+      screen.getByRole('dialog', { name: 'Continue with your email or username' }),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
+    expect(screen.getByLabelText('Email')).toHaveFocus()
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
     expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+  })
+
+  it('goes back from the email step', async () => {
+    const { user } = renderModal()
+    await openEmailStep(user)
+
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+
+    expect(screen.getByRole('dialog', { name: 'Sign in to your account' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with email/username' })).toBeInTheDocument()
+  })
+
+  it('keeps Sign in disabled until email and password are filled', async () => {
+    const { user } = renderModal()
+    await openEmailStep(user)
+    const submitBtn = screen.getByRole('button', { name: 'Sign in' })
+
+    expect(submitBtn).toBeDisabled()
+    await user.type(screen.getByLabelText('Email'), 'maya@test.com')
+    expect(submitBtn).toBeDisabled()
+    await user.type(screen.getByLabelText('Password'), 'secret123')
+    expect(submitBtn).toBeEnabled()
+    await user.clear(screen.getByLabelText('Email'))
+    expect(submitBtn).toBeDisabled()
+  })
+
+  it('toggles the password visibility', async () => {
+    const { user } = renderModal()
+    await openEmailStep(user)
+    const passwordInput = screen.getByLabelText('Password')
+
+    await user.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(passwordInput).toHaveAttribute('type', 'text')
+
+    await user.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(passwordInput).toHaveAttribute('type', 'password')
   })
 
   it('switches between sign in and join', async () => {
@@ -58,26 +118,28 @@ describe('LoginModal', () => {
 
     await user.click(screen.getByRole('button', { name: 'Join here' }))
     expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
+    await openEmailStep(user, 'Continue with email')
+    expect(screen.getByRole('dialog', { name: 'Continue with your email' })).toBeInTheDocument()
     expect(screen.getByLabelText('Full name')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Forgot password?' })).not.toBeInTheDocument()
 
+    await user.click(screen.getByRole('button', { name: 'Back' }))
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getByRole('dialog', { name: 'Sign in to your account' })).toBeInTheDocument()
+    await openEmailStep(user)
     expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument()
   })
 
-  it('validates the email, password length and full name', async () => {
+  it('validates the email and password length', async () => {
     const { user } = renderModal('signup')
-
-    await user.click(screen.getByRole('button', { name: 'Join' }))
-    expect(screen.getByText('Full name is required')).toBeInTheDocument()
-    expect(screen.getByText('Enter a valid email')).toBeInTheDocument()
-    expect(screen.getByText('Password must be at least 8 characters')).toBeInTheDocument()
+    await openEmailStep(user, 'Continue with email')
+    await user.type(screen.getByLabelText('Full name'), '   ')
+    await fillLogin(user, { email: 'maya@test', password: 'short' })
+    expect(screen.getByRole('button', { name: 'Join' })).toBeDisabled()
 
     await user.type(screen.getByLabelText('Full name'), 'Maya Cohen')
-    await fillLogin(user, { email: 'maya@test', password: 'short' })
     await user.click(screen.getByRole('button', { name: 'Join' }))
-    expect(screen.queryByText('Full name is required')).not.toBeInTheDocument()
     expect(screen.getByText('Enter a valid email')).toBeInTheDocument()
     expect(screen.getByText('Password must be at least 8 characters')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
@@ -91,6 +153,7 @@ describe('LoginModal', () => {
       error: null,
     })
     const { onClose, user } = renderModal()
+    await openEmailStep(user)
 
     await fillLogin(user, { email: '  maya@test.com ' })
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -113,6 +176,7 @@ describe('LoginModal', () => {
       error: null,
     })
     const { onClose, user } = renderModal('signup')
+    await openEmailStep(user, 'Continue with email')
 
     await user.type(screen.getByLabelText('Full name'), 'Maya Cohen')
     await fillLogin(user)
@@ -133,6 +197,7 @@ describe('LoginModal', () => {
       error: new Error('Invalid login credentials'),
     })
     const { onClose, user } = renderModal()
+    await openEmailStep(user)
 
     await fillLogin(user)
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -151,6 +216,7 @@ describe('LoginModal', () => {
       }),
     )
     const { onClose, user } = renderModal()
+    await openEmailStep(user)
     const submitBtn = screen.getByRole('button', { name: 'Sign in' })
 
     await fillLogin(user)
@@ -167,6 +233,8 @@ describe('LoginModal', () => {
   it('closes on outside click and on Escape', async () => {
     const { onClose, user } = renderModal()
 
+    await user.click(screen.getByRole('heading', { name: 'Success starts here' }))
+    await openEmailStep(user)
     await user.click(screen.getByLabelText('Email'))
     expect(onClose).not.toHaveBeenCalled()
 
