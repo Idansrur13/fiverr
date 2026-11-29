@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import gigsHandler from '../../api/gigs/index.js'
 import gigHandler from '../../api/gigs/[id].js'
 import sellerGigsHandler from '../../api/seller/gigs.js'
+import sellerGigHandler from '../../api/seller/gigs/[id].js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { categoryService } from '../../src/services/category.service.js'
 import { createMockReq, createMockRes } from './helpers.js'
@@ -334,5 +335,26 @@ describe('seller gigs API', () => {
       'I will write your blog posts',
     ])
     expect(invalidRes.statusCode).toBe(400)
+  })
+
+  it('loads one gig of the logged in seller, whatever its status', async () => {
+    const gig = await createGigAs(seller, { status: 'DRAFT' })
+
+    const res = await callApi(sellerGigHandler, { query: { id: gig.id } })
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body).toEqual(gig)
+  })
+
+  it('returns 404 when loading a gig of another user', async () => {
+    const gig = await createGigAs(otherSeller)
+    signInAs(seller)
+
+    const responses = await Promise.all([
+      callApi(sellerGigHandler, { query: { id: gig.id } }),
+      callApi(sellerGigHandler, { query: { id: 'g101' } }),
+    ])
+
+    responses.forEach((res) => expect(res.statusCode).toBe(404))
   })
 })
