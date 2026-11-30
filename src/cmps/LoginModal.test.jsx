@@ -102,6 +102,34 @@ describe('LoginModal', () => {
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled()
   })
 
+  it('shows Continue with Facebook on sign in and on join', async () => {
+    const { user } = renderModal()
+    expect(screen.getByRole('button', { name: 'Continue with Facebook' })).toHaveTextContent(
+      'Facebook',
+    )
+    expect(screen.getByText('or')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Join here' }))
+
+    expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with Facebook' })).toBeInTheDocument()
+  })
+
+  it('starts the Facebook login on click', async () => {
+    auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null })
+    const { onClose, user } = renderModal()
+
+    await user.click(screen.getByRole('button', { name: 'Continue with Facebook' }))
+
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'facebook',
+      options: { redirectTo: expect.stringContaining(window.location.origin) },
+    })
+    expect(screen.getByRole('button', { name: 'Continue with Facebook' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeDisabled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('shows the error that came back from the Google redirect', async () => {
     const { user } = renderModal('login', { initialErrorMsg: 'User denied access' })
 
