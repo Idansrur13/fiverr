@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ArrowLeft, Check, Eye, EyeOff, Mail, X } from 'lucide-react'
 import { login, loginWithProvider, signup } from '../store/user.actions'
 import { GoogleIcon } from './GoogleIcon'
+import { FacebookIcon } from './FacebookIcon'
 
 const PASSWORD_MIN_LENGTH = 8
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -278,6 +279,19 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
                 >
                   <Mail size={16} aria-hidden="true" />
                   <span>{texts.emailOption}</span>
+                </button>
+              </div>
+              <p className="login-divider">or</p>
+              <div className="login-social-row">
+                <button
+                  type="button"
+                  className="login-option-btn"
+                  aria-label="Continue with Facebook"
+                  disabled={isRedirecting}
+                  onClick={() => handleProviderLogin('facebook')}
+                >
+                  <FacebookIcon />
+                  <span>Facebook</span>
                 </button>
               </div>
               {submitErrorMsg && (

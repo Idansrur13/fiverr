@@ -71,4 +71,33 @@ describe('requireAppUser', () => {
     })
     expect(await prisma.user.count({ where: { id } })).toBe(1)
   })
+
+  it('creates the app user for a Facebook account without an email', async () => {
+    const id = randomUUID()
+    const nameSuffix = id.slice(0, 6)
+    createdUserIds.push(id)
+    getUser.mockResolvedValue({
+      data: {
+        user: {
+          id,
+          email: null,
+          app_metadata: { provider: 'facebook' },
+          user_metadata: {
+            full_name: `Noa Ben ${nameSuffix}`,
+            avatar_url: 'https://graph.facebook.com/noa/picture',
+          },
+        },
+      },
+      error: null,
+    })
+
+    const user = await requireAppUser(createMockReq({ headers: { authorization: 'Bearer token' } }))
+
+    expect(user).toMatchObject({
+      id,
+      username: `noaben${nameSuffix}`,
+      fullname: `Noa Ben ${nameSuffix}`,
+      imgUrl: 'https://graph.facebook.com/noa/picture',
+    })
+  })
 })
