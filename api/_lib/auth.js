@@ -72,9 +72,9 @@ async function createAppUser(authUser) {
   }
 }
 
-async function getFreeUsername({ id, email }) {
+async function getFreeUsername({ id, email, user_metadata: metadata = {} }) {
   const base =
-    getEmailName(email)
+    (getEmailName(email) || metadata.full_name || metadata.name || '')
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, '')
       .slice(0, USERNAME_MAX_LENGTH) || 'user'

@@ -121,6 +121,19 @@ describe('userService auth', () => {
     window.history.pushState({}, '', '/')
   })
 
+  it('logs in with Facebook through signInWithOAuth', async () => {
+    auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null })
+    window.history.pushState({}, '', '/seller/maya')
+
+    await userService.loginWithProvider('facebook')
+
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'facebook',
+      options: { redirectTo: `${window.location.origin}/seller/maya` },
+    })
+    window.history.pushState({}, '', '/')
+  })
+
   it('throws when the OAuth request fails', async () => {
     auth.signInWithOAuth.mockResolvedValue({
       data: {},
