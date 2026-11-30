@@ -325,6 +325,22 @@ docker compose down
 
 ---
 
+## התחברות עם Google
+
+ההתחברות עם Google עוברת דרך Supabase Auth, ולכן אין משתני סביבה חדשים בקוד. מגדירים פעם אחת בכל פרויקט Supabase:
+
+1. ב-Google Cloud Console, ‏APIs & Services → Credentials: יוצרים OAuth client מסוג Web application, וב-Authorized redirect URIs מוסיפים `https://<project-ref>.supabase.co/auth/v1/callback`
+2. ב-Supabase, ‏Authentication → Sign In / Providers → Google: מסמנים Enable ומדביקים את ה-Client ID וה-Client Secret
+3. ב-Supabase, ‏Authentication → URL Configuration:
+   - Site URL: `https://freever.onrender.com`
+   - Redirect URLs: `https://freever.onrender.com/**` ו-`http://localhost:5173/**`
+
+אחרי ההתחברות המשתמש חוזר לעמוד שממנו לחץ על הכפתור. אם הכתובת לא נמצאת ב-Redirect URLs, ‏Supabase מחזיר אותו ל-Site URL.
+
+✅ **בדיקה:** ב-`http://localhost:5173` לוחצים Sign in → Continue with Google, בוחרים חשבון, וחוזרים לאותו עמוד מחוברים, עם השם והתמונה מ-Google.
+
+---
+
 ## פתרון בעיות
 
 | בעיה                                                           | פתרון                                                                                                                                             |
@@ -337,6 +353,8 @@ docker compose down
 | `'node' is not recognized` / `command not found: node`         | סוגרים ופותחים מחדש את הטרמינל, ואם לא עוזר – מתקינים שוב את Node                                                                                 |
 | `npm install` נכשל                                             | מוחקים את `node_modules` ומריצים `npm install` שוב                                                                                                |
 | הטסטים של ה-API נכשלים                                         | הם רצים מול ה-DB ב-Docker – מוודאים שהוא רץ                                                                                                       |
+| `Unsupported provider: provider is not enabled`                | Google כבוי בפרויקט ה-Supabase – מפעילים אותו לפי [התחברות עם Google](#התחברות-עם-google)                                                         |
+| אחרי Continue with Google חוזרים לעמוד הבית ולא לעמוד הקודם    | הכתובת לא נמצאת ב-Redirect URLs ב-Supabase – מוסיפים אותה עם `/**` בסוף                                                                           |
 | Windows: Docker לא עולה                                        | פותחים PowerShell כמנהל, מריצים `wsl --update`, ומפעילים מחדש את המחשב                                                                            |
 
 לא מצאתם את הבעיה כאן? שולחים בקבוצה צילום מסך של השגיאה המלאה ואת הפקודה שהרצתם.

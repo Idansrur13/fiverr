@@ -142,13 +142,19 @@
   color: var(--clr-primary-dark);
 }
 
+.login-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-block-start: var(--space-xl);
+}
+
 .login-option-btn {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 42px;
-  margin-block-start: var(--space-xl);
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-md);
   font-weight: 600;
@@ -161,8 +167,17 @@
   left: var(--space-md);
 }
 
-.login-option-btn:hover {
+.login-option-btn:hover:not(:disabled) {
   background-color: var(--clr-bg-light);
+}
+
+.login-option-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.login-options + .login-submit-error {
+  margin-block-start: var(--space-md);
 }
 
 .login-form {

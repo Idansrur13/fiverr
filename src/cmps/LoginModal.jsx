@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Check, Eye, EyeOff, Mail, X } from 'lucide-react'
-import { login, signup } from '../store/user.actions'
+import { login, loginWithProvider, signup } from '../store/user.actions'
+import { GoogleIcon } from './GoogleIcon'
 
 const PASSWORD_MIN_LENGTH = 8
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -34,13 +35,14 @@ const TEXTS = {
   },
 }
 
-export function LoginModal({ mode: initialMode = 'login', onClose }) {
+export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', onClose }) {
   const [mode, setMode] = useState(initialMode)
   const [isEmailStep, setIsEmailStep] = useState(false)
   const [fields, setFields] = useState({ fullname: '', email: '', password: '' })
   const [errors, setErrors] = useState({})
-  const [submitErrorMsg, setSubmitErrorMsg] = useState('')
+  const [submitErrorMsg, setSubmitErrorMsg] = useState(initialErrorMsg)
   const [isSending, setIsSending] = useState(false)
+  const [isRedirecting, setIsRedirecting] = useState(false)
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const panelRef = useRef(null)
   const mainRef = useRef(null)
@@ -87,6 +89,22 @@ export function LoginModal({ mode: initialMode = 'login', onClose }) {
     setIsEmailStep(false)
     setErrors({})
     setSubmitErrorMsg('')
+  }
+
+  function openEmailStep() {
+    setIsEmailStep(true)
+    setSubmitErrorMsg('')
+  }
+
+  async function handleProviderLogin(provider) {
+    setIsRedirecting(true)
+    setSubmitErrorMsg('')
+    try {
+      await loginWithProvider(provider)
+    } catch (err) {
+      setSubmitErrorMsg(err.message || 'Something went wrong. Please try again.')
+      setIsRedirecting(false)
+    }
   }
 
   function goBack() {
@@ -242,14 +260,31 @@ export function LoginModal({ mode: initialMode = 'login', onClose }) {
                   {texts.switchAction}
                 </button>
               </p>
-              <button
-                type="button"
-                className="login-option-btn"
-                onClick={() => setIsEmailStep(true)}
-              >
-                <Mail size={16} aria-hidden="true" />
-                <span>{texts.emailOption}</span>
-              </button>
+              <div className="login-options">
+                <button
+                  type="button"
+                  className="login-option-btn"
+                  disabled={isRedirecting}
+                  onClick={() => handleProviderLogin('google')}
+                >
+                  <GoogleIcon />
+                  <span>Continue with Google</span>
+                </button>
+                <button
+                  type="button"
+                  className="login-option-btn"
+                  disabled={isRedirecting}
+                  onClick={openEmailStep}
+                >
+                  <Mail size={16} aria-hidden="true" />
+                  <span>{texts.emailOption}</span>
+                </button>
+              </div>
+              {submitErrorMsg && (
+                <p className="login-submit-error" role="alert">
+                  {submitErrorMsg}
+                </p>
+              )}
             </>
           )}
 

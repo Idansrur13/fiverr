@@ -8,6 +8,7 @@ import { LOGOUT } from '../store/user.reducer'
 const { auth } = vi.hoisted(() => ({
   auth: {
     signInWithPassword: vi.fn(),
+    signInWithOAuth: vi.fn(),
     signUp: vi.fn(),
     signOut: vi.fn(),
     getSession: vi.fn(),
@@ -26,10 +27,10 @@ const authUser = {
   user_metadata: { fullname: 'Maya Cohen' },
 }
 
-function renderModal(mode = 'login') {
+function renderModal(mode = 'login', props = {}) {
   const onClose = vi.fn()
   const user = userEvent.setup()
-  render(<LoginModal mode={mode} onClose={onClose} />)
+  render(<LoginModal mode={mode} onClose={onClose} {...props} />)
   return { onClose, user }
 }
 
@@ -55,9 +56,59 @@ describe('LoginModal', () => {
     expect(screen.getByRole('heading', { name: 'Success starts here' })).toBeInTheDocument()
     expect(screen.getByText('Over 700 categories')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Join here' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Continue with email/username' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Continue with email/username' })).toBeInTheDocument()
     expect(screen.getByText(/By joining, you agree to our/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+  })
+
+  it('shows Continue with Google on sign in and on join', async () => {
+    const { user } = renderModal()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Join here' }))
+
+    expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+  })
+
+  it('starts the Google login on click', async () => {
+    auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null })
+    const { onClose, user } = renderModal()
+
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
+
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo: expect.stringContaining(window.location.origin) },
+    })
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Continue with email/username' })).toBeDisabled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('shows the error when the Google login fails', async () => {
+    auth.signInWithOAuth.mockResolvedValue({
+      data: {},
+      error: new Error('Unsupported provider: provider is not enabled'),
+    })
+    const { user } = renderModal()
+
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unsupported provider: provider is not enabled',
+    )
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled()
+  })
+
+  it('shows the error that came back from the Google redirect', async () => {
+    const { user } = renderModal('login', { initialErrorMsg: 'User denied access' })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('User denied access')
+
+    await openEmailStep(user)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows the email step after Continue with email', async () => {

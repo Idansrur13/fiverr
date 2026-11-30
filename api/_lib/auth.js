@@ -53,8 +53,13 @@ async function createAppUser(authUser) {
       data: {
         id: authUser.id,
         username: await getFreeUsername(authUser),
-        fullname: metadata.fullname || getEmailName(authUser.email) || 'New user',
-        imgUrl: metadata.imgUrl || null,
+        fullname:
+          metadata.fullname ||
+          metadata.full_name ||
+          metadata.name ||
+          getEmailName(authUser.email) ||
+          'New user',
+        imgUrl: metadata.imgUrl || metadata.avatar_url || metadata.picture || null,
         isSeller: false,
       },
       select: ME_SELECT,
