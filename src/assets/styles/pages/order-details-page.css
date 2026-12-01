@@ -52,6 +52,14 @@
   color: var(--clr-error);
 }
 
+.order-details-confirmation {
+  padding: var(--space-md) var(--space-lg);
+  color: var(--clr-text-dark);
+  background-color: rgb(29 191 115 / 12%);
+  border: 1px solid var(--clr-primary);
+  border-radius: var(--radius-sm);
+}
+
 .order-timeline {
   padding: var(--space-lg);
   background-color: var(--clr-bg);

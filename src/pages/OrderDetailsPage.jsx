@@ -6,7 +6,13 @@ import { userService } from '../services/user.service'
 
 function getErrorMessage(error) {
   const status = error?.status || error?.response?.status
-  if (status === 404 || error?.code === 'NOT_FOUND') return 'Order not found.'
+  if (
+    status === 404 ||
+    error?.code === 'NOT_FOUND' ||
+    /^Cannot find .+ in orderDB$/.test(error?.message || '')
+  ) {
+    return 'Order not found.'
+  }
   if (status === 403 || error?.code === 'FORBIDDEN') {
     return 'You do not have permission to view this order.'
   }
@@ -62,7 +68,7 @@ export function OrderDetailsPage() {
   const [loadState, setLoadState] = useState({ orderId: null, isLoading: true, error: '' })
 
   useEffect(() => {
-    if (state?.paymentConfirmed || !orderIdFromUrl) return
+    if (!orderIdFromUrl) return
 
     let isCancelled = false
 
@@ -105,14 +111,12 @@ export function OrderDetailsPage() {
     return () => {
       isCancelled = true
     }
-  }, [orderIdFromUrl, state?.paymentConfirmed])
+  }, [orderIdFromUrl])
 
   const isCurrentOrderLoading =
-    !state?.paymentConfirmed &&
-    Boolean(orderIdFromUrl) &&
-    (loadState.orderId !== orderIdFromUrl || loadState.isLoading)
+    Boolean(orderIdFromUrl) && (loadState.orderId !== orderIdFromUrl || loadState.isLoading)
 
-  if (!state?.paymentConfirmed && !orderIdFromUrl) {
+  if (!orderIdFromUrl) {
     return (
       <section className="order-details-page">
         <h1>Order details</h1>
@@ -146,21 +150,12 @@ export function OrderDetailsPage() {
     )
   }
 
-  if (state?.paymentConfirmed) {
-    return (
-      <section className="order-details-page">
-        <h1>Order confirmation</h1>
-        <p role="status">Your order has been placed successfully.</p>
-        <p>Order ID: {orderIdFromUrl}</p>
-        <Link to="/orders">View your orders</Link>
-      </section>
-    )
-  }
-
   if (!order) return null
 
   const { price, serviceFee, total } = getPriceBreakdown(order)
   const gigId = order.gigId || order.gig?.id
+  const currentUserId = userService.getLoggedinUser()?.id
+  const isBuyer = currentUserId && getPartyId(order, 'buyer') === currentUserId
   const itemName =
     order.package?.title || order.package?.tier || order.gig?.title || order.title || 'Order item'
   const quantity = Number.isFinite(Number(order.quantity)) ? Number(order.quantity) : 1
@@ -168,6 +163,11 @@ export function OrderDetailsPage() {
 
   return (
     <section className="order-details-page">
+      {state?.paymentConfirmed && (
+        <p className="order-details-confirmation" role="status">
+          Your order has been placed successfully.
+        </p>
+      )}
       <header className="order-details-header">
         <div>
           <p className="order-details-eyebrow">Order details</p>
@@ -182,7 +182,7 @@ export function OrderDetailsPage() {
       <OrderTimeline status={order.status} />
 
       <div className="order-details-layout">
-        <main className="order-details-main">
+        <div className="order-details-main">
           <section className="order-details-card" aria-labelledby="order-item-title">
             <h2 id="order-item-title">Order item</h2>
             <div className="order-details-gig">
@@ -217,7 +217,7 @@ export function OrderDetailsPage() {
               </table>
             </div>
           </section>
-        </main>
+        </div>
 
         <aside className="order-details-summary" aria-labelledby="order-summary-title">
           <h2 id="order-summary-title">Summary</h2>
@@ -235,15 +235,17 @@ export function OrderDetailsPage() {
               <dd>{formatCurrency(total)}</dd>
             </div>
           </dl>
-          {gigId ? (
-            <Link className="order-details-again" to={`/gig/${gigId}`}>
-              Order again
-            </Link>
-          ) : (
-            <button className="order-details-again" type="button" disabled>
-              Order again
-            </button>
-          )}
+          {isBuyer &&
+            order.status === 'COMPLETED' &&
+            (gigId ? (
+              <Link className="order-details-again" to={`/gig/${gigId}`}>
+                Order again
+              </Link>
+            ) : (
+              <button className="order-details-again" type="button" disabled>
+                Order again
+              </button>
+            ))}
         </aside>
       </div>
     </section>

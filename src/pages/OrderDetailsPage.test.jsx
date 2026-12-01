@@ -24,9 +24,9 @@ const order = {
   dueAt: '2026-11-25T12:00:00.000Z',
 }
 
-function renderOrderDetails(path = '/orders/order-123') {
+function renderOrderDetails(path = '/orders/order-123', state = null) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ pathname: path, state }]}>
       <Routes>
         <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
         <Route path="/gig/:gigId" element={<h1>Gig page</h1>} />
@@ -54,6 +54,7 @@ describe('OrderDetailsPage', () => {
   })
 
   it('renders the price breakdown with service fee and total', async () => {
+    orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()
 
     const table = await screen.findByRole('table')
@@ -69,8 +70,23 @@ describe('OrderDetailsPage', () => {
     expect(screen.getByRole('link', { name: 'Order again' })).toHaveAttribute('href', '/gig/gig-1')
   })
 
+  it('loads the order and shows payment confirmation when payment was confirmed', async () => {
+    renderOrderDetails('/orders/order-123', { paymentConfirmed: true })
+
+    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Your order has been placed successfully.')
+    expect(orderService.getById).toHaveBeenCalledWith('order-123')
+  })
+
   it('shows a message when the order is not found', async () => {
     orderService.getById.mockRejectedValue(Object.assign(new Error('Not found'), { status: 404 }))
+    renderOrderDetails()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Order not found')
+  })
+
+  it('shows a not found message for missing local orders', async () => {
+    orderService.getById.mockRejectedValue(new Error('Cannot find order-123 in orderDB'))
     renderOrderDetails()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Order not found')
@@ -100,5 +116,17 @@ describe('OrderDetailsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'You do not have permission to view this order',
     )
+  })
+
+  it('does not show Order again to the seller', async () => {
+    vi.spyOn(userService, 'getLoggedinUser').mockReturnValue({
+      id: 'seller-1',
+      fullname: 'Seller Name',
+    })
+    orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
+    renderOrderDetails()
+
+    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Order again' })).not.toBeInTheDocument()
   })
 })
