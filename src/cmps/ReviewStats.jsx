@@ -9,7 +9,7 @@ export function ReviewStats({ reviews = [] }) {
       <div className="review-stats-summary">
         <Star size={20} fill="currentColor" aria-hidden="true" />
         <strong>{avg.toFixed(1)}</strong>
-        <span>{total.toLocaleString()} reviews</span>
+        <span>{total.toLocaleString('en-US')} reviews</span>
       </div>
       <div className="review-stats-breakdown">
         {[5, 4, 3, 2, 1].map((rating) => {

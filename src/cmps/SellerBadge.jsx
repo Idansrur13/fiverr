@@ -14,7 +14,7 @@ export function SellerBadge({ level, rating, reviewsCount, showReviews = true })
           <Star className="star-icon" size={16} fill="currentColor" />
           <strong className="rating-value">{rating.toFixed(1)}</strong>
           {showReviews && reviewsCount != null && (
-            <span className="reviews-count">({reviewsCount.toLocaleString()})</span>
+            <span className="reviews-count">({reviewsCount.toLocaleString('en-US')})</span>
           )}
         </span>
       )}
