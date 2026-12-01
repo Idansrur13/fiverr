@@ -65,8 +65,13 @@
   font-weight: 600;
 }
 
-.about-seller-contact:hover {
+.about-seller-contact:not(:disabled):hover {
   background-color: var(--clr-bg-light);
+}
+
+.about-seller-contact:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .about-seller-card {

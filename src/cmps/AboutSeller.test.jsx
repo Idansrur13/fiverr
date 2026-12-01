@@ -1,23 +1,34 @@
 import { render as rtlRender, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, it, expect } from 'vitest'
+import { Provider } from 'react-redux'
+import { beforeEach, describe, it, expect } from 'vitest'
 import { AboutSeller } from './AboutSeller'
 import gigs from '../data/gigs.json'
+import { store } from '../store/store'
+import { LOGOUT, SET_USER } from '../store/user.reducer'
 
 // The seller's name is a link, so AboutSeller needs a router
 function render(ui) {
-  return rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
+  return rtlRender(
+    <Provider store={store}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </Provider>,
+  )
 }
 
 describe('AboutSeller', () => {
+  beforeEach(() => {
+    store.dispatch({ type: LOGOUT })
+  })
+
   const { owner, reviews } = gigs.find((item) => item.id === 'g101')
   const sellerWithProfile = {
     ...owner,
     country: 'Israel',
-    createdAt: '2020-03-15T00:00:00.000Z',
+    createdAt: '2020-03-15T12:00:00.000Z',
     languages: ['Hebrew', 'English'],
     responseTime: '1 hour',
-    lastDelivery: '2024-01-02T00:00:00.000Z',
+    lastDelivery: '2024-01-02T12:00:00.000Z',
     about: 'Brand designer with ten years of experience.',
   }
 
@@ -94,7 +105,15 @@ describe('AboutSeller', () => {
   it('renders the Contact me button', () => {
     render(<AboutSeller owner={owner} rating={owner.rating} reviewsCount={reviews.length} />)
 
-    expect(screen.getByRole('button', { name: 'Contact me' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Contact me' })).toBeDisabled()
+  })
+
+  it('hides the Contact me button for the logged in seller', () => {
+    store.dispatch({ type: SET_USER, user: { id: owner.id } })
+
+    render(<AboutSeller owner={owner} rating={owner.rating} reviewsCount={reviews.length} />)
+
+    expect(screen.queryByRole('button', { name: 'Contact me' })).not.toBeInTheDocument()
   })
 
   it('ignores malformed optional profile values', () => {

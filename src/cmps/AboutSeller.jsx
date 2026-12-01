@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { SellerBadge } from './SellerBadge'
 
 function getText(value) {
@@ -27,6 +28,8 @@ function getDate(value, options) {
 }
 
 export function AboutSeller({ owner, rating, reviewsCount }) {
+  const loggedInUser = useSelector((state) => state.userModule.user)
+
   if (!owner) return null
 
   const { id, fullname, imgUrl, level } = owner
@@ -64,9 +67,11 @@ export function AboutSeller({ owner, rating, reviewsCount }) {
           </h3>
           <SellerBadge level={level} rating={rating} reviewsCount={reviewsCount} />
         </div>
-        <button className="about-seller-contact" type="button">
-          Contact me
-        </button>
+        {!(loggedInUser?.id && owner?.id && loggedInUser.id === owner.id) && (
+          <button className="about-seller-contact" type="button" disabled>
+            Contact me
+          </button>
+        )}
       </div>
 
       {hasDetails && (
