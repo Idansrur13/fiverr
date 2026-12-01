@@ -19,10 +19,24 @@
 }
 
 .seller-badge .badge-label.level-1,
-.seller-badge .badge-label.level-2,
-.seller-badge .badge-label.top-rated {
+.seller-badge .badge-label.level-2 {
   background-color: var(--clr-text-dark);
   color: #fff;
+}
+
+.seller-badge .badge-label.top-rated {
+  padding: 0 6px;
+  border-radius: 4px;
+  background-color: #ffe0b3;
+  color: #421300;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  text-transform: none;
+}
+
+.seller-badge .badge-diamonds {
+  white-space: nowrap;
 }
 
 .seller-badge .badge-rating {
@@ -31,14 +45,27 @@
   gap: var(--space-xs);
 }
 
+.seller-badge .rating-stars {
+  display: inline-flex;
+  align-items: center;
+  color: #000;
+}
+
 .seller-badge .star-icon {
-  color: var(--clr-star);
+  color: inherit;
 }
 
 .seller-badge .rating-value {
-  color: var(--clr-star);
+  color: var(--clr-text-dark);
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .seller-badge .reviews-count {
   color: var(--clr-text-light);
+  font-size: 16px;
+}
+
+.seller-badge a.reviews-count {
+  text-decoration: underline;
 }

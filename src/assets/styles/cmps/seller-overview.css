@@ -9,8 +9,8 @@
 }
 
 .seller-overview-avatar {
-  width: 50px;
-  height: 50px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -23,5 +23,7 @@
 
 .seller-overview-name {
   font-weight: 700;
-  color: var(--clr-text-dark);
+  color: var(--clr-text);
+  font-size: 18px;
+  line-height: 26px;
 }

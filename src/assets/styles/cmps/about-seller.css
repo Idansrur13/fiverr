@@ -3,7 +3,10 @@
 }
 
 .about-seller h2 {
-  font-size: var(--fs-lg);
+  color: var(--clr-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
   margin-bottom: 1rem;
 }
 
