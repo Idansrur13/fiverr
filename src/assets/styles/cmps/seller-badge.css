@@ -21,8 +21,10 @@
 .seller-badge .badge-label.level-1,
 .seller-badge .badge-label.level-2,
 .seller-badge .badge-label.top-rated {
-  background-color: var(--clr-text-dark);
-  color: #fff;
+  background-color: #ffe0b3;
+  color: #421300;
+  font-size: var(--fs-sm);
+  text-transform: none;
 }
 
 .seller-badge .badge-rating {
@@ -31,14 +33,30 @@
   gap: var(--space-xs);
 }
 
+.seller-badge .rating-value-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.seller-badge .rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
 .seller-badge .star-icon {
-  color: var(--clr-star);
+  color: var(--clr-text-dark);
 }
 
 .seller-badge .rating-value {
-  color: var(--clr-star);
+  color: var(--clr-text-dark);
 }
 
 .seller-badge .reviews-count {
   color: var(--clr-text-light);
+}
+
+.seller-badge a.reviews-count {
+  text-decoration: underline;
 }

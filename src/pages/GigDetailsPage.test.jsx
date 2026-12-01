@@ -83,9 +83,28 @@ describe('GigDetailsPage', () => {
 
     expect(screen.getAllByText('Top Rated')).toHaveLength(2)
     expect(screen.getAllByText('5.0')).toHaveLength(3)
-    expect(screen.getAllByText(`(${gig.reviews.length})`)).toHaveLength(2)
+    expect(screen.getAllByText(`(${gig.reviews.length} reviews)`)).toHaveLength(2)
+    expect(screen.getByRole('link', { name: `(${gig.reviews.length} reviews)` })).toHaveAttribute(
+      'href',
+      '#gig-reviews',
+    )
     expect(screen.getByRole('heading', { name: 'Reviews' })).toBeInTheDocument()
     expect(screen.getByText(gig.reviews[0].txt)).toBeInTheDocument()
+  })
+
+  it('renders About the seller before the reviews', async () => {
+    gigService.getById.mockResolvedValue(gig)
+    const { container } = renderWithRoute('g101')
+
+    await screen.findByRole('heading', { name: gig.title })
+    const sections = [...container.querySelectorAll('.gig-details-main > section')]
+    const aboutSellerIndex = sections.findIndex((section) =>
+      section.classList.contains('about-seller'),
+    )
+    const reviewsIndex = sections.findIndex((section) => section.classList.contains('gig-reviews'))
+
+    expect(aboutSellerIndex).toBeGreaterThanOrEqual(0)
+    expect(reviewsIndex).toBeGreaterThan(aboutSellerIndex)
   })
 
   it('renders the order card inside the sidebar without a nested aside', async () => {
