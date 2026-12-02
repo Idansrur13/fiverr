@@ -11,6 +11,7 @@ const DEMO_USER = {
 }
 
 const GIG_STORAGE_KEY = 'gigDB'
+const REDIRECT_ERROR_PARAMS = ['error', 'error_code', 'error_description']
 
 // One set of level texts for the whole app (cards, gig page, seller profile)
 const LEVEL_LABELS = {
@@ -25,6 +26,8 @@ let loggedinUser = null
 export const userService = {
   getLoggedinUser,
   login,
+  loginWithProvider,
+  takeRedirectError,
   signup,
   logout,
   getSessionUser,
@@ -43,6 +46,31 @@ async function login({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) throw error
   return _setLoggedinUser(data.user)
+}
+
+async function loginWithProvider(provider) {
+  const supabase = await getSupabase()
+  const { origin, pathname, search } = window.location
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: `${origin}${pathname}${search}` },
+  })
+  if (error) throw error
+}
+
+function takeRedirectError() {
+  const url = new URL(window.location.href)
+  const hashParams = new URLSearchParams(url.hash.slice(1))
+  const errorMsg = url.searchParams.get('error_description') || hashParams.get('error_description')
+  if (!errorMsg) return ''
+
+  REDIRECT_ERROR_PARAMS.forEach((param) => {
+    url.searchParams.delete(param)
+    hashParams.delete(param)
+  })
+  url.hash = hashParams.toString()
+  window.history.replaceState(window.history.state, '', url.toString())
+  return errorMsg
 }
 
 async function signup({ fullname, email, password }) {
@@ -109,8 +137,9 @@ function _toUser({ id, email, user_metadata: metadata = {} }) {
   return {
     id,
     email,
-    fullname: metadata.fullname || (email || '').split('@')[0],
-    imgUrl: metadata.imgUrl || '',
+    fullname:
+      metadata.fullname || metadata.full_name || metadata.name || (email || '').split('@')[0],
+    imgUrl: metadata.imgUrl || metadata.avatar_url || metadata.picture || '',
     level: 'NEW',
     rating: 0,
   }

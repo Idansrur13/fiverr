@@ -1,11 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { gigService } from '../services/gig.service'
 import { userService } from '../services/user.service'
 import { addOrder } from '../store/order.actions'
 import { CheckoutPage } from './CheckoutPage'
-import { OrderDetailsPage } from './OrderDetailsPage'
 
 vi.mock('../services/gig.service', () => ({
   gigService: {
@@ -37,12 +36,18 @@ const gig = {
 }
 const buyer = { id: 'buyer-1', fullname: 'Buyer' }
 
+function OrderPageStub() {
+  const { orderId } = useParams()
+  const { state } = useLocation()
+  return <h1>{state?.paymentConfirmed ? `Order ${orderId} confirmed` : `Order ${orderId}`}</h1>
+}
+
 function renderCheckout(packageId, search = '') {
   return render(
     <MemoryRouter initialEntries={[{ pathname: '/checkout/g101', search, state: { packageId } }]}>
       <Routes>
         <Route path="/checkout/:gigId" element={<CheckoutPage />} />
-        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+        <Route path="/orders/:orderId" element={<OrderPageStub />} />
         <Route path="/gig/:gigId" element={<h1>Gig details</h1>} />
       </Routes>
     </MemoryRouter>,
@@ -166,7 +171,9 @@ describe('CheckoutPage', () => {
 
     fireEvent.click(payBtn)
 
-    expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Order order-123 confirmed' }),
+    ).toBeInTheDocument()
     expect(addOrder).toHaveBeenCalledTimes(2)
   })
 
@@ -194,11 +201,9 @@ describe('CheckoutPage', () => {
 
     await pay()
 
-    expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Your order has been placed successfully.',
-    )
-    expect(screen.getByText('Order ID: order-123')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Order order-123 confirmed' }),
+    ).toBeInTheDocument()
   })
 
   it('navigates back to the gig', async () => {

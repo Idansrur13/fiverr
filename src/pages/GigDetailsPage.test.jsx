@@ -83,9 +83,26 @@ describe('GigDetailsPage', () => {
 
     expect(screen.getAllByText('Top Rated')).toHaveLength(2)
     expect(screen.getAllByText('5.0')).toHaveLength(3)
-    expect(screen.getAllByText(`(${gig.reviews.length})`)).toHaveLength(2)
+    expect(screen.getByText(`(${gig.reviews.length} reviews)`)).toBeInTheDocument()
+    expect(screen.getByText(`(${gig.reviews.length})`)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Reviews' })).toBeInTheDocument()
     expect(screen.getByText(gig.reviews[0].txt)).toBeInTheDocument()
+  })
+
+  it('renders About the seller before the reviews', async () => {
+    gigService.getById.mockResolvedValue(gig)
+    renderWithRoute('g101')
+
+    const aboutSellerHeading = await screen.findByRole('heading', {
+      name: `Get to know ${gig.owner.fullname}`,
+    })
+    const reviewsHeading = screen.getByRole('heading', { name: 'Reviews' })
+
+    expect(
+      aboutSellerHeading.compareDocumentPosition(reviewsHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(document.getElementById('gig-reviews')).toBe(reviewsHeading.closest('section'))
+    expect(screen.getAllByRole('link', { name: `${gig.reviews.length} reviews` })).toHaveLength(1)
   })
 
   it('renders the order card inside the sidebar without a nested aside', async () => {

@@ -1,67 +1,193 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { GigForm } from './GigForm'
+import { uploadService } from '../services/upload.service'
 
-function renderForm() {
-  const onSave = vi.fn()
+const categories = [
+  { id: 'c1', name: 'Graphics & Design', slug: 'graphics-design', parentId: null },
+  { id: 'c2', name: 'Programming & Tech', slug: 'programming-tech', parentId: null },
+]
+
+const existingGig = {
+  id: 'gig-1',
+  title: 'I will design a modern logo',
+  category: 'programming-tech',
+  description: 'Two concepts and unlimited love',
+  tags: ['logo', 'branding'],
+  images: ['https://example.test/logo.jpg'],
+  status: 'PAUSED',
+  packages: [
+    {
+      id: 'p1',
+      tier: 'BASIC',
+      title: 'Starter',
+      description: 'One concept',
+      price: 25,
+      daysToMake: 3,
+      revisions: 1,
+      features: ['Logo transparency'],
+    },
+    {
+      id: 'p2',
+      tier: 'STANDARD',
+      title: 'Standard',
+      description: 'Two concepts',
+      price: 60,
+      daysToMake: 5,
+      revisions: 3,
+      features: [],
+    },
+    {
+      id: 'p3',
+      tier: 'PREMIUM',
+      title: 'Brand kit',
+      description: 'Logo, colors and fonts',
+      price: 150,
+      daysToMake: 10,
+      revisions: 5,
+      features: ['Brand guide'],
+    },
+  ],
+}
+
+function renderForm(props = {}) {
+  const onSave = vi.fn().mockResolvedValue()
   const user = userEvent.setup()
-  render(<GigForm onSave={onSave} />)
+  render(<GigForm categories={categories} onSave={onSave} {...props} />)
   return { onSave, user }
 }
 
+function getPackage(name) {
+  return within(screen.getByRole('group', { name }))
+}
+
+function setValue(element, value) {
+  fireEvent.change(element, { target: { value } })
+}
+
+function fillPackage(name, { title, price, days }) {
+  const pkg = getPackage(name)
+  setValue(pkg.getByLabelText('Name'), title)
+  setValue(pkg.getByLabelText('Price ($)'), String(price))
+  setValue(pkg.getByLabelText('Delivery days'), String(days))
+}
+
 describe('GigForm', () => {
-  it('renders title and price fields', () => {
-    renderForm()
-    expect(screen.getByLabelText('Gig title')).toBeInTheDocument()
-    expect(screen.getByLabelText('Price ($)')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
-  it('shows an error when the title is empty', async () => {
+  it('requires title, category and description', async () => {
     const { onSave, user } = renderForm()
-    await user.type(screen.getByLabelText('Gig title'), '   ')
-    await user.type(screen.getByLabelText('Price ($)'), '20')
+
     await user.click(screen.getByRole('button', { name: 'Save' }))
+
     expect(screen.getByText('Title is required')).toBeInTheDocument()
+    expect(screen.getByText('Choose a category')).toBeInTheDocument()
+    expect(screen.getByText('Description is required')).toBeInTheDocument()
     expect(screen.getByLabelText('Gig title')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Gig title')).toHaveFocus()
+    expect(getPackage('Basic').getByText('Name is required')).toBeInTheDocument()
     expect(onSave).not.toHaveBeenCalled()
   })
 
   it('shows an error when the title is longer than 80 characters', async () => {
     const { onSave, user } = renderForm()
+
     await user.type(screen.getByLabelText('Gig title'), 'a'.repeat(81))
-    await user.type(screen.getByLabelText('Price ($)'), '20')
     await user.click(screen.getByRole('button', { name: 'Save' }))
+
     expect(screen.getByText('Title must be 80 characters or less')).toBeInTheDocument()
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('shows an error when the price is not a positive number', async () => {
-    const { onSave, user } = renderForm()
-    await user.type(screen.getByLabelText('Gig title'), 'I will design your logo')
-    const priceInput = screen.getByLabelText('Price ($)')
+  it('loads an existing gig for editing', () => {
+    renderForm({ gig: existingGig })
 
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(screen.getByText('Price must be a positive number')).toBeInTheDocument()
-
-    await user.type(priceInput, '0')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(screen.getByText('Price must be a positive number')).toBeInTheDocument()
-
-    await user.clear(priceInput)
-    await user.type(priceInput, '-5')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(screen.getByText('Price must be a positive number')).toBeInTheDocument()
-    expect(onSave).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Gig title')).toHaveValue('I will design a modern logo')
+    expect(screen.getByLabelText('Category')).toHaveValue('programming-tech')
+    expect(screen.getByLabelText('Tags')).toHaveValue('logo, branding')
+    expect(screen.getByLabelText('Status')).toHaveValue('PAUSED')
+    expect(screen.getByLabelText('Gig description')).toHaveValue('Two concepts and unlimited love')
+    expect(getPackage('Basic').getByLabelText('Name')).toHaveValue('Starter')
+    expect(getPackage('Premium').getByLabelText('Price ($)')).toHaveValue(150)
+    expect(getPackage('Premium').getByText('Brand guide')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Gig image 1' })).toHaveAttribute(
+      'src',
+      'https://example.test/logo.jpg',
+    )
   })
 
-  it('calls onSave with the title and price when valid', async () => {
+  it('calls onSave with all fields and packages', async () => {
+    vi.spyOn(uploadService, 'uploadImage').mockResolvedValue('https://storage.test/logo.png')
     const { onSave, user } = renderForm()
-    await user.type(screen.getByLabelText('Gig title'), '  I will design your logo  ')
-    await user.type(screen.getByLabelText('Price ($)'), '25')
+
+    setValue(screen.getByLabelText('Gig title'), '  I will design your logo  ')
+    await user.selectOptions(screen.getByLabelText('Category'), 'graphics-design')
+    setValue(screen.getByLabelText('Tags'), 'logo, branding, logo')
+    await user.selectOptions(screen.getByLabelText('Status'), 'DRAFT')
+    setValue(screen.getByLabelText('Gig description'), 'A clean logo for your brand')
+    fillPackage('Basic', { title: 'Basic logo', price: 25, days: 3 })
+    fillPackage('Standard', { title: 'Standard logo', price: 60, days: 5 })
+    fillPackage('Premium', { title: 'Brand kit', price: 150, days: 10 })
+    setValue(getPackage('Premium').getByLabelText('Revisions'), '5')
+    const newFeature = getPackage('Premium').getByLabelText('New feature for Premium')
+    setValue(newFeature, 'Brand guide')
+    fireEvent.keyDown(newFeature, { key: 'Enter', code: 'Enter', charCode: 13 })
+    await user.upload(
+      screen.getByLabelText('Upload images'),
+      new File(['x'], 'logo.png', { type: 'image/png' }),
+    )
+    await screen.findByRole('img', { name: 'Gig image 1' })
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(onSave).toHaveBeenCalledWith({ title: 'I will design your logo', price: 25 })
-    expect(screen.queryByText(/must be|is required/)).not.toBeInTheDocument()
+
+    expect(onSave).toHaveBeenCalledWith({
+      title: 'I will design your logo',
+      category: 'graphics-design',
+      description: 'A clean logo for your brand',
+      tags: ['logo', 'branding'],
+      images: ['https://storage.test/logo.png'],
+      status: 'DRAFT',
+      packages: [
+        {
+          tier: 'BASIC',
+          title: 'Basic logo',
+          description: '',
+          price: 25,
+          daysToMake: 3,
+          revisions: 0,
+          features: [],
+        },
+        {
+          tier: 'STANDARD',
+          title: 'Standard logo',
+          description: '',
+          price: 60,
+          daysToMake: 5,
+          revisions: 0,
+          features: [],
+        },
+        {
+          tier: 'PREMIUM',
+          title: 'Brand kit',
+          description: '',
+          price: 150,
+          daysToMake: 10,
+          revisions: 5,
+          features: ['Brand guide'],
+        },
+      ],
+    })
+  })
+
+  it('rejects more than 5 tags', async () => {
+    const { onSave, user } = renderForm({ gig: existingGig })
+
+    setValue(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(screen.getByText('Add up to 5 tags')).toBeInTheDocument()
+    expect(onSave).not.toHaveBeenCalled()
   })
 })

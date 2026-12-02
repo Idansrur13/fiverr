@@ -5,6 +5,7 @@ import demoGigs from '../data/gigs.json'
 const { auth } = vi.hoisted(() => ({
   auth: {
     signInWithPassword: vi.fn(),
+    signInWithOAuth: vi.fn(),
     signUp: vi.fn(),
     signOut: vi.fn(),
     getSession: vi.fn(),
@@ -105,6 +106,80 @@ describe('userService auth', () => {
       userService.login({ email: 'maya@test.com', password: 'wrong-pass' }),
     ).rejects.toThrow('Invalid login credentials')
     expect(userService.getLoggedinUser().id).toBe('u100')
+  })
+
+  it('logs in with Google through signInWithOAuth', async () => {
+    auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null })
+    window.history.pushState({}, '', '/gig/g101?package=basic#reviews')
+
+    await userService.loginWithProvider('google')
+
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/gig/g101?package=basic` },
+    })
+    window.history.pushState({}, '', '/')
+  })
+
+  it('logs in with Facebook through signInWithOAuth', async () => {
+    auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null })
+    window.history.pushState({}, '', '/seller/maya')
+
+    await userService.loginWithProvider('facebook')
+
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'facebook',
+      options: { redirectTo: `${window.location.origin}/seller/maya` },
+    })
+    window.history.pushState({}, '', '/')
+  })
+
+  it('throws when the OAuth request fails', async () => {
+    auth.signInWithOAuth.mockResolvedValue({
+      data: {},
+      error: new Error('Unsupported provider: provider is not enabled'),
+    })
+
+    await expect(userService.loginWithProvider('google')).rejects.toThrow(
+      'Unsupported provider: provider is not enabled',
+    )
+  })
+
+  it('takes the name and picture from the Google metadata', async () => {
+    const googleUser = {
+      id: 'auth-3',
+      email: 'dana.levi@gmail.com',
+      user_metadata: {
+        full_name: 'Dana Levi',
+        name: 'Dana',
+        avatar_url: 'https://lh3.googleusercontent.com/a/dana',
+        picture: 'https://lh3.googleusercontent.com/a/other',
+      },
+    }
+    auth.getSession.mockResolvedValue({ data: { session: { user: googleUser } }, error: null })
+
+    expect(await userService.getSessionUser()).toMatchObject({
+      id: 'auth-3',
+      fullname: 'Dana Levi',
+      imgUrl: 'https://lh3.googleusercontent.com/a/dana',
+    })
+  })
+
+  it('takeRedirectError returns the error from the redirect and removes it from the URL', () => {
+    window.history.pushState(
+      {},
+      '',
+      '/explore?q=logo&error=access_denied&error_code=403&error_description=User+denied+access',
+    )
+
+    expect(userService.takeRedirectError()).toBe('User denied access')
+    expect(window.location.pathname + window.location.search).toBe('/explore?q=logo')
+    expect(userService.takeRedirectError()).toBe('')
+
+    window.history.pushState({}, '', '/#error=server_error&error_description=Something%20failed')
+    expect(userService.takeRedirectError()).toBe('Something failed')
+    expect(window.location.hash).toBe('')
+    window.history.pushState({}, '', '/')
   })
 
   it('signup sends the full name in the user metadata', async () => {

@@ -11,6 +11,7 @@ import { GigGallery } from '../cmps/GigGallery'
 import { SellerOverview } from '../cmps/SellerOverview'
 import { AboutSeller } from '../cmps/AboutSeller'
 import { OrderCard } from '../cmps/OrderCard'
+import { WishlistButton } from '../cmps/WishlistButton'
 import { ReviewList } from '../cmps/ReviewList'
 import { ReviewStats } from '../cmps/ReviewStats'
 import { reviewService } from '../services/review.service'
@@ -63,7 +64,10 @@ export function GigDetailsPage() {
           </nav>
         )}
 
-        <h1>{title}</h1>
+        <div className="gig-details-title-row">
+          <h1>{title}</h1>
+          <WishlistButton gigId={gig.id} />
+        </div>
         <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
         <GigGallery images={images} />
 
@@ -72,13 +76,13 @@ export function GigDetailsPage() {
           <p>{description}</p>
         </section>
 
-        <section className="gig-reviews" aria-labelledby="gig-reviews-title">
+        <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
+
+        <section id="gig-reviews" className="gig-reviews" aria-labelledby="gig-reviews-title">
           <h2 id="gig-reviews-title">Reviews</h2>
           <ReviewStats reviews={reviews} />
           <ReviewList reviews={reviews} />
         </section>
-
-        <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
       </div>
       <aside className="gig-details-sidebar">
         <OrderCard gig={gig} />

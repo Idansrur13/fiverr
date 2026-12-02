@@ -325,18 +325,51 @@ docker compose down
 
 ---
 
+## התחברות עם Google
+
+ההתחברות עם Google עוברת דרך Supabase Auth, ולכן אין משתני סביבה חדשים בקוד. מגדירים פעם אחת בכל פרויקט Supabase:
+
+1. ב-Google Cloud Console, ‏APIs & Services → Credentials: יוצרים OAuth client מסוג Web application, וב-Authorized redirect URIs מוסיפים `https://<project-ref>.supabase.co/auth/v1/callback`
+2. ב-Supabase, ‏Authentication → Sign In / Providers → Google: מסמנים Enable ומדביקים את ה-Client ID וה-Client Secret
+3. ב-Supabase, ‏Authentication → URL Configuration:
+   - Site URL: `https://freever.onrender.com`
+   - Redirect URLs: `https://freever.onrender.com/**` ו-`http://localhost:5173/**`
+
+אחרי ההתחברות המשתמש חוזר לעמוד שממנו לחץ על הכפתור. אם הכתובת לא נמצאת ב-Redirect URLs, ‏Supabase מחזיר אותו ל-Site URL.
+
+✅ **בדיקה:** ב-`http://localhost:5173` לוחצים Sign in → Continue with Google, בוחרים חשבון, וחוזרים לאותו עמוד מחוברים, עם השם והתמונה מ-Google.
+
+---
+
+## התחברות עם Facebook
+
+גם Facebook עובר דרך Supabase Auth, עם אותן Redirect URLs של Google. מגדירים פעם אחת:
+
+1. ב-[developers.facebook.com](https://developers.facebook.com), באפליקציה של הפרויקט: מוסיפים את Facebook Login, וב-Settings → Valid OAuth Redirect URIs מוסיפים `https://<project-ref>.supabase.co/auth/v1/callback`
+2. ב-App settings → Basic מעתיקים את ה-App ID וה-App Secret
+3. ב-Supabase, ‏Authentication → Sign In / Providers → Facebook: מסמנים Enable ומדביקים את ה-App ID (בשדה Facebook client ID) ואת ה-App Secret
+
+כל עוד האפליקציה ב-Facebook במצב Development, רק מי שמוגדר בה כ-Admin, ‏Developer או Tester יכול להתחבר. כדי שכולם יוכלו, מעבירים אותה ל-Live.
+
+✅ **בדיקה:** ב-`http://localhost:5173` לוחצים Sign in → Facebook, מאשרים, וחוזרים לאותו עמוד מחוברים, עם השם והתמונה מ-Facebook.
+
+---
+
 ## פתרון בעיות
 
-| בעיה                                                           | פתרון                                                                                                                                             |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Cannot connect to the Docker daemon`                          | Docker Desktop לא פתוח – פותחים אותו ומחכים שיסיים לעלות                                                                                          |
-| `port is already allocated` / `address already in use` על 5440 | משהו אחר תופס את הפורט. בודקים מה רץ עם `docker ps`, או כותבים בקבוצה ונבחר פורט אחר                                                              |
-| `P1001: Can't reach database server`                           | ה-DB לא רץ – מריצים `docker compose up -d` ובודקים ש-`docker ps` מראה `healthy`                                                                   |
-| `P1000: Authentication failed`                                 | ה-`.env` לא תקין – מעתיקים אותו שוב מ-`.env.example`                                                                                              |
-| `database "fiverr_test" does not exist`                        | ה-volume נוצר לפני שהסקריפט נוסף. מריצים `docker compose down -v` ואז `docker compose up -d` (**מוחק את הנתונים המקומיים**), ואחריו שוב את שלב 10 |
-| `'node' is not recognized` / `command not found: node`         | סוגרים ופותחים מחדש את הטרמינל, ואם לא עוזר – מתקינים שוב את Node                                                                                 |
-| `npm install` נכשל                                             | מוחקים את `node_modules` ומריצים `npm install` שוב                                                                                                |
-| הטסטים של ה-API נכשלים                                         | הם רצים מול ה-DB ב-Docker – מוודאים שהוא רץ                                                                                                       |
-| Windows: Docker לא עולה                                        | פותחים PowerShell כמנהל, מריצים `wsl --update`, ומפעילים מחדש את המחשב                                                                            |
+| בעיה                                                                  | פתרון                                                                                                                                             |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cannot connect to the Docker daemon`                                 | Docker Desktop לא פתוח – פותחים אותו ומחכים שיסיים לעלות                                                                                          |
+| `port is already allocated` / `address already in use` על 5440        | משהו אחר תופס את הפורט. בודקים מה רץ עם `docker ps`, או כותבים בקבוצה ונבחר פורט אחר                                                              |
+| `P1001: Can't reach database server`                                  | ה-DB לא רץ – מריצים `docker compose up -d` ובודקים ש-`docker ps` מראה `healthy`                                                                   |
+| `P1000: Authentication failed`                                        | ה-`.env` לא תקין – מעתיקים אותו שוב מ-`.env.example`                                                                                              |
+| `database "fiverr_test" does not exist`                               | ה-volume נוצר לפני שהסקריפט נוסף. מריצים `docker compose down -v` ואז `docker compose up -d` (**מוחק את הנתונים המקומיים**), ואחריו שוב את שלב 10 |
+| `'node' is not recognized` / `command not found: node`                | סוגרים ופותחים מחדש את הטרמינל, ואם לא עוזר – מתקינים שוב את Node                                                                                 |
+| `npm install` נכשל                                                    | מוחקים את `node_modules` ומריצים `npm install` שוב                                                                                                |
+| הטסטים של ה-API נכשלים                                                | הם רצים מול ה-DB ב-Docker – מוודאים שהוא רץ                                                                                                       |
+| Facebook: `App not active` / `Feature unavailable`                    | האפליקציה ב-Facebook במצב Development – מוסיפים את המשתמש כ-Tester או מעבירים את האפליקציה ל-Live                                                 |
+| `Unsupported provider: provider is not enabled`                       | ה-provider כבוי בפרויקט ה-Supabase – מפעילים אותו לפי [התחברות עם Google](#התחברות-עם-google) או [התחברות עם Facebook](#התחברות-עם-facebook)      |
+| אחרי ההתחברות עם Google או Facebook חוזרים לעמוד הבית ולא לעמוד הקודם | הכתובת לא נמצאת ב-Redirect URLs ב-Supabase – מוסיפים אותה עם `/**` בסוף                                                                           |
+| Windows: Docker לא עולה                                               | פותחים PowerShell כמנהל, מריצים `wsl --update`, ומפעילים מחדש את המחשב                                                                            |
 
 לא מצאתם את הבעיה כאן? שולחים בקבוצה צילום מסך של השגיאה המלאה ואת הפקודה שהרצתם.
