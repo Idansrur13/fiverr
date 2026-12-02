@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { GigForm } from './GigForm'
 import { uploadService } from '../services/upload.service'
@@ -62,11 +62,15 @@ function getPackage(name) {
   return within(screen.getByRole('group', { name }))
 }
 
-async function fillPackage(user, name, { title, price, days }) {
+function setValue(element, value) {
+  fireEvent.change(element, { target: { value } })
+}
+
+function fillPackage(name, { title, price, days }) {
   const pkg = getPackage(name)
-  await user.type(pkg.getByLabelText('Name'), title)
-  await user.type(pkg.getByLabelText('Price ($)'), String(price))
-  await user.type(pkg.getByLabelText('Delivery days'), String(days))
+  setValue(pkg.getByLabelText('Name'), title)
+  setValue(pkg.getByLabelText('Price ($)'), String(price))
+  setValue(pkg.getByLabelText('Delivery days'), String(days))
 }
 
 describe('GigForm', () => {
@@ -119,20 +123,18 @@ describe('GigForm', () => {
     vi.spyOn(uploadService, 'uploadImage').mockResolvedValue('https://storage.test/logo.png')
     const { onSave, user } = renderForm()
 
-    await user.type(screen.getByLabelText('Gig title'), '  I will design your logo  ')
+    setValue(screen.getByLabelText('Gig title'), '  I will design your logo  ')
     await user.selectOptions(screen.getByLabelText('Category'), 'graphics-design')
-    await user.type(screen.getByLabelText('Tags'), 'logo, branding, logo')
+    setValue(screen.getByLabelText('Tags'), 'logo, branding, logo')
     await user.selectOptions(screen.getByLabelText('Status'), 'DRAFT')
-    await user.type(screen.getByLabelText('Gig description'), 'A clean logo for your brand')
-    await fillPackage(user, 'Basic', { title: 'Basic logo', price: 25, days: 3 })
-    await fillPackage(user, 'Standard', { title: 'Standard logo', price: 60, days: 5 })
-    await fillPackage(user, 'Premium', { title: 'Brand kit', price: 150, days: 10 })
-    await user.clear(getPackage('Premium').getByLabelText('Revisions'))
-    await user.type(getPackage('Premium').getByLabelText('Revisions'), '5')
-    await user.type(
-      getPackage('Premium').getByLabelText('New feature for Premium'),
-      'Brand guide{Enter}',
-    )
+    setValue(screen.getByLabelText('Gig description'), 'A clean logo for your brand')
+    fillPackage('Basic', { title: 'Basic logo', price: 25, days: 3 })
+    fillPackage('Standard', { title: 'Standard logo', price: 60, days: 5 })
+    fillPackage('Premium', { title: 'Brand kit', price: 150, days: 10 })
+    setValue(getPackage('Premium').getByLabelText('Revisions'), '5')
+    const newFeature = getPackage('Premium').getByLabelText('New feature for Premium')
+    setValue(newFeature, 'Brand guide')
+    fireEvent.keyDown(newFeature, { key: 'Enter', code: 'Enter', charCode: 13 })
     await user.upload(
       screen.getByLabelText('Upload images'),
       new File(['x'], 'logo.png', { type: 'image/png' }),
@@ -182,8 +184,7 @@ describe('GigForm', () => {
   it('rejects more than 5 tags', async () => {
     const { onSave, user } = renderForm({ gig: existingGig })
 
-    await user.clear(screen.getByLabelText('Tags'))
-    await user.type(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
+    setValue(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Add up to 5 tags')).toBeInTheDocument()
