@@ -64,10 +64,19 @@ describe('OrderCard', () => {
   it('shows the gig price and delivery time when the gig has no packages', () => {
     renderOrderCard(baseGig)
     expect(screen.getByText(`$${baseGig.price}`)).toBeInTheDocument()
+    expect(screen.getByText('Includes taxes and service fees')).toBeInTheDocument()
     expect(screen.getByText(`${baseGig.daysToMake}-day delivery`)).toBeInTheDocument()
     expect(screen.queryByRole('tablist', { name: 'Packages' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
     expect(screen.queryByText(/revision/)).not.toBeInTheDocument()
+  })
+
+  it('renders the package name, price and the taxes note', () => {
+    renderOrderCard()
+
+    expect(screen.getByRole('heading', { name: 'Basic' })).toBeInTheDocument()
+    expect(screen.getByText('$40')).toBeInTheDocument()
+    expect(screen.getByText('Includes taxes and service fees')).toBeInTheDocument()
   })
 
   it('selects the package from the url', () => {
@@ -82,6 +91,19 @@ describe('OrderCard', () => {
     expect(screen.getByRole('tab', { name: 'Basic' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('$40')).toBeInTheDocument()
     expect(screen.getByText('2-day delivery')).toBeInTheDocument()
+    expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
+  })
+
+  it("opens What's Included", () => {
+    renderOrderCard()
+
+    const includesButton = screen.getByRole('button', { name: "What's Included" })
+    expect(includesButton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
+
+    fireEvent.click(includesButton)
+
+    expect(includesButton).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('1 logo concept')).toBeInTheDocument()
   })
 
@@ -92,6 +114,7 @@ describe('OrderCard', () => {
     expect(screen.getByRole('tab', { name: 'Premium' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('$150')).toBeInTheDocument()
     expect(screen.getByText('5-day delivery')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: "What's Included" }))
     expect(screen.getByText('Brand guide')).toBeInTheDocument()
     expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
   })

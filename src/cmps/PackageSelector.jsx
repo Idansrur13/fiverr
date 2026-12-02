@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { Check, Clock } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Check, ChevronDown, Clock, RotateCcw } from 'lucide-react'
 
 const TIER_LABELS = {
   BASIC: 'Basic',
@@ -9,6 +9,7 @@ const TIER_LABELS = {
 
 export function PackageSelector({ packages, selectedIdx, onSelect }) {
   const tabRefs = useRef([])
+  const [isFeaturesOpen, setIsFeaturesOpen] = useState(false)
   const selectedPkg = packages[selectedIdx]
 
   if (!selectedPkg) return null
@@ -68,25 +69,49 @@ export function PackageSelector({ packages, selectedIdx, onSelect }) {
       >
         {title && <h2 className="package-selector-title">{title}</h2>}
         <p className="package-selector-price">${price}</p>
+        <p className="package-selector-taxes">Includes taxes and service fees</p>
         {description && <p className="package-selector-description">{description}</p>}
-        <p className="package-selector-delivery">
-          <Clock size={16} />
-          <strong>{daysToMake}-day delivery</strong>
-        </p>
-        {revisions !== undefined && (
-          <p className="package-selector-revisions">
-            {revisions} {revisions === 1 ? 'revision' : 'revisions'}
-          </p>
+        {(daysToMake != null || revisions != null) && (
+          <div className="package-selector-meta">
+            {daysToMake != null && (
+              <p className="package-selector-delivery">
+                <Clock size={16} aria-hidden="true" />
+                <strong>{daysToMake}-day delivery</strong>
+              </p>
+            )}
+            {revisions != null && (
+              <p className="package-selector-revisions">
+                <RotateCcw size={16} aria-hidden="true" />
+                <strong>
+                  {revisions} {revisions === 1 ? 'revision' : 'revisions'}
+                </strong>
+              </p>
+            )}
+          </div>
         )}
         {features.length > 0 && (
-          <ul className="package-selector-features">
-            {features.map((feature) => (
-              <li key={feature}>
-                <Check size={16} />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="package-selector-includes">
+            <button
+              className="package-selector-includes-toggle"
+              type="button"
+              aria-expanded={isFeaturesOpen}
+              aria-controls="selected-package-features"
+              onClick={() => setIsFeaturesOpen((isOpen) => !isOpen)}
+            >
+              <span>What&apos;s Included</span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </button>
+            {isFeaturesOpen && (
+              <ul id="selected-package-features" className="package-selector-features">
+                {features.map((feature) => (
+                  <li key={feature}>
+                    <Check size={16} aria-hidden="true" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </div>
     </div>
