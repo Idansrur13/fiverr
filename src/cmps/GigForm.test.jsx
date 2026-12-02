@@ -184,8 +184,7 @@ describe('GigForm', () => {
   it('rejects more than 5 tags', async () => {
     const { onSave, user } = renderForm({ gig: existingGig })
 
-    await user.clear(screen.getByLabelText('Tags'))
-    await user.type(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
+    setValue(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Add up to 5 tags')).toBeInTheDocument()
