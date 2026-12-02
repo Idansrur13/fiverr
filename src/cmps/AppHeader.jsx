@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { ChevronDown, Globe, Menu, Sparkles } from 'lucide-react'
+import { Globe, Menu } from 'lucide-react'
 import { LoginModal } from './LoginModal'
+import { AppLogo } from './AppLogo'
 import { clearAuthError } from '../store/user.actions'
 import { UserMenu } from './UserMenu'
 import { OrdersDropdown } from './OrdersDropdown'
@@ -21,6 +22,21 @@ export function AppHeader() {
   const isSearchShown = !isHomePage || isScrolledPast
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuBtnRef = useRef(null)
+  const headerRef = useRef(null)
+
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header || typeof ResizeObserver === 'undefined') return
+    const rootStyle = document.documentElement.style
+    const observer = new ResizeObserver(() => {
+      rootStyle.setProperty('--app-header-height', `${header.offsetHeight}px`)
+    })
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      rootStyle.removeProperty('--app-header-height')
+    }
+  }, [])
 
   const headerClassName = [
     'app-header full main-layout',
@@ -45,7 +61,7 @@ export function AppHeader() {
   const shownLoginMode = loginMode || (authErrorMsg ? 'login' : null)
 
   return (
-    <header className={headerClassName}>
+    <header className={headerClassName} ref={headerRef}>
       <div className="header-content">
         <button
           type="button"
@@ -55,24 +71,17 @@ export function AppHeader() {
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen(true)}
         >
-          <Menu size={24} />
+          <Menu size={20} />
         </button>
-        <Link to="/" className="logo">
-          fiverr<span className="logo-dot">.</span>
-        </Link>
+        <AppLogo />
         {isSearchShown && <SearchBar key={filterTxt} />}
         <nav className="main-nav">
-          <button type="button" className="nav-ai">
-            Connect to your AI
-            <Sparkles size={16} className="nav-ai-icon" />
-            <ChevronDown size={18} />
-          </button>
           <NavLink to="/seller/dashboard" className="nav-freelance">
-            Freelance on Fiverr
+            Freelance on makerr
           </NavLink>
           <OrdersDropdown />
           <button type="button" className="nav-lang">
-            <Globe size={18} />
+            <Globe size={16} aria-hidden="true" />
             EN
           </button>
           <span className="nav-divider" aria-hidden="true" />

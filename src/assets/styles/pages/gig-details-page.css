@@ -82,7 +82,7 @@
 
 .gig-details-sidebar {
   position: sticky;
-  top: var(--space-lg);
+  top: calc(var(--app-header-height, 0px) + var(--space-lg));
 }
 
 .gig-about p {

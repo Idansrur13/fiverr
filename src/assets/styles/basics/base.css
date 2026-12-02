@@ -15,6 +15,10 @@ body,
   min-height: 100%;
 }
 
+html {
+  scroll-padding-top: var(--app-header-height, 0px);
+}
+
 body {
   background-color: var(--clr-bg);
   -webkit-font-smoothing: antialiased;
