@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Globe } from 'lucide-react'
 import { categoryService } from '../services/category.service'
 import { utilService } from '../services/util.service'
 import { AppLogo } from './AppLogo'
+import { SocialIcon } from './SocialIcon'
 
-const MOBILE_QUERY = '(max-width: 768px)'
+const MOBILE_QUERY = '(max-width: 599px)'
+const SOCIAL_NETWORKS = ['TikTok', 'Instagram', 'Facebook', 'Pinterest', 'X']
 
 // A link without `to` is a page that doesn't exist yet, so it shows as plain text
 const COLUMNS = [
@@ -21,17 +23,50 @@ const COLUMNS = [
     id: 'clients',
     title: 'For Clients',
     links: [
-      { label: 'How it works' },
+      { label: 'How makerr Works' },
       { label: 'Explore', to: '/explore' },
       { label: 'My orders', to: '/orders' },
+      { label: 'Customer Success Stories' },
+      { label: 'Quality Guide' },
     ],
   },
   {
     id: 'freelancers',
     title: 'For Freelancers',
     links: [
-      { label: 'Become a seller', to: '/seller/dashboard' },
+      { label: 'Become a makerr Freelancer', to: '/seller/dashboard' },
       { label: 'My gigs', to: '/seller/gigs' },
+      { label: 'Community Hub' },
+      { label: 'Forum' },
+      { label: 'Events' },
+    ],
+  },
+  {
+    id: 'business',
+    title: 'Business Solutions',
+    links: [
+      { label: 'makerr Pro' },
+      { label: 'Project Management Service' },
+      { label: 'Expert Sourcing Service' },
+      { label: 'makerr Logo Maker' },
+      { label: 'Contact Sales' },
+    ],
+  },
+  {
+    id: 'company',
+    title: 'Company',
+    links: [
+      { label: 'About makerr' },
+      { label: 'Help Center' },
+      { label: 'Trust & Safety' },
+      { label: 'Social Impact' },
+      { label: 'Careers' },
+      { label: 'Terms of Service' },
+      { label: 'Privacy Policy' },
+      { label: 'Partnerships' },
+      { label: 'Affiliates' },
+      { label: 'Invite a Friend' },
+      { label: 'Press & News' },
     ],
   },
 ]
@@ -91,8 +126,29 @@ export function AppFooter() {
         })}
       </div>
       <div className="footer-bottom">
-        <AppLogo className="footer-logo" />
-        <p className="footer-copyright">© {new Date().getFullYear()} makerr</p>
+        <div className="footer-brand">
+          <AppLogo />
+          <p className="footer-copyright">© makerr International Ltd. {new Date().getFullYear()}</p>
+        </div>
+        <div className="footer-settings">
+          <ul className="footer-social" aria-label="Social media">
+            {SOCIAL_NETWORKS.map((name) => (
+              <li key={name}>
+                <span className="footer-social-icon" role="img" aria-label={`makerr on ${name}`}>
+                  <SocialIcon name={name} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <span className="footer-dot" aria-hidden="true" />
+          <div className="footer-locale">
+            <button type="button">
+              <Globe size={16} aria-hidden="true" />
+              English
+            </button>
+            <button type="button">$ USD</button>
+          </div>
+        </div>
       </div>
     </footer>
   )
