@@ -62,11 +62,15 @@ function getPackage(name) {
   return within(screen.getByRole('group', { name }))
 }
 
+function setValue(element, value) {
+  fireEvent.change(element, { target: { value } })
+}
+
 function fillPackage(name, { title, price, days }) {
   const pkg = getPackage(name)
-  fireEvent.change(pkg.getByLabelText('Name'), { target: { value: title } })
-  fireEvent.change(pkg.getByLabelText('Price ($)'), { target: { value: String(price) } })
-  fireEvent.change(pkg.getByLabelText('Delivery days'), { target: { value: String(days) } })
+  setValue(pkg.getByLabelText('Name'), title)
+  setValue(pkg.getByLabelText('Price ($)'), String(price))
+  setValue(pkg.getByLabelText('Delivery days'), String(days))
 }
 
 describe('GigForm', () => {
@@ -91,7 +95,7 @@ describe('GigForm', () => {
   it('shows an error when the title is longer than 80 characters', async () => {
     const { onSave, user } = renderForm()
 
-    fireEvent.change(screen.getByLabelText('Gig title'), { target: { value: 'a'.repeat(81) } })
+    await user.type(screen.getByLabelText('Gig title'), 'a'.repeat(81))
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Title must be 80 characters or less')).toBeInTheDocument()
@@ -119,27 +123,18 @@ describe('GigForm', () => {
     vi.spyOn(uploadService, 'uploadImage').mockResolvedValue('https://storage.test/logo.png')
     const { onSave, user } = renderForm()
 
-    fireEvent.change(screen.getByLabelText('Gig title'), {
-      target: { value: '  I will design your logo  ' },
-    })
+    setValue(screen.getByLabelText('Gig title'), '  I will design your logo  ')
     await user.selectOptions(screen.getByLabelText('Category'), 'graphics-design')
-    fireEvent.change(screen.getByLabelText('Tags'), {
-      target: { value: 'logo, branding, logo' },
-    })
+    setValue(screen.getByLabelText('Tags'), 'logo, branding, logo')
     await user.selectOptions(screen.getByLabelText('Status'), 'DRAFT')
-    fireEvent.change(screen.getByLabelText('Gig description'), {
-      target: { value: 'A clean logo for your brand' },
-    })
+    setValue(screen.getByLabelText('Gig description'), 'A clean logo for your brand')
     fillPackage('Basic', { title: 'Basic logo', price: 25, days: 3 })
     fillPackage('Standard', { title: 'Standard logo', price: 60, days: 5 })
     fillPackage('Premium', { title: 'Brand kit', price: 150, days: 10 })
-    fireEvent.change(getPackage('Premium').getByLabelText('Revisions'), {
-      target: { value: '5' },
-    })
-    await user.type(
-      getPackage('Premium').getByLabelText('New feature for Premium'),
-      'Brand guide{Enter}',
-    )
+    setValue(getPackage('Premium').getByLabelText('Revisions'), '5')
+    const newFeature = getPackage('Premium').getByLabelText('New feature for Premium')
+    setValue(newFeature, 'Brand guide')
+    fireEvent.keyDown(newFeature, { key: 'Enter', code: 'Enter', charCode: 13 })
     await user.upload(
       screen.getByLabelText('Upload images'),
       new File(['x'], 'logo.png', { type: 'image/png' }),
@@ -189,10 +184,7 @@ describe('GigForm', () => {
   it('rejects more than 5 tags', async () => {
     const { onSave, user } = renderForm({ gig: existingGig })
 
-    await user.clear(screen.getByLabelText('Tags'))
-    fireEvent.change(screen.getByLabelText('Tags'), {
-      target: { value: 'a, b, c, d, e, f' },
-    })
+    setValue(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Add up to 5 tags')).toBeInTheDocument()

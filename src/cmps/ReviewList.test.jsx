@@ -10,9 +10,17 @@ const reviews = Array.from({ length: 7 }, (_, idx) => ({
   createdAt: new Date(2026, 0, idx + 1).getTime(),
 }))
 
+let originalLanguageDescriptor
+
 describe('ReviewList', () => {
   afterEach(() => {
     vi.useRealTimers()
+    if (originalLanguageDescriptor) {
+      Object.defineProperty(window.navigator, 'language', originalLanguageDescriptor)
+    } else {
+      delete window.navigator.language
+    }
+    originalLanguageDescriptor = undefined
   })
 
   it('renders the first 5 reviews', () => {
@@ -72,5 +80,31 @@ describe('ReviewList', () => {
     expect(screen.getByText('EM')).toHaveClass('review-preview-avatar-fallback')
     expect(screen.queryByText('🇺🇸')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: '4.5 out of 5 stars' })).toBeInTheDocument()
+  })
+
+  it('shows the review date in English regardless of the browser language', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-03-01T12:00:00.000Z'))
+    originalLanguageDescriptor = Object.getOwnPropertyDescriptor(window.navigator, 'language')
+    Object.defineProperty(window.navigator, 'language', {
+      configurable: true,
+      value: 'he-IL',
+    })
+
+    render(
+      <ReviewList
+        reviews={[
+          {
+            id: 'english-date-review',
+            rating: 5,
+            by: { fullname: 'Reviewer' },
+            txt: 'Review text',
+            createdAt: '2026-01-01T12:00:00.000Z',
+          },
+        ]}
+      />,
+    )
+
+    expect(screen.getByText('2 months ago')).toBeInTheDocument()
   })
 })

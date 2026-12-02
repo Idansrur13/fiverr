@@ -11,43 +11,45 @@ const COUNTRY_FLAGS = {
   'United States': '🇺🇸',
 }
 
-function formatReviewDate(value) {
+const RELATIVE_TIME_UNITS = [
+  ['year', 365.25 * 24 * 60 * 60],
+  ['month', 30.44 * 24 * 60 * 60],
+  ['week', 7 * 24 * 60 * 60],
+  ['day', 24 * 60 * 60],
+  ['hour', 60 * 60],
+  ['minute', 60],
+]
+
+function parseReviewDate(value) {
   if (!value) return ''
 
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
+  return Number.isNaN(date.getTime()) ? null : date
+}
 
-  const seconds = (date.getTime() - Date.now()) / 1000
-  const units = [
-    ['year', 60 * 60 * 24 * 365],
-    ['month', 60 * 60 * 24 * 30.44],
-    ['week', 60 * 60 * 24 * 7],
-    ['day', 60 * 60 * 24],
-    ['hour', 60 * 60],
-    ['minute', 60],
-  ]
+function formatReviewDate(date) {
+  if (!date) return ''
 
-  if (Math.abs(seconds) < 60)
-    return { date, label: seconds < 0 ? 'just now' : 'in less than a minute' }
+  const deltaSeconds = (date.getTime() - Date.now()) / 1000
+  if (Math.abs(deltaSeconds) < 60) {
+    return deltaSeconds > 0 ? 'in less than a minute' : 'just now'
+  }
 
   try {
-    const [unit, unitSeconds] = units.find(([, size]) => Math.abs(seconds) >= size) ?? units.at(-1)
     const formatter = new Intl.RelativeTimeFormat('en-US', { numeric: 'always' })
-    const relativeValue =
-      Math.sign(seconds) * Math.max(1, Math.round(Math.abs(seconds) / unitSeconds))
-    return { date, label: formatter.format(relativeValue, unit) }
+    const [unit, unitSeconds] = RELATIVE_TIME_UNITS.find(
+      ([, seconds]) => Math.abs(deltaSeconds) >= seconds,
+    )
+    return formatter.format(Math.round(deltaSeconds / unitSeconds), unit)
   } catch {
     try {
-      return {
-        date,
-        label: date.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        }),
-      }
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
     } catch {
-      return { date, label: date.toISOString() }
+      return date.toISOString().slice(0, 10)
     }
   }
 }
@@ -63,7 +65,8 @@ export function ReviewPreview({ review }) {
     .join('')
   const parsedRating = Number(review.rating)
   const rating = Number.isFinite(parsedRating) ? Math.min(5, Math.max(0, parsedRating)) : 0
-  const date = formatReviewDate(review.createdAt || review.date)
+  const reviewDate = parseReviewDate(review.createdAt || review.date)
+  const date = formatReviewDate(reviewDate)
   const text = review.txt || review.text || ''
   const country = typeof reviewer.country === 'string' ? reviewer.country.trim() : ''
   const flag = Object.hasOwn(COUNTRY_FLAGS, country) ? COUNTRY_FLAGS[country] : ''
@@ -109,7 +112,7 @@ export function ReviewPreview({ review }) {
             <span className="review-preview-date-separator" aria-hidden="true">
               ·
             </span>
-            <time dateTime={date.date.toISOString()}>{date.label}</time>
+            <time dateTime={reviewDate.toISOString()}>{date}</time>
           </>
         )}
       </div>
