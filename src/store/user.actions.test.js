@@ -1,13 +1,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { login, logout, listenToAuthChanges } from './user.actions'
+import { login, logout, listenToAuthChanges, loadLoggedinUser } from './user.actions'
 import { store } from './store'
-import { LOGOUT } from './user.reducer'
+import { LOGOUT, SET_AUTH_ERROR } from './user.reducer'
 import { SET_BUYER_ORDERS } from './order.reducer'
 
 const { auth } = vi.hoisted(() => ({
   auth: {
     signInWithPassword: vi.fn(),
     signOut: vi.fn(),
+    getSession: vi.fn(),
     onAuthStateChange: vi.fn(),
   },
 }))
@@ -31,6 +32,17 @@ describe('user actions', () => {
     auth.signOut.mockResolvedValue({ error: null })
     store.dispatch({ type: LOGOUT })
     store.dispatch({ type: SET_BUYER_ORDERS, buyerOrders: [] })
+  })
+
+  it('keeps the error from the Google redirect for the sign in modal', async () => {
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    window.history.pushState({}, '', '/?error=access_denied&error_description=User+denied+access')
+
+    await loadLoggedinUser()
+
+    expect(store.getState().userModule.authErrorMsg).toBe('User denied access')
+    expect(window.location.search).toBe('')
+    store.dispatch({ type: SET_AUTH_ERROR, authErrorMsg: '' })
   })
 
   it('clears the header buyer orders on logout', async () => {
