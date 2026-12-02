@@ -79,7 +79,7 @@ export function AppHeader() {
           <NavLink to="/seller/dashboard" className="nav-freelance">
             Freelance on makerr
           </NavLink>
-          <OrdersDropdown />
+          {isLoggedIn && <OrdersDropdown />}
           <button type="button" className="nav-lang">
             <Globe size={16} aria-hidden="true" />
             EN

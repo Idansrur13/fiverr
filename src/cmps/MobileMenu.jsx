@@ -100,17 +100,19 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
                 Freelance on makerr
               </Link>
             </li>
-            <li>
-              <Link to="/orders" onClick={() => onClose()}>
-                Orders
-              </Link>
-            </li>
             {isLoggedIn && (
-              <li>
-                <Link to="/wishlist" onClick={() => onClose()}>
-                  Wishlist
-                </Link>
-              </li>
+              <>
+                <li>
+                  <Link to="/orders" onClick={() => onClose()}>
+                    Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/wishlist" onClick={() => onClose()}>
+                    Wishlist
+                  </Link>
+                </li>
+              </>
             )}
           </ul>
           <h3 className="mobile-menu-title">Categories</h3>

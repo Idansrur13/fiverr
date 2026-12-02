@@ -78,9 +78,13 @@
   color: var(--clr-bg);
 }
 
+.app-header .main-nav > .btn-join {
+  min-width: 88px;
+}
+
 .app-header .nav-divider {
   width: 1px;
-  height: 21px;
+  height: 22px;
   background-color: var(--clr-divider);
 }
 
@@ -112,6 +116,7 @@
   height: 42px;
   padding: 10px 2px 10px var(--space-md);
   border: 1px solid var(--clr-border-input);
+  border-right: 0;
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   background-color: var(--clr-bg);
   font-size: var(--fs-md);
@@ -130,7 +135,7 @@
 
 .app-header .search-bar button {
   flex-shrink: 0;
-  width: 49px;
+  width: 50px;
   height: 42px;
   padding: var(--space-sm) var(--space-md);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -159,14 +164,14 @@
   grid-column: 1 / -1;
   padding-block: var(--space-sm) var(--space-md);
   padding-inline: max(var(--layout-gutter), (100% - var(--layout-max-width)) / 2);
-  box-shadow: inset 0 -1px 0 var(--clr-border-light);
+  box-shadow: inset 0 -1px 0 var(--clr-divider);
 }
 
 /* Below ~1160: no second row, ☰ shows, and the line moves to the header itself.
    On inner pages the search becomes a full-width row under the header. */
 @media (max-width: 1160px) {
   .app-header {
-    box-shadow: inset 0 -1px 0 var(--clr-border-light);
+    box-shadow: inset 0 -1px 0 var(--clr-divider);
   }
 
   .app-header > .category-bar,
@@ -239,6 +244,10 @@
 
   .app-header .main-nav > :not(.btn-join) {
     display: none;
+  }
+
+  .app-header .main-nav > .btn-join {
+    min-width: 53px;
   }
 
   .app-header .search-bar {
