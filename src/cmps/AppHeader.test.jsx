@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, act, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -70,6 +70,29 @@ describe('AppHeader', () => {
   it('shows the search bar on /explore', () => {
     renderHeaderAt('/explore')
     expect(screen.getByRole('search')).toBeInTheDocument()
+  })
+
+  it('shows the full search placeholder on large screens', () => {
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('searchbox', { name: 'Search services' })).toHaveAttribute(
+      'placeholder',
+      'What service are you looking for today?',
+    )
+  })
+
+  it('shows the short search placeholder below 900px', () => {
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query === '(max-width: 899px)',
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('searchbox', { name: 'Search services' })).toHaveAttribute(
+      'placeholder',
+      'Find services',
+    )
+    vi.unstubAllGlobals()
   })
 
   it('shows the orders button when logged in', () => {

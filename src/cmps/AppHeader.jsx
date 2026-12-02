@@ -11,8 +11,10 @@ import { SearchBar } from './SearchBar'
 import { CategoryBar } from './CategoryBar'
 import { MobileMenu } from './MobileMenu'
 import { useScrollPast } from '../customHooks/useScrollPast'
+import { useMediaQuery } from '../customHooks/useMediaQuery'
 
 const SHOW_SEARCH_SCROLL_Y = 150
+const COMPACT_SEARCH_QUERY = '(max-width: 899px)'
 
 export function AppHeader() {
   const { pathname } = useLocation()
@@ -20,6 +22,7 @@ export function AppHeader() {
   const isHomePage = pathname === '/'
   const isScrolledPast = useScrollPast(SHOW_SEARCH_SCROLL_Y)
   const isSearchShown = !isHomePage || isScrolledPast
+  const isCompactSearch = useMediaQuery(COMPACT_SEARCH_QUERY)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuBtnRef = useRef(null)
   const headerRef = useRef(null)
@@ -74,7 +77,9 @@ export function AppHeader() {
           <Menu size={20} />
         </button>
         <AppLogo />
-        {isSearchShown && <SearchBar key={filterTxt} />}
+        {isSearchShown && (
+          <SearchBar key={filterTxt} placeholder={isCompactSearch ? 'Find services' : undefined} />
+        )}
         <nav className="main-nav">
           <NavLink to="/seller/dashboard" className="nav-freelance">
             Freelance on makerr
