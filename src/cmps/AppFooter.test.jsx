@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AppFooter } from './AppFooter'
@@ -45,23 +45,46 @@ describe('AppFooter', () => {
   it('renders the footer columns and links', () => {
     renderFooter()
 
-    ;['Categories', 'For Clients', 'For Freelancers'].forEach((title) => {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
-    })
+    ;['Categories', 'For Clients', 'For Freelancers', 'Business Solutions', 'Company'].forEach(
+      (title) => {
+        expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+      },
+    )
     CATEGORY_NAMES.forEach((name) => {
       expect(screen.getByRole('link', { name })).toBeInTheDocument()
     })
     expect(screen.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore')
     expect(screen.getByRole('link', { name: 'My orders' })).toHaveAttribute('href', '/orders')
-    expect(screen.getByRole('link', { name: 'Become a seller' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Become a makerr Freelancer' })).toHaveAttribute(
       'href',
       '/seller/dashboard',
     )
     expect(screen.getByRole('link', { name: 'My gigs' })).toHaveAttribute('href', '/seller/gigs')
-    // A page that doesn't exist yet is shown without a link
-    expect(screen.getByText('How it works')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'How it works' })).not.toBeInTheDocument()
-    expect(screen.getByText(/© \d{4} makerr/)).toBeInTheDocument()
+    expect(screen.getByText('How makerr Works')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'How makerr Works' })).not.toBeInTheDocument()
+    expect(screen.getByText('About makerr')).toBeInTheDocument()
+    expect(screen.getByText('makerr Pro')).toBeInTheDocument()
+  })
+
+  it('renders the copyright inside the logo group', () => {
+    renderFooter()
+
+    const logo = screen.getByRole('link', { name: 'makerr' })
+    expect(logo).toHaveAttribute('href', '/')
+    expect(
+      within(logo.parentElement).getByText(/© makerr International Ltd\. \d{4}/),
+    ).toBeInTheDocument()
+  })
+
+  it('renders the social icons, the language and the currency', () => {
+    renderFooter()
+
+    const socials = screen.getByRole('list', { name: 'Social media' })
+    ;['TikTok', 'Instagram', 'Facebook', 'Pinterest', 'X'].forEach((name) => {
+      expect(within(socials).getByRole('img', { name: `makerr on ${name}` })).toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '$ USD' })).toBeInTheDocument()
   })
 
   it('navigates to explore filtered by category', async () => {

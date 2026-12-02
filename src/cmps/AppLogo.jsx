@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 
 // The site's wordmark: "makerr" in dark text + a green dot, in fiverr's visual pattern.
-// The text takes the link's color (currentColor), so the footer can show it in grey.
 export function AppLogo({ className = '' }) {
   return (
     <Link to="/" className={`app-logo ${className}`}>

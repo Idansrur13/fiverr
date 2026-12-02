@@ -1,18 +1,26 @@
 .app-footer {
-  padding-block: var(--space-xl) var(--space-lg);
-  border-top: 1px solid var(--clr-border);
-  color: var(--clr-text-light);
+  row-gap: var(--space-xl);
+  padding-block: var(--space-xl);
+  border-top: 1px solid var(--clr-divider);
+  color: var(--clr-text-muted);
 }
 
 .app-footer .footer-columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl) 12px;
+}
+
+.app-footer .footer-column {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-lg);
 }
 
 .app-footer .footer-column-title {
-  margin-block-end: var(--space-md);
   font-size: var(--fs-md);
+  line-height: 24px;
+  font-weight: 600;
   color: var(--clr-text-dark);
 }
 
@@ -33,15 +41,20 @@
 .app-footer .footer-column ul {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: 12px;
 }
 
 .app-footer .footer-column ul[hidden] {
   display: none;
 }
 
-.app-footer .footer-column a:hover {
+.app-footer .footer-column li > * {
+  font-size: var(--fs-sm);
+  line-height: 22px;
   color: var(--clr-text-dark);
+}
+
+.app-footer .footer-column a:hover {
   text-decoration: underline;
 }
 
@@ -50,41 +63,125 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
-  margin-block-start: var(--space-xl);
-  padding-block-start: var(--space-lg);
-  border-top: 1px solid var(--clr-border);
+  gap: var(--space-md);
+  border-top: 1px solid var(--clr-divider);
 }
 
-/* Like fiverr's footer: the whole logo in grey, dot included */
-.app-footer .footer-logo {
-  color: var(--clr-text-light);
-}
-
-.app-footer .footer-logo .app-logo-dot {
-  fill: currentColor;
+.app-footer .footer-brand {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-md);
+  padding-block-start: var(--space-md);
 }
 
 .app-footer .footer-copyright {
   font-size: var(--fs-sm);
+  line-height: 22px;
+  color: var(--clr-text-dark);
 }
 
-/* Mobile: every column is an accordion */
-@media (max-width: 768px) {
+.app-footer .footer-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.app-footer .footer-social {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.app-footer .footer-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--clr-text-dark);
+}
+
+.app-footer .footer-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--clr-divider);
+}
+
+.app-footer .footer-locale {
+  display: flex;
+}
+
+.app-footer .footer-locale button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--clr-text-light);
+}
+
+@media (min-width: 600px) {
   .app-footer .footer-columns {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .app-footer .footer-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app-footer .footer-settings {
+    padding-block-start: var(--space-md);
+  }
+}
+
+@media (min-width: 1160px) {
+  .app-footer .footer-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .app-footer .footer-columns {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .app-footer {
+    padding-block: 0 var(--space-md);
+  }
+
+  .app-footer .footer-columns {
     gap: 0;
   }
 
   .app-footer .footer-column {
-    border-bottom: 1px solid var(--clr-border);
-  }
-
-  .app-footer .footer-column-title {
-    margin-block-end: 0;
+    gap: 0;
+    border-bottom: 1px solid var(--clr-divider);
   }
 
   .app-footer .footer-column ul {
     padding-block-end: var(--space-md);
+  }
+
+  .app-footer .footer-bottom {
+    gap: var(--space-lg);
+  }
+
+  .app-footer .footer-settings {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .app-footer .footer-dot {
+    display: none;
   }
 }
