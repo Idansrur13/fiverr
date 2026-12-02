@@ -48,6 +48,18 @@
   transform: translate(50%, -50%);
 }
 
+@media (max-width: 600px) {
+  .gig-gallery-main button:first-of-type {
+    left: var(--space-sm);
+    transform: translateY(-50%);
+  }
+
+  .gig-gallery-main button:last-of-type {
+    right: var(--space-sm);
+    transform: translateY(-50%);
+  }
+}
+
 .gig-gallery-thumbs {
   display: flex;
   gap: 0.625rem;

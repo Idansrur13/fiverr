@@ -4,6 +4,7 @@ import { userService } from '../services/user.service'
 export function SellerBadge({ level, rating, reviewsCount, showReviews = true, reviewsHref }) {
   const badgeLabel = userService.getLevelLabel(level) || level
   const isTopRated = level?.toLowerCase().replace('_', '-') === 'top-rated'
+  const filledStars = Math.min(5, Math.max(0, Math.round(rating)))
   const reviewLabel = reviewsCount === 1 ? 'review' : 'reviews'
   const formattedCount = reviewsCount?.toLocaleString('en-US')
   const reviewsCountText = reviewsHref
@@ -26,7 +27,12 @@ export function SellerBadge({ level, rating, reviewsCount, showReviews = true, r
         <span className="badge-rating">
           <span className="rating-stars" aria-hidden="true">
             {Array.from({ length: 5 }, (_, idx) => (
-              <Star key={idx} className="star-icon" size={12} fill="currentColor" />
+              <Star
+                key={idx}
+                className={`star-icon ${idx < filledStars ? 'filled' : 'empty'}`}
+                size={12}
+                fill="currentColor"
+              />
             ))}
           </span>
           <strong className="rating-value">{rating.toFixed(1)}</strong>
