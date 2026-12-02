@@ -73,6 +73,31 @@ describe('ImgCarousel', () => {
     expect(screen.getByRole('button', { name: 'Previous image' })).toBeInTheDocument()
   })
 
+  it('moves the focus to the previous arrow when the keyboard reaches the last image', async () => {
+    const user = userEvent.setup()
+    render(<ImgCarousel images={images} alt={title} />)
+
+    screen.getByRole('button', { name: 'Next image' }).focus()
+    for (let idx = 1; idx < images.length; idx++) {
+      await user.keyboard('{Enter}')
+    }
+
+    expect(getShownImage()).toHaveAttribute('src', images[images.length - 1])
+    expect(screen.getByRole('button', { name: 'Previous image' })).toHaveFocus()
+  })
+
+  it('moves the focus to the next arrow when the keyboard reaches the first image', async () => {
+    const user = userEvent.setup()
+    render(<ImgCarousel images={images} alt={title} />)
+
+    await user.click(screen.getByRole('button', { name: 'Next image' }))
+    screen.getByRole('button', { name: 'Previous image' }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(getShownImage()).toHaveAttribute('src', images[0])
+    expect(screen.getByRole('button', { name: 'Next image' })).toHaveFocus()
+  })
+
   it('renders a dot for each image and marks the current one', async () => {
     const user = userEvent.setup()
     render(<ImgCarousel images={images} alt={title} />)

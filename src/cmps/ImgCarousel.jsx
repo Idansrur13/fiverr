@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -8,6 +8,9 @@ export function ImgCarousel({ images = [], alt = '', linkTo }) {
   const [currentIdx, setCurrentIdx] = useState(0)
   const touchStartX = useRef(null)
   const isSwiping = useRef(false)
+  const prevArrowRef = useRef(null)
+  const nextArrowRef = useRef(null)
+  const arrowToFocus = useRef(null)
   const hasManyImages = images.length > 1
   const lastIdx = images.length - 1
 
@@ -16,9 +19,22 @@ export function ImgCarousel({ images = [], alt = '', linkTo }) {
     setCurrentIdx(Math.min(Math.max(idx, 0), lastIdx))
   }
 
+  useEffect(() => {
+    if (!arrowToFocus.current) return
+    arrowToFocus.current.current?.focus()
+    arrowToFocus.current = null
+  }, [currentIdx])
+
   function onControlClick(ev, idx) {
     ev.stopPropagation()
     showImage(idx)
+  }
+
+  function onArrowClick(ev, idx) {
+    const isArrowFocused = ev.currentTarget === document.activeElement
+    if (isArrowFocused && idx <= 0) arrowToFocus.current = nextArrowRef
+    if (isArrowFocused && idx >= lastIdx) arrowToFocus.current = prevArrowRef
+    onControlClick(ev, idx)
   }
 
   function onTouchStart(ev) {
@@ -63,20 +79,22 @@ export function ImgCarousel({ images = [], alt = '', linkTo }) {
         <>
           {currentIdx > 0 && (
             <button
+              ref={prevArrowRef}
               type="button"
               className="img-carousel-arrow prev"
               aria-label="Previous image"
-              onClick={(ev) => onControlClick(ev, currentIdx - 1)}
+              onClick={(ev) => onArrowClick(ev, currentIdx - 1)}
             >
               <ChevronLeft size={18} />
             </button>
           )}
           {currentIdx < lastIdx && (
             <button
+              ref={nextArrowRef}
               type="button"
               className="img-carousel-arrow next"
               aria-label="Next image"
-              onClick={(ev) => onControlClick(ev, currentIdx + 1)}
+              onClick={(ev) => onArrowClick(ev, currentIdx + 1)}
             >
               <ChevronRight size={18} />
             </button>
