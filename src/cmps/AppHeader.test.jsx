@@ -5,7 +5,7 @@ import { Provider } from 'react-redux'
 import { AppHeader } from './AppHeader'
 import { store } from '../store/store'
 import userEvent from '@testing-library/user-event'
-import { LOGOUT, SET_USER } from '../store/user.reducer'
+import { LOGOUT, SET_AUTH_ERROR, SET_USER } from '../store/user.reducer'
 
 function renderHeaderAt(path) {
   render(
@@ -78,10 +78,10 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Orders' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('renders Freelance on Fiverr in the nav', () => {
+  it('renders Freelance on makerr in the nav', () => {
     renderHeaderAt('/')
     const nav = screen.getByRole('banner').querySelector('.main-nav')
-    expect(within(nav).getByRole('link', { name: 'Freelance on Fiverr' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'Freelance on makerr' })).toHaveAttribute(
       'href',
       '/seller/dashboard',
     )
@@ -114,6 +114,20 @@ describe('AppHeader login', () => {
 
     await user.click(screen.getByRole('button', { name: 'Join' }))
     expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
+  })
+
+  it('opens the sign in modal with the error from the Google redirect, and clears it on close', async () => {
+    store.dispatch({ type: SET_AUTH_ERROR, authErrorMsg: 'User denied access' })
+    const user = userEvent.setup()
+    renderHeaderAt('/explore')
+
+    expect(screen.getByRole('dialog', { name: 'Sign in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('User denied access')
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(store.getState().userModule.authErrorMsg).toBe('')
   })
 
   it('opens the login modal from the mobile menu', async () => {

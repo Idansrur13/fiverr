@@ -69,7 +69,8 @@ describe('ProtectedRoute', () => {
     })
     const user = renderProtectedPage()
 
-    const loginDialog = screen.getByRole('dialog', { name: 'Sign in to your account' })
+    await user.click(screen.getByRole('button', { name: 'Continue with email/username' }))
+    const loginDialog = screen.getByRole('dialog', { name: 'Continue with your email or username' })
     await user.type(within(loginDialog).getByLabelText('Email'), 'maya@test.com')
     await user.type(within(loginDialog).getByLabelText('Password'), 'secret123')
     await user.click(within(loginDialog).getByRole('button', { name: 'Sign in' }))

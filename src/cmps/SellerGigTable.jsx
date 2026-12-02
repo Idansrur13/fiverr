@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Pencil, Trash2 } from 'lucide-react'
 
-export function SellerGigTable({ gigs, ordersCountByGig = {}, onRemoveGig }) {
+export function SellerGigTable({ gigs, onRemoveGig }) {
   return (
     <table className="seller-gig-table">
       <thead>
@@ -33,7 +33,7 @@ export function SellerGigTable({ gigs, ordersCountByGig = {}, onRemoveGig }) {
               ${gig.price}
             </td>
             <td className="num-col" data-label="Orders">
-              {ordersCountByGig[gig.id] || 0}
+              {gig.ordersCount || 0}
             </td>
             <td className="actions-cell">
               <div className="gig-actions">
