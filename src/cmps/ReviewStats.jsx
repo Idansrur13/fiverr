@@ -11,6 +11,7 @@ const RATING_BREAKDOWN_FIELDS = [
 export function ReviewStats({ reviews = [] }) {
   const { avg, total, counts } = reviewService.getStats(reviews)
   const breakdown = getRatingBreakdown(reviews)
+  const filledStars = Math.min(5, Math.max(0, Math.round(avg)))
 
   return (
     <section className="review-stats" aria-label="Review ratings">
@@ -18,10 +19,14 @@ export function ReviewStats({ reviews = [] }) {
         <h3>
           {total.toLocaleString('en-US')} {total === 1 ? 'review' : 'reviews'} for this Gig
         </h3>
-        <div className="review-stats-summary" aria-label={`Rated ${avg.toFixed(1)} out of 5`}>
+        <div
+          className="review-stats-summary"
+          role="img"
+          aria-label={`Rated ${avg.toFixed(1)} out of 5`}
+        >
           <span className="review-stats-stars" aria-hidden="true">
-            {RATINGS.map((rating) => (
-              <Star key={rating} size={16} fill="currentColor" />
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star key={star} size={16} fill={star <= filledStars ? 'currentColor' : 'none'} />
             ))}
           </span>
           <strong>{avg.toFixed(1)}</strong>

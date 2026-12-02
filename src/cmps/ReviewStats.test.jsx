@@ -45,6 +45,16 @@ describe('ReviewStats', () => {
     expect(screen.getByText('Value of delivery')).toBeInTheDocument()
   })
 
+  it('fills the summary stars by the rounded average', () => {
+    const { container } = render(<ReviewStats reviews={[{ rating: 2 }, { rating: 3 }]} />)
+
+    const stars = container.querySelectorAll('.review-stats-stars svg')
+    const filled = [...stars].filter((star) => star.getAttribute('fill') === 'currentColor')
+    expect(stars).toHaveLength(5)
+    expect(filled).toHaveLength(3)
+    expect(screen.getByRole('img', { name: 'Rated 2.5 out of 5' })).toBeInTheDocument()
+  })
+
   it('uses the singular review label', () => {
     render(<ReviewStats reviews={[{ rating: 5 }]} />)
 
