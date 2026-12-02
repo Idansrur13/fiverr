@@ -45,8 +45,7 @@
   }
 }
 
-/* One row from 900px; if it doesn't fit, it scrolls sideways */
-@media (min-width: 900px) {
+@media (min-width: 1160px) {
   .category-cards ul {
     display: flex;
     overflow-x: auto;
