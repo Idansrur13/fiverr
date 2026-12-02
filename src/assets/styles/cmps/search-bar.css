@@ -1,10 +1,8 @@
-/* Values from fiverr.com (#86). The border uses the closest existing variable until #82
-   adds fiverr's search border color (#c5c6c9). */
 .search-bar {
   display: flex;
   flex: 1;
   max-width: 560px;
-  border: 1px solid var(--clr-border);
+  border: 1px solid var(--clr-border-input);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }

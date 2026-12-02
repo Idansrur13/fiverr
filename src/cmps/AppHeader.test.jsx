@@ -36,7 +36,6 @@ describe('AppHeader', () => {
     expect(header).not.toHaveClass('scrolled')
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'makerr' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Orders' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Categories' })).toBeInTheDocument()
   })
@@ -73,9 +72,22 @@ describe('AppHeader', () => {
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
 
-  it('shows the orders button', () => {
+  it('shows the orders button when logged in', () => {
+    store.dispatch({
+      type: SET_USER,
+      user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+    })
     renderHeaderAt('/')
     expect(screen.getByRole('button', { name: 'Orders' })).toHaveAttribute('aria-expanded', 'false')
+    store.dispatch({ type: LOGOUT })
+  })
+
+  it('hides the orders button when logged out', () => {
+    store.dispatch({ type: LOGOUT })
+    renderHeaderAt('/')
+    expect(screen.queryByRole('button', { name: 'Orders' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument()
   })
 
   it('renders Freelance on makerr in the nav', () => {

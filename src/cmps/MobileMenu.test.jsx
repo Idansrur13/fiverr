@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { AppHeader } from './AppHeader'
 import { store } from '../store/store'
+import { LOGOUT, SET_USER } from '../store/user.reducer'
 
 function LocationStub() {
   const { pathname, search } = useLocation()
@@ -78,5 +79,28 @@ describe('MobileMenu', () => {
 
     await user.click(screen.getByRole('heading', { name: 'Page /' }))
     expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument()
+  })
+
+  it('hides the orders link when logged out', async () => {
+    store.dispatch({ type: LOGOUT })
+    const user = userEvent.setup()
+    renderHeader()
+    const menu = await openMenu(user)
+
+    expect(within(menu).queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument()
+    expect(within(menu).getByRole('link', { name: 'Explore' })).toBeInTheDocument()
+  })
+
+  it('shows the orders link when logged in', async () => {
+    store.dispatch({
+      type: SET_USER,
+      user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+    })
+    const user = userEvent.setup()
+    renderHeader()
+    const menu = await openMenu(user)
+
+    expect(within(menu).getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders')
+    store.dispatch({ type: LOGOUT })
   })
 })
