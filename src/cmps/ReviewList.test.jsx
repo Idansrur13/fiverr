@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ReviewList } from './ReviewList'
 
 const reviews = Array.from({ length: 7 }, (_, idx) => ({
@@ -11,6 +11,10 @@ const reviews = Array.from({ length: 7 }, (_, idx) => ({
 }))
 
 describe('ReviewList', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('renders the first 5 reviews', () => {
     render(<ReviewList reviews={reviews} />)
 
@@ -34,5 +38,39 @@ describe('ReviewList', () => {
     render(<ReviewList reviews={[]} />)
 
     expect(screen.getByText('No reviews yet.')).toBeInTheDocument()
+  })
+
+  it('renders reviewer country, rating and an English relative date', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-03-15T12:00:00.000Z'))
+    const review = {
+      ...reviews[0],
+      by: { fullname: 'Liam Brooks', country: 'United States' },
+      rating: 4,
+      createdAt: '2026-01-15T12:00:00.000Z',
+    }
+
+    render(<ReviewList reviews={[review]} />)
+
+    expect(screen.getByText('🇺🇸')).toBeInTheDocument()
+    expect(screen.getByText('United States')).toBeInTheDocument()
+    expect(screen.getByText('4.0')).toBeInTheDocument()
+    expect(screen.getByText('2 months ago')).toBeInTheDocument()
+    expect(screen.getByText(review.txt)).toBeInTheDocument()
+  })
+
+  it('uses initials when the reviewer has no image and omits unavailable country details', () => {
+    const review = {
+      ...reviews[0],
+      by: { fullname: 'Elena Morgan' },
+      rating: 4.5,
+      createdAt: undefined,
+    }
+
+    render(<ReviewList reviews={[review]} />)
+
+    expect(screen.getByText('EM')).toHaveClass('review-preview-avatar-fallback')
+    expect(screen.queryByText('🇺🇸')).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '4.5 out of 5 stars' })).toBeInTheDocument()
   })
 })

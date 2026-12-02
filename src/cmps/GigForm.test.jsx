@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { GigForm } from './GigForm'
 import { uploadService } from '../services/upload.service'
@@ -62,11 +62,11 @@ function getPackage(name) {
   return within(screen.getByRole('group', { name }))
 }
 
-async function fillPackage(user, name, { title, price, days }) {
+function fillPackage(name, { title, price, days }) {
   const pkg = getPackage(name)
-  await user.type(pkg.getByLabelText('Name'), title)
-  await user.type(pkg.getByLabelText('Price ($)'), String(price))
-  await user.type(pkg.getByLabelText('Delivery days'), String(days))
+  fireEvent.change(pkg.getByLabelText('Name'), { target: { value: title } })
+  fireEvent.change(pkg.getByLabelText('Price ($)'), { target: { value: String(price) } })
+  fireEvent.change(pkg.getByLabelText('Delivery days'), { target: { value: String(days) } })
 }
 
 describe('GigForm', () => {
@@ -91,7 +91,7 @@ describe('GigForm', () => {
   it('shows an error when the title is longer than 80 characters', async () => {
     const { onSave, user } = renderForm()
 
-    await user.type(screen.getByLabelText('Gig title'), 'a'.repeat(81))
+    fireEvent.change(screen.getByLabelText('Gig title'), { target: { value: 'a'.repeat(81) } })
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Title must be 80 characters or less')).toBeInTheDocument()
@@ -119,16 +119,23 @@ describe('GigForm', () => {
     vi.spyOn(uploadService, 'uploadImage').mockResolvedValue('https://storage.test/logo.png')
     const { onSave, user } = renderForm()
 
-    await user.type(screen.getByLabelText('Gig title'), '  I will design your logo  ')
+    fireEvent.change(screen.getByLabelText('Gig title'), {
+      target: { value: '  I will design your logo  ' },
+    })
     await user.selectOptions(screen.getByLabelText('Category'), 'graphics-design')
-    await user.type(screen.getByLabelText('Tags'), 'logo, branding, logo')
+    fireEvent.change(screen.getByLabelText('Tags'), {
+      target: { value: 'logo, branding, logo' },
+    })
     await user.selectOptions(screen.getByLabelText('Status'), 'DRAFT')
-    await user.type(screen.getByLabelText('Gig description'), 'A clean logo for your brand')
-    await fillPackage(user, 'Basic', { title: 'Basic logo', price: 25, days: 3 })
-    await fillPackage(user, 'Standard', { title: 'Standard logo', price: 60, days: 5 })
-    await fillPackage(user, 'Premium', { title: 'Brand kit', price: 150, days: 10 })
-    await user.clear(getPackage('Premium').getByLabelText('Revisions'))
-    await user.type(getPackage('Premium').getByLabelText('Revisions'), '5')
+    fireEvent.change(screen.getByLabelText('Gig description'), {
+      target: { value: 'A clean logo for your brand' },
+    })
+    fillPackage('Basic', { title: 'Basic logo', price: 25, days: 3 })
+    fillPackage('Standard', { title: 'Standard logo', price: 60, days: 5 })
+    fillPackage('Premium', { title: 'Brand kit', price: 150, days: 10 })
+    fireEvent.change(getPackage('Premium').getByLabelText('Revisions'), {
+      target: { value: '5' },
+    })
     await user.type(
       getPackage('Premium').getByLabelText('New feature for Premium'),
       'Brand guide{Enter}',
@@ -183,7 +190,9 @@ describe('GigForm', () => {
     const { onSave, user } = renderForm({ gig: existingGig })
 
     await user.clear(screen.getByLabelText('Tags'))
-    await user.type(screen.getByLabelText('Tags'), 'a, b, c, d, e, f')
+    fireEvent.change(screen.getByLabelText('Tags'), {
+      target: { value: 'a, b, c, d, e, f' },
+    })
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Add up to 5 tags')).toBeInTheDocument()

@@ -9,7 +9,7 @@ describe('ReviewStats', () => {
     render(<ReviewStats reviews={reviews} />)
 
     expect(screen.getByText('4.3')).toBeInTheDocument()
-    expect(screen.getByText('4 reviews')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '4 reviews for this Gig' })).toBeInTheDocument()
   })
 
   it('renders a bar for each rating', () => {
@@ -19,5 +19,35 @@ describe('ReviewStats', () => {
     expect(bars).toHaveLength(5)
     expect(bars[0].firstElementChild).toHaveStyle({ width: '50%' })
     expect(bars[4]).toHaveAttribute('aria-valuenow', '0')
+  })
+
+  it('greys out a star row without reviews', () => {
+    render(<ReviewStats reviews={reviews} />)
+
+    expect(screen.getByText('2 Stars')).toHaveClass('is-empty')
+    expect(screen.getByText('1 Star')).toHaveClass('is-empty')
+    expect(screen.getByText('5 Stars')).not.toHaveClass('is-empty')
+  })
+
+  it('shows rating breakdown only when ratings are available', () => {
+    const { rerender } = render(<ReviewStats reviews={reviews} />)
+
+    expect(screen.queryByRole('heading', { name: 'Rating Breakdown' })).not.toBeInTheDocument()
+
+    rerender(
+      <ReviewStats
+        reviews={[{ rating: 5, ratingBreakdown: { communication: 4, quality: 5, value: 3 } }]}
+      />,
+    )
+
+    expect(screen.getByText('Communication')).toBeInTheDocument()
+    expect(screen.getByText('Quality of delivery')).toBeInTheDocument()
+    expect(screen.getByText('Value of delivery')).toBeInTheDocument()
+  })
+
+  it('uses the singular review label', () => {
+    render(<ReviewStats reviews={[{ rating: 5 }]} />)
+
+    expect(screen.getByRole('heading', { name: '1 review for this Gig' })).toBeInTheDocument()
   })
 })
