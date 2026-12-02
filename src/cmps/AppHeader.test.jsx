@@ -78,10 +78,10 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Orders' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('renders Freelance on Fiverr in the nav', () => {
+  it('renders Freelance on makerr in the nav', () => {
     renderHeaderAt('/')
     const nav = screen.getByRole('banner').querySelector('.main-nav')
-    expect(within(nav).getByRole('link', { name: 'Freelance on Fiverr' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'Freelance on makerr' })).toHaveAttribute(
       'href',
       '/seller/dashboard',
     )

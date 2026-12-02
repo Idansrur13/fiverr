@@ -34,3 +34,33 @@
 .category-bar button.active {
   color: var(--clr-primary);
 }
+
+.category-bar-track {
+  position: relative;
+}
+
+.category-bar-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 64px;
+  padding: 0;
+  border: none;
+  color: var(--clr-text-dark);
+  cursor: pointer;
+}
+
+.category-bar-arrow.prev {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(to right, var(--clr-bg) 50%, rgb(255 255 255 / 0));
+}
+
+.category-bar-arrow.next {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(to left, var(--clr-bg) 50%, rgb(255 255 255 / 0));
+}

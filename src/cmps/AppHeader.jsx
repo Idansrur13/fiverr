@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Globe, Menu } from 'lucide-react'
@@ -22,6 +22,21 @@ export function AppHeader() {
   const isSearchShown = !isHomePage || isScrolledPast
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuBtnRef = useRef(null)
+  const headerRef = useRef(null)
+
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header || typeof ResizeObserver === 'undefined') return
+    const rootStyle = document.documentElement.style
+    const observer = new ResizeObserver(() => {
+      rootStyle.setProperty('--app-header-height', `${header.offsetHeight}px`)
+    })
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      rootStyle.removeProperty('--app-header-height')
+    }
+  }, [])
 
   const headerClassName = [
     'app-header full main-layout',
@@ -46,7 +61,7 @@ export function AppHeader() {
   const shownLoginMode = loginMode || (authErrorMsg ? 'login' : null)
 
   return (
-    <header className={headerClassName}>
+    <header className={headerClassName} ref={headerRef}>
       <div className="header-content">
         <button
           type="button"
@@ -62,7 +77,7 @@ export function AppHeader() {
         {isSearchShown && <SearchBar key={filterTxt} />}
         <nav className="main-nav">
           <NavLink to="/seller/dashboard" className="nav-freelance">
-            Freelance on Fiverr
+            Freelance on makerr
           </NavLink>
           <OrdersDropdown />
           <button type="button" className="nav-lang">

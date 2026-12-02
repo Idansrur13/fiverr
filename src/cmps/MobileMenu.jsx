@@ -97,7 +97,7 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
             </li>
             <li>
               <Link to="/seller/dashboard" onClick={() => onClose()}>
-                Freelance on Fiverr
+                Freelance on makerr
               </Link>
             </li>
             <li>
