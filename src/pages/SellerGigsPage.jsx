@@ -4,9 +4,7 @@ import { useSelector } from 'react-redux'
 import { Plus } from 'lucide-react'
 
 import { SellerGigTable } from '../cmps/SellerGigTable'
-import { userService } from '../services/user.service'
-import { loadGigs, removeGig } from '../store/gig.actions'
-import { loadOrders } from '../store/order.actions'
+import { loadSellerGigs, removeGig } from '../store/gig.actions'
 
 const STATUS_TABS = [
   { status: 'ACTIVE', label: 'Active' },
@@ -15,17 +13,19 @@ const STATUS_TABS = [
 ]
 
 export function SellerGigsPage() {
-  const loggedinUser = userService.getLoggedinUser()
   const gigs = useSelector((state) => state.gigModule.gigs)
-  const orders = useSelector((state) => state.orderModule.orders)
   const [selectedStatus, setSelectedStatus] = useState('ACTIVE')
   const [isLoading, setIsLoading] = useState(true)
+  const [hasLoaded, setHasLoaded] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     let isCancelled = false
 
-    Promise.all([loadGigs({}), loadOrders({ sellerId: loggedinUser.id })])
+    loadSellerGigs()
+      .then(() => {
+        if (!isCancelled) setHasLoaded(true)
+      })
       .catch(() => {
         if (!isCancelled) setErrorMsg('Could not load your gigs, please try again')
       })
@@ -36,7 +36,7 @@ export function SellerGigsPage() {
     return () => {
       isCancelled = true
     }
-  }, [loggedinUser.id])
+  }, [])
 
   async function onRemoveGig(gig) {
     if (!window.confirm(`Delete "${gig.title}"? This cannot be undone.`)) return
@@ -49,13 +49,9 @@ export function SellerGigsPage() {
     }
   }
 
-  const sellerGigs = gigs.filter((gig) => gig.owner?.id === loggedinUser.id)
+  const sellerGigs = hasLoaded ? gigs : []
   const visibleGigs = sellerGigs.filter((gig) => gig.status === selectedStatus)
   const selectedTab = STATUS_TABS.find((tab) => tab.status === selectedStatus)
-  const ordersCountByGig = orders.reduce((counts, order) => {
-    counts[order.gig.id] = (counts[order.gig.id] || 0) + 1
-    return counts
-  }, {})
 
   function getGigsCount(status) {
     return sellerGigs.filter((gig) => gig.status === status).length
@@ -104,11 +100,7 @@ export function SellerGigsPage() {
         {isLoading ? (
           <p className="panel-msg">Loading...</p>
         ) : visibleGigs.length ? (
-          <SellerGigTable
-            gigs={visibleGigs}
-            ordersCountByGig={ordersCountByGig}
-            onRemoveGig={onRemoveGig}
-          />
+          <SellerGigTable gigs={visibleGigs} onRemoveGig={onRemoveGig} />
         ) : (
           <p className="panel-msg">No {selectedTab.label.toLowerCase()} gigs to show</p>
         )}

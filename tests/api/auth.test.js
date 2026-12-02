@@ -1,7 +1,22 @@
-import { describe, it, expect } from 'vitest'
-import { getBearerToken, requireUser } from '../../api/_lib/auth.js'
+import { describe, it, expect, afterAll, vi } from 'vitest'
+import { randomUUID } from 'node:crypto'
+import { getBearerToken, requireAppUser, requireUser } from '../../api/_lib/auth.js'
 import { HttpError } from '../../api/_lib/http.js'
+import { prisma } from '../../api/_lib/prisma.js'
 import { createMockReq } from './helpers.js'
+
+const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }))
+
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({ auth: { getUser } }),
+}))
+
+const createdUserIds = []
+
+afterAll(async () => {
+  await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } })
+  await prisma.$disconnect()
+})
 
 describe('getBearerToken', () => {
   it('reads the token from a Bearer authorization header', () => {
@@ -22,5 +37,67 @@ describe('requireUser', () => {
 
     await expect(promise).rejects.toBeInstanceOf(HttpError)
     await expect(promise).rejects.toMatchObject({ status: 401 })
+  })
+})
+
+describe('requireAppUser', () => {
+  it('creates the app user with the name and picture from Google', async () => {
+    const id = randomUUID()
+    createdUserIds.push(id)
+    getUser.mockResolvedValue({
+      data: {
+        user: {
+          id,
+          email: `dana.levi+${id.slice(0, 8)}@gmail.com`,
+          app_metadata: { provider: 'google' },
+          user_metadata: {
+            full_name: 'Dana Levi',
+            name: 'Dana',
+            avatar_url: 'https://lh3.googleusercontent.com/a/dana',
+            picture: 'https://lh3.googleusercontent.com/a/other',
+          },
+        },
+      },
+      error: null,
+    })
+
+    const user = await requireAppUser(createMockReq({ headers: { authorization: 'Bearer token' } }))
+
+    expect(user).toMatchObject({
+      id,
+      fullname: 'Dana Levi',
+      imgUrl: 'https://lh3.googleusercontent.com/a/dana',
+      isSeller: false,
+    })
+    expect(await prisma.user.count({ where: { id } })).toBe(1)
+  })
+
+  it('creates the app user for a Facebook account without an email', async () => {
+    const id = randomUUID()
+    const nameSuffix = id.slice(0, 6)
+    createdUserIds.push(id)
+    getUser.mockResolvedValue({
+      data: {
+        user: {
+          id,
+          email: null,
+          app_metadata: { provider: 'facebook' },
+          user_metadata: {
+            full_name: `Noa Ben ${nameSuffix}`,
+            avatar_url: 'https://graph.facebook.com/noa/picture',
+          },
+        },
+      },
+      error: null,
+    })
+
+    const user = await requireAppUser(createMockReq({ headers: { authorization: 'Bearer token' } }))
+
+    expect(user).toMatchObject({
+      id,
+      username: `noaben${nameSuffix}`,
+      fullname: `Noa Ben ${nameSuffix}`,
+      imgUrl: 'https://graph.facebook.com/noa/picture',
+    })
   })
 })

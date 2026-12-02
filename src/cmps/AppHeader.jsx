@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { Globe, Menu } from 'lucide-react'
 import { LoginModal } from './LoginModal'
 import { AppLogo } from './AppLogo'
+import { clearAuthError } from '../store/user.actions'
 import { UserMenu } from './UserMenu'
 import { OrdersDropdown } from './OrdersDropdown'
 import { SearchBar } from './SearchBar'
@@ -36,8 +37,13 @@ export function AppHeader() {
   }, [])
 
   const isLoggedIn = useSelector((storeState) => Boolean(storeState.userModule.user))
+  const authErrorMsg = useSelector((storeState) => storeState.userModule.authErrorMsg)
   const [loginMode, setLoginMode] = useState(null)
-  const closeLogin = useCallback(() => setLoginMode(null), [])
+  const closeLogin = useCallback(() => {
+    setLoginMode(null)
+    clearAuthError()
+  }, [])
+  const shownLoginMode = loginMode || (authErrorMsg ? 'login' : null)
 
   return (
     <header className={headerClassName}>
@@ -71,7 +77,9 @@ export function AppHeader() {
       {isMenuOpen && (
         <MobileMenu onClose={closeMenu} isLoggedIn={isLoggedIn} onOpenLogin={setLoginMode} />
       )}
-      {loginMode && <LoginModal mode={loginMode} onClose={closeLogin} />}
+      {shownLoginMode && (
+        <LoginModal mode={shownLoginMode} initialErrorMsg={authErrorMsg} onClose={closeLogin} />
+      )}
     </header>
   )
 }

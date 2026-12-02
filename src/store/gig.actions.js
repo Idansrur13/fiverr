@@ -29,6 +29,13 @@ export async function loadGigsPage(filterBy) {
   return gigsPage
 }
 
+export async function loadSellerGigs(filterBy) {
+  const requestId = ++lastLoadGigsRequestId
+  const gigs = await gigService.querySellerGigs(filterBy)
+  if (requestId === lastLoadGigsRequestId) store.dispatch({ type: SET_GIGS, gigs })
+  return gigs
+}
+
 export async function loadGig(gigId) {
   const gig = await gigService.getById(gigId)
   store.dispatch({ type: SET_GIG, gig })
