@@ -78,6 +78,30 @@ describe('OrderDetailsPage', () => {
     expect(orderService.getById).toHaveBeenCalledWith('order-123')
   })
 
+  it('shows an order saved by the local order service', async () => {
+    orderService.getById.mockRestore()
+    localStorage.removeItem('orderDB')
+    const gig = {
+      id: 'gig-local',
+      title: 'Local logo gig',
+      price: 50,
+      daysToMake: 3,
+      images: ['/local.jpg'],
+      owner: { id: 'seller-1', fullname: 'Seller Name' },
+    }
+    const savedOrder = await orderService.add({ gig, buyer: user })
+
+    renderOrderDetails(`/orders/${savedOrder.id}`, { paymentConfirmed: true })
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Local logo gig' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Your order has been placed successfully.')
+    expect(screen.getByText('Seller: Seller Name')).toBeInTheDocument()
+    expect(screen.getAllByText('$52.75')).toHaveLength(2)
+    localStorage.removeItem('orderDB')
+  })
+
   it('shows a message when the order is not found', async () => {
     orderService.getById.mockRejectedValue(Object.assign(new Error('Not found'), { status: 404 }))
     renderOrderDetails()
