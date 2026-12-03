@@ -1,33 +1,69 @@
-/* Desktop: the seller card on the side. Mobile: the card above the gigs. */
+/* fiverr.com's seller profile (#94): the profile on the left, a sticky contact card on the right */
 .seller-profile-page {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
   align-items: start;
   gap: var(--space-xl);
 }
 
-.seller-profile-card {
+/* Read by screen readers only ("From Israel", "Speaks English") */
+.seller-profile-page .visually-hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+.seller-profile-header {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  text-align: center;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding-block-end: var(--space-lg);
 }
 
 .seller-profile-avatar {
-  width: 120px;
-  height: 120px;
+  flex-shrink: 0;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.seller-profile-card h1 {
-  font-size: var(--fs-lg);
+.seller-profile-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.seller-profile-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.seller-profile-name-row h1 {
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+  font-weight: 700;
   color: var(--clr-text-dark);
   overflow-wrap: anywhere;
+}
+
+.seller-profile-username {
+  font-size: var(--fs-md);
+  color: var(--clr-text-light);
+}
+
+.seller-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
 }
 
 .seller-profile-level {
@@ -39,64 +75,102 @@
   color: var(--clr-text-dark);
 }
 
-.seller-profile-rating {
+.seller-profile-rating,
+.seller-profile-reviews-summary {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
   color: var(--clr-text-light);
 }
 
-.seller-profile-rating strong {
+.seller-profile-rating strong,
+.seller-profile-reviews-summary strong {
   color: var(--clr-text-dark);
 }
 
+/* Black stars, like fiverr.com */
 .seller-profile-star {
-  fill: var(--clr-star);
-  color: var(--clr-star);
+  fill: var(--clr-text-dark);
+  color: var(--clr-text-dark);
+}
+
+.seller-profile-tagline {
+  font-size: var(--fs-lg);
+  color: var(--clr-text);
 }
 
 .seller-profile-details {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  width: 100%;
-  margin-block-start: var(--space-sm);
-  padding-block-start: var(--space-md);
-  border-top: 1px solid var(--clr-border);
-  text-align: start;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  color: var(--clr-text);
 }
 
-.seller-profile-details div {
+.seller-profile-details li {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
+  align-items: center;
+  gap: var(--space-xs);
 }
 
-.seller-profile-details dt {
+/* Tabs: stick under the header, the active one green and underlined */
+.seller-profile-tabs {
+  position: sticky;
+  top: var(--app-header-height, 0px);
+  z-index: 5;
+  display: flex;
+  gap: var(--space-lg);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--clr-divider);
+  background-color: var(--clr-bg);
+  scrollbar-width: none;
+}
+
+.seller-profile-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.seller-profile-tabs a {
+  flex-shrink: 0;
+  padding-block: var(--space-md);
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
   color: var(--clr-text-light);
 }
 
-.seller-profile-details dd {
-  font-weight: 600;
+.seller-profile-tabs a:hover {
   color: var(--clr-text-dark);
-  text-align: end;
+}
+
+.seller-profile-tabs a.active {
+  border-bottom-color: var(--clr-primary);
+  color: var(--clr-primary);
+}
+
+/* A section scrolled to from a tab stops under the header and the tabs */
+.seller-profile-section {
+  padding-block: var(--space-xl) 0;
+  scroll-margin-top: calc(var(--app-header-height, 0px) + 56px);
+}
+
+.seller-profile-section h2 {
+  margin-block-end: var(--space-md);
+  font-size: var(--fs-lg);
+  color: var(--clr-text-dark);
 }
 
 .seller-profile-about {
-  width: 100%;
-  padding-block-start: var(--space-md);
-  border-top: 1px solid var(--clr-border);
   color: var(--clr-text);
-  text-align: start;
+  line-height: 1.6;
 }
 
-.seller-profile-gigs h2 {
-  margin-block-end: var(--space-lg);
+.seller-profile-services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
 }
 
-/* Less room than on Explore, so as many columns as fit (one on a phone) */
-.seller-profile-gigs .gig-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+.seller-profile-reviews-summary {
+  margin-block-end: var(--space-md);
 }
 
 .seller-profile-empty,
@@ -113,9 +187,104 @@
   color: var(--clr-error);
 }
 
-@media (max-width: 768px) {
+/* The contact card on the right */
+.seller-profile-contact {
+  position: sticky;
+  top: calc(var(--app-header-height, 0px) + var(--space-lg));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--clr-divider);
+  border-radius: var(--radius-md);
+  background-color: var(--clr-bg);
+}
+
+.seller-profile-contact-seller {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.seller-profile-contact-seller img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.seller-profile-contact-btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--clr-text-dark);
+  font-weight: 600;
+  color: var(--clr-bg);
+}
+
+.seller-profile-contact-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.seller-profile-response {
+  font-size: var(--fs-sm);
+  color: var(--clr-text-light);
+}
+
+@media (max-width: 1160px) {
+  .seller-profile-services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablet and phone: one column: the header, the contact card (not sticky), then the rest */
+@media (max-width: 900px) {
   .seller-profile-page {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-lg);
+    gap: 0;
+  }
+
+  .seller-profile-main {
+    display: contents;
+  }
+
+  .seller-profile-header {
+    order: 1;
+  }
+
+  .seller-profile-contact {
+    position: static;
+    order: 2;
+    margin-block-end: var(--space-lg);
+  }
+
+  .seller-profile-tabs,
+  .seller-profile-section {
+    order: 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .seller-profile-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .seller-profile-avatar {
+    width: 120px;
+    height: 120px;
+  }
+
+  .seller-profile-name-row,
+  .seller-profile-meta,
+  .seller-profile-details {
+    justify-content: center;
+  }
+
+  .seller-profile-services {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
