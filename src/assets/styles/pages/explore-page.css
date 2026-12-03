@@ -2,16 +2,6 @@
   margin-block-end: var(--space-sm);
 }
 
-.explore-page .explore-search-title {
-  font-size: 28px;
-  line-height: 36px;
-  font-weight: 400;
-}
-
-.explore-search-title b {
-  font-weight: 700;
-}
-
 /* Filters on the left, sort on the right. The filter row keeps its own bottom margin. */
 .explore-page-toolbar {
   display: flex;
