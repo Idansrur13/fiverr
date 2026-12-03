@@ -26,6 +26,7 @@
   gap: var(--space-sm);
   min-width: 0;
   font-size: var(--fs-sm);
+  line-height: 22px;
 }
 
 .gig-preview-seller-link {
@@ -48,7 +49,7 @@
 
 .gig-preview-seller-name {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--clr-text-dark);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -57,7 +58,8 @@
 .gig-preview-level {
   flex-shrink: 0;
   margin-inline-start: auto;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
+  line-height: 18px;
   font-weight: 600;
   color: var(--clr-text-light);
 }
@@ -88,7 +90,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-md);
 }
 
 .gig-preview-star {

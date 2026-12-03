@@ -1,6 +1,9 @@
 .popular-services h2 {
   margin-block-end: var(--space-lg);
-  font-size: var(--fs-xl);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 400;
+  color: var(--clr-text);
 }
 
 .popular-services-list {
@@ -32,6 +35,8 @@
 
 .popular-service-name {
   padding-inline: var(--space-sm);
+  font-size: var(--fs-sm);
+  line-height: 22px;
   font-weight: 700;
   color: var(--clr-bg);
 }
@@ -50,5 +55,17 @@
 @media (max-width: 600px) {
   .popular-services-list {
     grid-auto-columns: 160px;
+  }
+}
+
+@media (min-width: 900px) {
+  .popular-services h2 {
+    font-size: 48px;
+    line-height: 50.4px;
+  }
+
+  .popular-service-name {
+    font-size: 18px;
+    line-height: 28px;
   }
 }

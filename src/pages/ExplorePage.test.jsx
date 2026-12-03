@@ -98,9 +98,7 @@ describe('ExplorePage', () => {
   it('shows the search text in the title when filtering by txt', async () => {
     renderPage('/explore?txt=logo')
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Results for "logo"' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
     expect(await screen.findAllByRole('article')).toHaveLength(logoGigs.length)
   })
@@ -125,9 +123,7 @@ describe('ExplorePage', () => {
       category: 'graphics-design',
       minPrice: '10',
     })
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Results for "logo"' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()
     const expectedGigs = demoGigs.filter(
       (gig) =>
         gig.title.toLowerCase().includes('logo') &&
@@ -208,9 +204,7 @@ describe('ExplorePage', () => {
     await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
 
     expect(getUrlSearch()).toBe('?txt=logo')
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Results for "logo"' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
     expect(await screen.findAllByRole('article')).toHaveLength(logoGigs.length)
   })

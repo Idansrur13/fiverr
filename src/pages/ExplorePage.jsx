@@ -45,7 +45,13 @@ export function ExplorePage() {
 
   return (
     <section className="explore-page" ref={pageRef}>
-      <h1>{getTitle(filterBy)}</h1>
+      {filterBy.txt ? (
+        <h1 className="explore-search-title">
+          Results for <b>{filterBy.txt}</b>
+        </h1>
+      ) : (
+        <h1>{getTitle(filterBy)}</h1>
+      )}
       <div className="explore-page-toolbar">
         <GigFilter filterBy={filterBy} onSetFilter={setFilterParams} />
         <SortBy filterBy={filterBy} onSetFilter={setFilterParams} />
@@ -67,8 +73,7 @@ export function ExplorePage() {
   )
 }
 
-function getTitle({ txt, category }) {
-  if (txt) return `Results for "${txt}"`
+function getTitle({ category }) {
   if (category) return categoryService.getCategoryName(category)
   return 'Explore'
 }
