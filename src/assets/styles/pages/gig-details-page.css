@@ -85,10 +85,6 @@
   top: calc(var(--app-header-height, 0px) + var(--space-lg));
 }
 
-.gig-about p {
-  line-height: 1.6;
-}
-
 @media (max-width: 900px) {
   .gig-details-page {
     flex-direction: column;
