@@ -15,6 +15,7 @@
   --clr-bg-light: #f7f7f7;
   --clr-bg-dark: #0d4026;
   --clr-bg-darker: #062a17;
+  --clr-bg-service: #003912;
   --clr-star: #ffb33e;
   --clr-error: #e44e4e;
 
@@ -37,6 +38,7 @@
   --radius-md: 8px;
 
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-service-card: 0 3px 10px rgba(0, 0, 0, 0.13);
 
   --layout-gutter: 32px;
   --layout-max-width: 1400px;
