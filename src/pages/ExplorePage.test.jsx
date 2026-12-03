@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -75,6 +75,34 @@ describe('ExplorePage', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('adds a shadow to the filter row once it sticks under the header', async () => {
+    // jsdom has no IntersectionObserver, so the test plays the browser's part
+    const observers = []
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback) {
+          this.callback = callback
+          observers.push(this)
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    renderPage()
+    await screen.findAllByRole('article')
+    const filterRow = document.querySelector('.explore-page-filters')
+    const report = (isIntersecting) => act(() => observers.at(-1).callback([{ isIntersecting }]))
+
+    expect(filterRow).not.toHaveClass('stuck')
+    // The marker above the row went under the header: the row is stuck
+    report(false)
+    expect(filterRow).toHaveClass('stuck')
+    report(true)
+    expect(filterRow).not.toHaveClass('stuck')
   })
 
   it('loads and shows the first page of gigs from the store', async () => {
@@ -98,9 +126,9 @@ describe('ExplorePage', () => {
   it('shows the search text in the title when filtering by txt', async () => {
     renderPage('/explore?txt=logo')
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Results for "logo"' }),
-    ).toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 1, name: 'Results for logo' })
+    // Like fiverr.com: only the search word is bold, and there are no quotes
+    expect(title.querySelector('b')).toHaveTextContent(/^logo$/)
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
     expect(await screen.findAllByRole('article')).toHaveLength(logoGigs.length)
   })
@@ -125,9 +153,7 @@ describe('ExplorePage', () => {
       category: 'graphics-design',
       minPrice: '10',
     })
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Results for "logo"' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()
     const expectedGigs = demoGigs.filter(
       (gig) =>
         gig.title.toLowerCase().includes('logo') &&
@@ -191,12 +217,12 @@ describe('ExplorePage', () => {
     await screen.findAllByRole('article')
 
     await user.click(screen.getByRole('button', { name: 'Budget' }))
-    await user.type(screen.getByLabelText('Min.'), '50')
-    await user.type(screen.getByLabelText('Max.'), '100')
+    // The ranges come from the demo prices: Value is up to $60
+    await user.click(screen.getByRole('radio', { name: 'Value Under $60' }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    expect(getUrlSearch()).toBe('?minPrice=50&maxPrice=100')
-    const expectedGigs = demoGigs.filter((gig) => gig.price >= 50 && gig.price <= 100)
+    expect(getUrlSearch()).toBe('?maxPrice=60')
+    const expectedGigs = demoGigs.filter((gig) => gig.price <= 60)
     expect(await screen.findByText(`${expectedGigs.length} services available`)).toBeInTheDocument()
   })
 
@@ -208,9 +234,7 @@ describe('ExplorePage', () => {
     await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
 
     expect(getUrlSearch()).toBe('?txt=logo')
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Results for "logo"' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
     expect(await screen.findAllByRole('article')).toHaveLength(logoGigs.length)
   })
@@ -224,7 +248,10 @@ describe('ExplorePage', () => {
     newestGigs.slice(PAGE_SIZE).forEach((gig, idx) => {
       expect(previews[idx]).toHaveTextContent(gig.title)
     })
-    expect(screen.getByRole('combobox', { name: 'Sort by:' })).toHaveValue('newest')
+    expect(screen.getByRole('button', { name: 'Newest arrivals' })).toHaveAttribute(
+      'aria-haspopup',
+      'listbox',
+    )
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
     // The count is the total, not only this page
     expect(screen.getByText(`${demoGigs.length} services available`)).toBeInTheDocument()
@@ -249,7 +276,8 @@ describe('ExplorePage', () => {
     expect(store.getState().gigModule.pageInfo.page).toBe(2)
 
     await user.click(screen.getByRole('button', { name: 'Budget' }))
-    await user.type(screen.getByLabelText('Max.'), '1000')
+    await user.click(screen.getByRole('radio', { name: 'Custom' }))
+    await user.type(screen.getByLabelText('Up to'), '1000')
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
     expect(getUrlSearch()).toBe('?maxPrice=1000')
@@ -259,7 +287,8 @@ describe('ExplorePage', () => {
     // A sort change goes back to page 1 too
     await user.click(screen.getByRole('button', { name: '2' }))
     expect(getUrlSearch()).toBe('?maxPrice=1000&page=2')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by:' }), 'Newest arrivals')
+    await user.click(screen.getByRole('button', { name: 'Relevance' }))
+    await user.click(screen.getByRole('option', { name: 'Newest arrivals' }))
     expect(getUrlSearch()).toBe('?maxPrice=1000&sortBy=newest')
   })
 })
