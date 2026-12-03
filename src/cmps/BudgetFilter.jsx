@@ -1,18 +1,21 @@
 import { useState } from 'react'
+import { FilterRadio } from './FilterRadio'
 
-export function BudgetFilter({ filterBy, onSetFilter, onClose }) {
-  const [minPrice, setMinPrice] = useState(filterBy.minPrice)
-  const [maxPrice, setMaxPrice] = useState(filterBy.maxPrice)
-  const [isErrorShown, setIsErrorShown] = useState(false)
-  const isInvalid = minPrice !== '' && maxPrice !== '' && +minPrice > +maxPrice
+// Like fiverr.com: three ranges from the results (priceRanges, see gigService.getPriceRanges)
+// and a Custom "Up to". Every choice is saved as minPrice / maxPrice, which are in the URL.
+export function BudgetFilter({ filterBy, priceRanges, onSetFilter, onClose }) {
+  const options = getBudgetOptions(priceRanges)
+  const [choiceId, setChoiceId] = useState(() => getChoiceId(filterBy, options))
+  const [upTo, setUpTo] = useState(choiceId === 'custom' ? filterBy.maxPrice : '')
+  const isCustom = choiceId === 'custom'
+  const isUpToInvalid = isCustom && !(+upTo > 0)
 
   function onApply(ev) {
     ev.preventDefault()
-    if (isInvalid) {
-      setIsErrorShown(true)
-      return
-    }
-    onSetFilter({ minPrice, maxPrice })
+    if (isUpToInvalid) return
+    const option = options.find(({ id }) => id === choiceId)
+    if (isCustom) onSetFilter({ minPrice: '', maxPrice: String(+upTo) })
+    else if (option) onSetFilter({ minPrice: option.minPrice, maxPrice: option.maxPrice })
     onClose()
   }
 
@@ -21,55 +24,82 @@ export function BudgetFilter({ filterBy, onSetFilter, onClose }) {
     onClose()
   }
 
-  function onFieldChange(setPrice, value) {
-    setPrice(value)
-    setIsErrorShown(false)
-  }
-
-  // The error shows only after leaving a field, not in the middle of typing
-  function onFieldBlur() {
-    setIsErrorShown(true)
-  }
-
   return (
     <form className="filter-panel-form" onSubmit={onApply}>
-      <div className="budget-filter-fields">
-        <label>
-          <span>Min.</span>
-          <input
-            type="number"
-            min="0"
-            placeholder="Any"
-            value={minPrice}
-            onChange={(ev) => onFieldChange(setMinPrice, ev.target.value)}
-            onBlur={onFieldBlur}
+      <fieldset className="filter-panel-options" aria-label="Budget">
+        {options.map(({ id, label, hint }) => (
+          <FilterRadio
+            key={id}
+            name="budget"
+            value={id}
+            label={label}
+            hint={hint}
+            checked={choiceId === id}
+            onChange={() => setChoiceId(id)}
           />
-        </label>
-        <label>
-          <span>Max.</span>
-          <input
-            type="number"
-            min="0"
-            placeholder="Any"
-            value={maxPrice}
-            onChange={(ev) => onFieldChange(setMaxPrice, ev.target.value)}
-            onBlur={onFieldBlur}
-          />
-        </label>
-      </div>
-      {isInvalid && isErrorShown && (
-        <p className="filter-panel-error" role="alert">
-          Min price can't be higher than max price
-        </p>
-      )}
+        ))}
+        <FilterRadio
+          name="budget"
+          value="custom"
+          label="Custom"
+          checked={isCustom}
+          onChange={() => setChoiceId('custom')}
+        />
+        {isCustom && (
+          <div className="budget-filter-up-to">
+            <label htmlFor="budget-up-to">Up to</label>
+            <span className="budget-filter-input">
+              <input
+                id="budget-up-to"
+                type="number"
+                min="1"
+                placeholder="Enter budget"
+                value={upTo}
+                onChange={(ev) => setUpTo(ev.target.value)}
+              />
+              <span aria-hidden="true">$</span>
+            </span>
+          </div>
+        )}
+      </fieldset>
       <div className="filter-panel-actions">
         <button type="button" className="filter-panel-clear" onClick={onClear}>
-          Clear
+          Clear all
         </button>
-        <button type="submit" className="filter-panel-apply" disabled={isInvalid}>
+        <button type="submit" className="filter-panel-apply" disabled={!choiceId || isUpToInvalid}>
           Apply
         </button>
       </div>
     </form>
   )
+}
+
+function getBudgetOptions(priceRanges) {
+  if (!priceRanges) return []
+  const { lowMax, highMin } = priceRanges
+  return [
+    { id: 'value', label: 'Value', hint: `Under $${lowMax}`, minPrice: '', maxPrice: `${lowMax}` },
+    {
+      id: 'mid-range',
+      label: 'Mid-range',
+      hint: `$${lowMax}-$${highMin}`,
+      minPrice: `${lowMax}`,
+      maxPrice: `${highMin}`,
+    },
+    {
+      id: 'high-end',
+      label: 'High-end',
+      hint: `$${highMin} & Above`,
+      minPrice: `${highMin}`,
+      maxPrice: '',
+    },
+  ]
+}
+
+// Which radio matches the budget in the URL: a range, Custom (only a max), or none
+function getChoiceId({ minPrice, maxPrice }, options) {
+  if (!minPrice && !maxPrice) return ''
+  const option = options.find((opt) => opt.minPrice === minPrice && opt.maxPrice === maxPrice)
+  if (option) return option.id
+  return maxPrice ? 'custom' : ''
 }

@@ -3,13 +3,18 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BudgetFilter } from './BudgetFilter'
 import { gigService } from '../services/gig.service'
+import demoGigs from '../data/gigs.json'
 
-function renderBudget(filterChanges = {}) {
+// The ranges gigService.getPriceRanges gives for all the demo gigs
+const PRICE_RANGES = { lowMax: 60, highMin: 150 }
+
+function renderBudget(filterChanges = {}, priceRanges = PRICE_RANGES) {
   const onSetFilter = vi.fn()
   const onClose = vi.fn()
   render(
     <BudgetFilter
       filterBy={{ ...gigService.getDefaultFilter(), ...filterChanges }}
+      priceRanges={priceRanges}
       onSetFilter={onSetFilter}
       onClose={onClose}
     />,
@@ -18,69 +23,94 @@ function renderBudget(filterChanges = {}) {
 }
 
 describe('BudgetFilter', () => {
-  it('applies min and max price to the filter', async () => {
+  it('shows the three ranges with their prices and Custom', () => {
+    renderBudget()
+
+    expect(screen.getByRole('radio', { name: 'Value Under $60' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Mid-range $60-$150' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'High-end $150 & Above' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Custom' })).toBeInTheDocument()
+  })
+
+  it('applies the Value budget range', async () => {
     const user = userEvent.setup()
     const { onSetFilter, onClose } = renderBudget()
 
-    await user.type(screen.getByLabelText('Min.'), '50')
-    await user.type(screen.getByLabelText('Max.'), '100')
+    await user.click(screen.getByRole('radio', { name: /Value/ }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '50', maxPrice: '100' })
+    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '60' })
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('shows an error when min is greater than max', async () => {
+  it('applies the Mid-range and High-end ranges as min and max prices', async () => {
+    const user = userEvent.setup()
+    const { onSetFilter } = renderBudget()
+
+    await user.click(screen.getByRole('radio', { name: /Mid-range/ }))
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+    expect(onSetFilter).toHaveBeenLastCalledWith({ minPrice: '60', maxPrice: '150' })
+  })
+
+  it('applies a custom Up to budget', async () => {
     const user = userEvent.setup()
     const { onSetFilter, onClose } = renderBudget()
 
-    await user.type(screen.getByLabelText('Min.'), '200')
-    await user.type(screen.getByLabelText('Max.'), '100')
-    await user.tab()
-
-    expect(screen.getByRole('alert')).toHaveTextContent("Min price can't be higher than max price")
+    expect(screen.queryByLabelText('Up to')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Custom' }))
+    // No budget yet, so there's nothing to apply
     expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
 
+    await user.type(screen.getByLabelText('Up to'), '80')
     await user.click(screen.getByRole('button', { name: 'Apply' }))
-    expect(onSetFilter).not.toHaveBeenCalled()
-    expect(onClose).not.toHaveBeenCalled()
+
+    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '80' })
+    expect(onClose).toHaveBeenCalled()
   })
 
-  it('does not show the error in the middle of typing', async () => {
-    const user = userEvent.setup()
-    renderBudget({ minPrice: '50' })
-
-    // Typing "100" passes through "1" and "10", which are smaller than 50
-    await user.type(screen.getByLabelText('Max.'), '1')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-
-    await user.type(screen.getByLabelText('Max.'), '00')
-    await user.tab()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  it('opens with the budget from the URL selected', () => {
+    renderBudget({ minPrice: '60', maxPrice: '150' })
+    expect(screen.getByRole('radio', { name: /Mid-range/ })).toBeChecked()
   })
 
-  it('does not show the error while typing max after leaving min', async () => {
-    const user = userEvent.setup()
-    renderBudget()
+  it('opens a max price that is not a range as Custom', () => {
+    renderBudget({ maxPrice: '80' })
 
-    await user.type(screen.getByLabelText('Min.'), '50')
-    await user.type(screen.getByLabelText('Max.'), '1')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Custom' })).toBeChecked()
+    expect(screen.getByLabelText('Up to')).toHaveValue(80)
+  })
 
-    await user.type(screen.getByLabelText('Max.'), '00')
-    await user.tab()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled()
+  it('shows only Custom when there are no ranges', () => {
+    renderBudget({}, null)
+
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
+    expect(screen.getByRole('radio', { name: 'Custom' })).toBeInTheDocument()
   })
 
   it('clears the budget filter', async () => {
     const user = userEvent.setup()
-    const { onSetFilter, onClose } = renderBudget({ minPrice: '50', maxPrice: '100' })
+    const { onSetFilter, onClose } = renderBudget({ minPrice: '60', maxPrice: '150' })
 
-    expect(screen.getByLabelText('Min.')).toHaveValue(50)
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
 
     expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '' })
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('gigService.getPriceRanges', () => {
+  it('splits the result prices into thirds, ignoring the current price limits', async () => {
+    localStorage.clear()
+    const ranges = await gigService.getPriceRanges({ maxPrice: '30' })
+    expect(ranges).toEqual(PRICE_RANGES)
+
+    const prices = [...new Set(demoGigs.map((gig) => gig.price))]
+    expect(prices.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('returns null when there are fewer than 3 different prices', async () => {
+    localStorage.clear()
+    const ranges = await gigService.getPriceRanges({ txt: 'no gig has this title' })
+    expect(ranges).toBeNull()
   })
 })

@@ -18,6 +18,7 @@ const MAX_REVISIONS = 100
 export const gigService = {
   query,
   queryPage,
+  getPriceRanges,
   querySellerGigs,
   getSellerGig,
   queryCategories,
@@ -107,6 +108,20 @@ function save(gig) {
 
 function remove(gigId) {
   return httpService.delete(`gigs/${gigId}`)
+}
+
+// The Budget panel's Value / Mid-range / High-end, from the prices of the results like
+// fiverr.com: the same filter without the price limits, split into thirds.
+// Fewer than 3 different prices → null (the panel then shows only Custom).
+async function getPriceRanges(filterBy = {}) {
+  const gigs = await query({ ...filterBy, minPrice: '', maxPrice: '' })
+  const prices = [...new Set(gigs.map((gig) => Math.round(gig.price)))].sort((a, b) => a - b)
+  if (prices.length < 3) return null
+  const thirdIdx = Math.floor(prices.length / 3)
+  return {
+    lowMax: prices[thirdIdx],
+    highMin: prices[Math.min(thirdIdx * 2, prices.length - 1)],
+  }
 }
 
 function getDefaultFilter() {
