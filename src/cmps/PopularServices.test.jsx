@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -23,6 +23,20 @@ function renderServices() {
       </MemoryRouter>
     </Provider>,
   )
+}
+
+// jsdom has no layout, so the list gets the sizes a browser would give it:
+// 7 cards of 208px in a 600px-wide list
+function setListScroll({ scrollLeft = 0, clientWidth = 600, scrollWidth = 1456 } = {}) {
+  const list = screen.getByRole('list')
+  Object.defineProperties(list, {
+    clientWidth: { value: clientWidth, configurable: true },
+    scrollWidth: { value: scrollWidth, configurable: true },
+    scrollLeft: { value: scrollLeft, configurable: true, writable: true },
+  })
+  list.firstElementChild.getBoundingClientRect = () => ({ width: 208 })
+  fireEvent.scroll(list)
+  return list
 }
 
 describe('PopularServices', () => {
@@ -57,7 +71,9 @@ describe('PopularServices', () => {
   it('gives every service its own non-empty list of gigs', async () => {
     const user = userEvent.setup()
     renderServices()
-    const names = screen.getAllByRole('button').map((button) => button.textContent.trim())
+    const names = within(screen.getByRole('list'))
+      .getAllByRole('button')
+      .map((button) => button.textContent.trim())
     const resultsByService = {}
 
     for (const name of names) {
@@ -71,5 +87,46 @@ describe('PopularServices', () => {
 
     const uniqueLists = new Set(Object.values(resultsByService))
     expect(uniqueLists.size).toBe(names.length)
+  })
+
+  it('hides the previous arrow at the start', () => {
+    renderServices()
+    setListScroll({ scrollLeft: 0 })
+
+    expect(screen.queryByRole('button', { name: 'Previous services' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next services' })).toBeInTheDocument()
+  })
+
+  it('hides the next arrow at the end', () => {
+    renderServices()
+    setListScroll({ scrollLeft: 856 })
+
+    expect(screen.getByRole('button', { name: 'Previous services' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next services' })).not.toBeInTheDocument()
+  })
+
+  it('shows both arrows in the middle and none when everything fits', () => {
+    renderServices()
+    setListScroll({ scrollLeft: 300 })
+    expect(screen.getByRole('button', { name: 'Previous services' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next services' })).toBeInTheDocument()
+
+    setListScroll({ scrollLeft: 0, clientWidth: 1456 })
+    expect(screen.queryByRole('button', { name: /services$/ })).not.toBeInTheDocument()
+  })
+
+  it('scrolls the list on arrow click', async () => {
+    const user = userEvent.setup()
+    renderServices()
+    const list = setListScroll({ scrollLeft: 0 })
+    list.scrollBy = vi.fn()
+
+    await user.click(screen.getByRole('button', { name: 'Next services' }))
+    // The visible width minus one card: 600 - 208
+    expect(list.scrollBy).toHaveBeenLastCalledWith({ left: 392, behavior: 'smooth' })
+
+    setListScroll({ scrollLeft: 392 })
+    await user.click(screen.getByRole('button', { name: 'Previous services' }))
+    expect(list.scrollBy).toHaveBeenLastCalledWith({ left: -392, behavior: 'smooth' })
   })
 })
