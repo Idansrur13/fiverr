@@ -4,9 +4,11 @@ import { GIG_PREVIEW_INCLUDE, toGigPreview } from '../_lib/gig-preview.js'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-// Only what a public profile shows. No username, isSeller, updatedAt or orders.
+// Only what a public profile shows (the username is public, like in fiverr.com's profile URL).
+// No email, isSeller, updatedAt or orders.
 const PUBLIC_USER_SELECT = {
   id: true,
+  username: true,
   fullname: true,
   imgUrl: true,
   level: true,
@@ -26,7 +28,7 @@ export default createHandler({
     const user = await prisma.user.findUnique({ where: { id: userId }, select: PUBLIC_USER_SELECT })
     if (!user) throw new HttpError(404, 'User not found')
 
-    const [gigs, reviewStats] = await Promise.all([
+    const [gigs, reviewStats, reviews] = await Promise.all([
       prisma.gig.findMany({
         where: { ownerId: userId, status: 'ACTIVE' },
         include: GIG_PREVIEW_INCLUDE,
@@ -38,6 +40,18 @@ export default createHandler({
         _avg: { rating: true },
         _count: { _all: true },
       }),
+      // The reviews section at the bottom of the profile, newest first
+      prisma.review.findMany({
+        where: { gig: { ownerId: userId } },
+        select: {
+          id: true,
+          rating: true,
+          text: true,
+          createdAt: true,
+          reviewer: { select: { id: true, fullname: true, imgUrl: true, country: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
     ])
 
     return res.status(200).json({
@@ -45,6 +59,14 @@ export default createHandler({
       rating: reviewStats._avg.rating,
       reviewsCount: reviewStats._count._all,
       gigs: gigs.map(toGigPreview),
+      // The same shape as the reviews in the demo data, so ReviewList shows both
+      reviews: reviews.map(({ id, rating, text, createdAt, reviewer }) => ({
+        id,
+        rating,
+        txt: text,
+        createdAt,
+        by: reviewer,
+      })),
     })
   },
 })
