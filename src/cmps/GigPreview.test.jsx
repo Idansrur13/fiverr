@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { GigPreview } from './GigPreview'
@@ -25,6 +25,26 @@ describe('GigPreview', () => {
     expect(screen.getByText(gig.owner.fullname)).toBeInTheDocument()
     expect(screen.getByText(`From $${gig.price}`)).toBeInTheDocument()
     expect(screen.getByText('Top Rated')).toBeInTheDocument()
+  })
+
+  it('renders the Top Rated badge with diamonds', () => {
+    // g101's seller is TOP_RATED in the demo data
+    renderPreview()
+    const badge = screen.getByText('Top Rated')
+
+    expect(badge).toHaveClass('level-badge', 'top-rated')
+    expect(within(badge).getByText('◆◆◆')).toHaveAttribute('aria-hidden', 'true')
+    // The badge sits next to the seller link, not inside it
+    expect(badge.closest('a')).toBeNull()
+  })
+
+  it('renders a Level 2 seller as text with diamonds and no badge', () => {
+    const levelTwoGig = demoGigs.find((demoGig) => demoGig.owner.level === 'LEVEL_2')
+    renderPreview(levelTwoGig)
+    const level = screen.getByText('Level 2')
+
+    expect(level).not.toHaveClass('top-rated')
+    expect(within(level).getByText('◆◆◇')).toBeInTheDocument()
   })
 
   it('renders the rating and the reviews count', () => {
