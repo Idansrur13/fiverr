@@ -48,9 +48,16 @@ describe('userService', () => {
       fullname: sellerGigs[0].owner.fullname,
       level: sellerGigs[0].owner.level,
       reviewsCount: reviews.length,
-      languages: [],
+      username: 'u101',
+      about: sellerGigs[0].owner.about,
+      country: sellerGigs[0].owner.country,
+      languages: sellerGigs[0].owner.languages,
     })
     expect(seller.gigs.map((gig) => gig.id).sort()).toEqual(sellerGigs.map((gig) => gig.id).sort())
+    // Every review on the seller's gigs, newest first
+    expect(seller.reviews).toHaveLength(reviews.length)
+    const dates = seller.reviews.map((review) => review.createdAt)
+    expect(dates).toEqual([...dates].sort((a, b) => b - a))
   })
 
   it('getById leaves out gigs that are not active', async () => {

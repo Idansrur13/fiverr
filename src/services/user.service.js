@@ -163,10 +163,15 @@ async function getById(userId) {
   }
 
   const { id, fullname, imgUrl, level, about, country, languages, createdAt } = sellerGigs[0].owner
-  const { avg, total } = reviewService.getStats(sellerGigs.flatMap((gig) => gig.reviews ?? []))
+  const reviews = sellerGigs
+    .flatMap((gig) => gig.reviews ?? [])
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+  const { avg, total } = reviewService.getStats(reviews)
 
   return {
     id,
+    // The seed uses the demo id as the username, so it matches the API
+    username: id,
     fullname,
     imgUrl,
     level,
@@ -177,5 +182,6 @@ async function getById(userId) {
     rating: total ? avg : null,
     reviewsCount: total,
     gigs: sellerGigs.filter((gig) => gig.status === 'ACTIVE'),
+    reviews,
   }
 }
