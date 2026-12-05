@@ -65,3 +65,81 @@
 .explore-page-status.error {
   color: var(--clr-error);
 }
+
+/* Error with Try again, and the empty state */
+.explore-page-error,
+.explore-page-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: var(--space-xl);
+  text-align: center;
+  color: var(--clr-text-light);
+}
+
+.explore-page-error p {
+  color: var(--clr-error);
+}
+
+.explore-page-empty h2 {
+  font-size: var(--fs-lg);
+  color: var(--clr-text-dark);
+}
+
+.explore-page-error button,
+.explore-page-empty button {
+  margin-block-start: var(--space-sm);
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--clr-text-dark);
+  font-weight: 600;
+  color: var(--clr-bg);
+}
+
+/* Skeleton cards while a page loads: the same grid as the results */
+.gig-list-skeleton {
+  margin-block-start: var(--space-sm);
+}
+
+.gig-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.gig-skeleton-img,
+.gig-skeleton-line {
+  border-radius: var(--radius-md);
+  background-color: var(--clr-bg-hover);
+  animation: gig-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.gig-skeleton-img {
+  aspect-ratio: 16 / 10;
+}
+
+.gig-skeleton-line {
+  height: 14px;
+}
+
+.gig-skeleton-line.short {
+  width: 50%;
+}
+
+.gig-skeleton-line.price {
+  width: 30%;
+}
+
+@keyframes gig-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gig-skeleton-img,
+  .gig-skeleton-line {
+    animation: none;
+  }
+}
