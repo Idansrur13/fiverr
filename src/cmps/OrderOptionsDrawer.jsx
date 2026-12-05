@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { calcOrderTotal } from '../../shared/pricing.service'
 
@@ -6,13 +7,15 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
   const [quantity, setQuantity] = useState(1)
   const [selectedExtraIds, setSelectedExtraIds] = useState([])
   const closeButtonRef = useRef(null)
-  const extras = gig.extras || []
+  const extras = gig?.extras || []
   const selectedExtras = extras.filter((extra) => selectedExtraIds.includes(extra.id))
-  const totals = calcOrderTotal(pkg || gig, quantity, selectedExtras)
+  const activeItem = pkg || gig
+  const totals = calcOrderTotal(activeItem, quantity, selectedExtras)
 
   useEffect(() => {
+    const openerEl = openerRef?.current
     closeButtonRef.current?.focus()
-    return () => openerRef?.current?.focus()
+    return () => openerEl?.focus()
   }, [openerRef])
 
   function handleKeyDown(event) {
@@ -46,7 +49,9 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
     )
   }
 
-  return (
+  if (!activeItem) return null
+
+  return createPortal(
     <div className="order-options-backdrop" onClick={onClose}>
       <section
         className="order-options-drawer"
@@ -57,7 +62,7 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
         onKeyDown={handleKeyDown}
       >
         <header className="order-options-header">
-          <h2 id="order-options-title">Customize your order</h2>
+          <h2 id="order-options-title">Order options</h2>
           <button
             ref={closeButtonRef}
             type="button"
@@ -71,72 +76,66 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
 
         <div className="order-options-content">
           <section className="order-options-package" aria-label="Selected package">
-            <h3>{pkg?.title || pkg?.tier || 'Gig'}</h3>
-            <p>
-              <strong>${Number((pkg || gig).price).toFixed(2)}</strong>
-              <span>{(pkg || gig).daysToMake}-day delivery</span>
+            <div className="order-options-package-heading">
+              <h3>{pkg?.title || pkg?.tier || 'Gig'}</h3>
+              <strong>${Number(activeItem.price).toFixed(2)}</strong>
+            </div>
+            <p className="order-options-package-description">
+              {pkg?.description || gig?.title}
             </p>
-            {pkg?.features?.length > 0 && (
-              <ul>
-                {pkg.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-            )}
-          </section>
 
-          <div className="order-options-quantity">
-            <div>
+            <div className="order-options-quantity">
               <h3>Gig Quantity</h3>
-              <p>Choose how many you need</p>
+              <div className="order-options-quantity-controls">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                >
+                  −
+                </button>
+                <output aria-label="Gig quantity">{quantity}</output>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity((current) => current + 1)}
+                >
+                  +
+                </button>
+              </div>
             </div>
-            <div className="order-options-quantity-controls">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                disabled={quantity <= 1}
-                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-              >
-                −
-              </button>
-              <output aria-label="Gig quantity">{quantity}</output>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                onClick={() => setQuantity((current) => current + 1)}
-              >
-                +
-              </button>
-            </div>
-          </div>
+          </section>
 
           <section className="order-options-extras">
             <div className="order-options-extras-heading">
-              <div>
-                <h3>Upgrade your order with extras</h3>
-                <p>Prices are before taxes and service fees</p>
-              </div>
+              <h3>Upgrade your order with extras</h3>
+              <p>Prices are before taxes and service fees.</p>
             </div>
             {extras.length > 0 ? (
               <ul>
                 {extras.map((extra) => (
                   <li key={extra.id}>
                     <label>
+                      <span className="order-options-extra-body">
+                        <span className="order-options-extra-title-row">
+                          <strong>{extra.title}</strong>
+                          {extra.extraDays > 0 && (
+                            <small>
+                              (+{extra.extraDays} {extra.extraDays === 1 ? 'day' : 'days'})
+                            </small>
+                          )}
+                        </span>
+                        {extra.description && <span>{extra.description}</span>}
+                        <strong className="order-options-extra-price">
+                          ${Number(extra.price).toFixed(2)}
+                        </strong>
+                      </span>
                       <input
                         type="checkbox"
                         checked={selectedExtraIds.includes(extra.id)}
                         onChange={() => toggleExtra(extra.id)}
                       />
-                      <span className="order-options-extra-description">
-                        <strong>{extra.title}</strong>
-                        <span>{extra.description}</span>
-                        <small>
-                          +{extra.extraDays} {extra.extraDays === 1 ? 'day' : 'days'}
-                        </small>
-                      </span>
-                      <strong className="order-options-extra-price">
-                        +${Number(extra.price).toFixed(2)}
-                      </strong>
                     </label>
                   </li>
                 ))}
@@ -151,13 +150,14 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
           <button
             type="button"
             className="order-options-continue"
-            onClick={() => onContinue({ quantity, extraIds: selectedExtraIds })}
+            onClick={() => onContinue({ quantity, extraIds: selectedExtraIds, totals })}
           >
             Continue (${totals.price.toFixed(2)})
           </button>
           <p>You won&apos;t be charged yet</p>
         </footer>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
