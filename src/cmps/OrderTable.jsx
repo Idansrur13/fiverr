@@ -63,7 +63,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
             {orders.map((order) => {
               const party = isSeller ? order.buyer : order.seller
               const nextStatuses = isSeller ? getNextStatuses(order.status) : []
-              const amount = order.total ?? order.price
+              const amount = isSeller ? order.price : (order.total ?? order.price)
 
               return (
                 <tr key={order.id}>
