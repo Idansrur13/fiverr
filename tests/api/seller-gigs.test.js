@@ -97,11 +97,14 @@ function setGigStatus(gigId, status) {
 
 beforeAll(async () => {
   await prisma.$transaction(
-    categoryService
-      .getCategories()
-      .map((category) =>
-        prisma.category.upsert({ where: { slug: category.slug }, update: {}, create: category }),
-      ),
+    categoryService.getCategories().map((category) =>
+      prisma.category.upsert({
+        where: { slug: category.slug },
+        update: {},
+        // Only the DB's columns (the category page's tagline and searches live in the front)
+        create: { name: category.name, slug: category.slug },
+      }),
+    ),
   )
   seller = await createUser({ isSeller: true })
   otherSeller = await createUser({ isSeller: true })
