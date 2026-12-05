@@ -123,6 +123,61 @@ describe('/api/orders', () => {
     expect(new Date(res.body.dueAt).getTime()).toBeGreaterThan(Date.now())
   })
 
+  it('creates an order with quantity and extras and calculates the total on the server', async () => {
+    const extraData = demoGigs.find((gig) => gig.id === 'g101').extras[0]
+    const extraId = toUuid(extraData.id)
+    const pkg = await prisma.package.findUnique({ where: { id: PACKAGE_ID } })
+    const res = await callApi(ordersHandler, {
+      method: 'POST',
+      body: {
+        gigId: GIG_ID,
+        packageId: PACKAGE_ID,
+        quantity: 2,
+        extraIds: [extraId],
+        price: 0.01,
+      },
+    })
+    const expectedTotals = calcOrderTotal(
+      { price: Number(pkg.price), daysToMake: pkg.daysToMake },
+      2,
+      [extraData],
+    )
+
+    expect(res.statusCode).toBe(201)
+    expect(res.body).toMatchObject({
+      quantity: 2,
+      extras: [
+        {
+          id: extraId,
+          title: extraData.title,
+          price: extraData.price,
+          extraDays: extraData.extraDays,
+        },
+      ],
+      price: expectedTotals.price,
+      serviceFee: expectedTotals.serviceFee,
+      total: expectedTotals.total,
+    })
+    expect(new Date(res.body.dueAt).getTime()).toBeGreaterThanOrEqual(
+      Date.now() + expectedTotals.daysToMake * 24 * 60 * 60 * 1000 - 1000,
+    )
+  })
+
+  it('rejects an extra from another gig', async () => {
+    const foreignExtra = demoGigs.find((gig) => gig.id === 'g102').extras[0]
+    const res = await callApi(ordersHandler, {
+      method: 'POST',
+      body: {
+        gigId: GIG_ID,
+        packageId: PACKAGE_ID,
+        extraIds: [toUuid(foreignExtra.id)],
+      },
+    })
+
+    expect(res.statusCode).toBe(400)
+    expect(res.body).toEqual({ error: 'One or more extras do not belong to this gig' })
+  })
+
   it('ignores a price sent by the client', async () => {
     const res = await callApi(ordersHandler, {
       method: 'POST',

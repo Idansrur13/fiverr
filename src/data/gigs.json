@@ -4,6 +4,22 @@
     "title": "I will design a modern minimalist logo for your brand",
     "price": 45,
     "daysToMake": 2,
+    "extras": [
+      {
+        "id": "g101-extra-source",
+        "title": "Editable source file",
+        "description": "Get the fully editable original design file.",
+        "price": 15,
+        "extraDays": 1
+      },
+      {
+        "id": "g101-extra-fast",
+        "title": "Fast delivery",
+        "description": "Receive your first concepts sooner.",
+        "price": 25,
+        "extraDays": 0
+      }
+    ],
     "packages": [
       {
         "id": "g101-basic",
@@ -99,6 +115,15 @@
     "title": "I will create a complete brand identity and style guide",
     "price": 220,
     "daysToMake": 6,
+    "extras": [
+      {
+        "id": "g102-extra-social",
+        "title": "Social media kit",
+        "description": "Add branded assets for your social profiles.",
+        "price": 60,
+        "extraDays": 2
+      }
+    ],
     "packages": [
       {
         "id": "g102-basic",
@@ -206,6 +231,15 @@
     "title": "I will design eye catching social media posts",
     "price": 35,
     "daysToMake": 2,
+    "extras": [
+      {
+        "id": "g103-extra-source",
+        "title": "Editable design files",
+        "description": "Receive source files for future edits.",
+        "price": 12,
+        "extraDays": 1
+      }
+    ],
     "packages": [
       {
         "id": "g103-basic",

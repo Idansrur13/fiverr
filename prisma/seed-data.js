@@ -81,6 +81,7 @@ export function buildSeedData(demoGigs) {
   const users = new Map(demoGigs.map(({ owner }) => [owner.id, toSeller(owner)]))
   const gigs = []
   const packages = []
+  const extras = []
   const orders = []
   const reviews = []
 
@@ -93,11 +94,24 @@ export function buildSeedData(demoGigs) {
       categorySlug: demoGig.category,
       title: demoGig.title,
       description: demoGig.description,
+      price: roundToCents(demoGig.price),
+      daysToMake: demoGig.daysToMake,
       images: demoGig.images,
       tags: [],
       status: demoGig.status,
       createdAt: new Date(demoGig.createdAt),
     })
+
+    for (const extra of demoGig.extras || []) {
+      extras.push({
+        id: toUuid(extra.id),
+        gigId,
+        title: extra.title,
+        description: extra.description,
+        price: roundToCents(extra.price),
+        extraDays: extra.extraDays,
+      })
+    }
 
     for (const { priceFactor, extraDays, ...tierFields } of PACKAGE_TIERS) {
       packages.push({
@@ -145,5 +159,5 @@ export function buildSeedData(demoGigs) {
     }
   }
 
-  return { users: [...users.values()], gigs, packages, orders, reviews }
+  return { users: [...users.values()], gigs, packages, extras, orders, reviews }
 }

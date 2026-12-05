@@ -96,14 +96,17 @@ describe('OrderCard', () => {
     expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
   })
 
-  it('sends the selected package id when ordering', () => {
+  it('opens order options before checkout with the selected package', () => {
     renderOrderCard()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Standard' }))
     fireEvent.click(getContinueBtn())
 
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Continue ($90.00)' }))
+
     expect(screen.getByRole('heading', { name: 'Checkout p2' })).toBeInTheDocument()
-    expect(screen.getByText('?package=STANDARD')).toBeInTheDocument()
+    expect(screen.getByText('?package=STANDARD&quantity=1')).toBeInTheDocument()
   })
 
   it('does not let the seller order their own gig', () => {
