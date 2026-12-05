@@ -136,21 +136,26 @@ describe('findGigIdsPage', () => {
   it('returns the requested page and the page count', async () => {
     const allIds = await getSortedIds('newest')
     const pageSize = 10
+    const pageCount = Math.ceil(demoGigs.length / pageSize)
 
     const secondPage = await findGigIdsPage(prisma, {}, { sortBy: 'newest', page: 2, pageSize })
     expect(secondPage).toEqual({
       ids: allIds.slice(10, 20),
       total: demoGigs.length,
       page: 2,
-      pageCount: 3,
+      pageCount,
     })
 
-    const lastPage = await findGigIdsPage(prisma, {}, { sortBy: 'newest', page: 3, pageSize })
-    expect(lastPage.ids).toEqual(allIds.slice(20))
+    const lastPage = await findGigIdsPage(
+      prisma,
+      {},
+      { sortBy: 'newest', page: pageCount, pageSize },
+    )
+    expect(lastPage.ids).toEqual(allIds.slice((pageCount - 1) * pageSize))
 
     // A page after the last one returns the last page
     const tooFar = await findGigIdsPage(prisma, {}, { sortBy: 'newest', page: 99, pageSize })
-    expect(tooFar.page).toBe(3)
+    expect(tooFar.page).toBe(pageCount)
 
     const where = buildGigWhere({ category: 'music-audio' })
     const musicGigs = demoGigs.filter((gig) => gig.category === 'music-audio')

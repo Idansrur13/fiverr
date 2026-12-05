@@ -166,11 +166,12 @@ describe('gigService', () => {
       const newestIds = [...demoGigs].sort((a, b) => b.createdAt - a.createdAt).map((g) => g.id)
 
       const secondPage = await gigService.queryPage({ sortBy: 'newest', page: '2' })
-      expect(secondPage).toMatchObject({ total: demoGigs.length, page: 2, pageCount: 2 })
+      const pageCount = Math.ceil(demoGigs.length / 12)
+      expect(secondPage).toMatchObject({ total: demoGigs.length, page: 2, pageCount })
       expect(secondPage.gigs.map((gig) => gig.id)).toEqual(newestIds.slice(12, 24))
 
       // A page that doesn't exist returns the closest one
-      expect((await gigService.queryPage({ page: '99' })).page).toBe(2)
+      expect((await gigService.queryPage({ page: '99' })).page).toBe(pageCount)
       expect((await gigService.queryPage({ page: 'abc' })).page).toBe(1)
 
       const filtered = await gigService.queryPage({ category: 'music-audio' })
