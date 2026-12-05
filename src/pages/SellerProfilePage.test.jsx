@@ -1,11 +1,12 @@
 import { StrictMode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { SellerProfilePage } from './SellerProfilePage'
 import { userService } from '../services/user.service'
+import { httpService } from '../services/http.service'
 import { store } from '../store/store'
 import demoGigs from '../data/gigs.json'
 
@@ -14,6 +15,38 @@ const sellerGigs = demoGigs.filter((gig) => gig.owner.id === SELLER_ID)
 const activeGigs = sellerGigs.filter((gig) => gig.status === 'ACTIVE')
 const seller = sellerGigs[0].owner
 const sellerReviews = sellerGigs.flatMap((gig) => gig.reviews)
+
+// GET /api/users/[id]'s answer for a demo seller (the API itself is tested in tests/api)
+function toApiProfile(sellerId) {
+  const gigs = demoGigs.filter((gig) => gig.owner.id === sellerId)
+  const { id, fullname, imgUrl, level, about, country, languages } = gigs[0].owner
+  const reviews = gigs.flatMap((gig) => gig.reviews).sort((a, b) => b.createdAt - a.createdAt)
+  const rating = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+  return {
+    id,
+    username: id,
+    fullname,
+    imgUrl,
+    level,
+    about,
+    country,
+    languages,
+    createdAt: null,
+    rating,
+    reviewsCount: reviews.length,
+    gigs: gigs.filter((gig) => gig.status === 'ACTIVE'),
+    reviews,
+  }
+}
+
+function mockProfileApi(getProfile = (userId) => toApiProfile(userId)) {
+  return vi.spyOn(httpService, 'get').mockImplementation(async (endpoint) => {
+    const userId = endpoint.replace('users/', '')
+    const isSeller = demoGigs.some((gig) => gig.owner.id === userId)
+    if (!isSeller) throw { response: { status: 404 } }
+    return getProfile(userId)
+  })
+}
 
 function renderProfile(userId = SELLER_ID) {
   render(
@@ -32,6 +65,7 @@ function renderProfile(userId = SELLER_ID) {
 describe('SellerProfilePage', () => {
   beforeEach(() => {
     localStorage.clear()
+    mockProfileApi()
   })
 
   afterEach(() => {
@@ -91,6 +125,31 @@ describe('SellerProfilePage', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(`${seller.fullname} has no active gigs right now.`)).toBeInTheDocument()
     expect(document.querySelector('.seller-profile-details')).toBeNull()
+  })
+
+  it('shows a skeleton while loading', async () => {
+    let finishLoading
+    vi.spyOn(httpService, 'get').mockImplementation(
+      () => new Promise((resolve) => (finishLoading = () => resolve(toApiProfile(SELLER_ID)))),
+    )
+    renderProfile()
+
+    expect(screen.getByLabelText('Loading seller')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+
+    await act(async () => finishLoading())
+    expect(
+      await screen.findByRole('heading', { level: 1, name: seller.fullname }),
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText('Loading seller')).not.toBeInTheDocument()
+  })
+
+  it('shows a message when the seller has no active gigs', async () => {
+    mockProfileApi((userId) => ({ ...toApiProfile(userId), gigs: [] }))
+    renderProfile()
+
+    const message = await screen.findByText(`${seller.fullname} has no active gigs right now.`)
+    expect(within(message.closest('section')).queryByRole('article')).not.toBeInTheDocument()
   })
 
   it('renders a service card for each gig', async () => {

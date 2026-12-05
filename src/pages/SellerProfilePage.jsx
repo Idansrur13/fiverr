@@ -17,7 +17,7 @@ const TABS = [
 
 export function SellerProfilePage() {
   const { userId } = useParams()
-  // The result remembers which userId it's for, so a new userId shows "Loading…" by itself
+  // The result remembers which userId it's for, so a new userId shows the skeleton by itself
   // status: 'ready' | 'not-found' | 'error'
   const [result, setResult] = useState({ userId: null, seller: null, status: null })
   const [activeTabId, setActiveTabId] = useState(TABS[0].id)
@@ -70,7 +70,7 @@ export function SellerProfilePage() {
 
   const { seller, status } = result
   if (result.userId !== userId) {
-    return <p className="seller-profile-status">Loading…</p>
+    return <SellerProfileSkeleton />
   }
   if (status === 'not-found') {
     return (
@@ -213,4 +213,30 @@ export function SellerProfilePage() {
 function getTagline(about) {
   if (!about) return ''
   return about.split(/(?<=[.!?])\s/)[0]
+}
+
+// Grey placeholders in the shape of the header and the contact card, while the profile loads
+function SellerProfileSkeleton() {
+  return (
+    <section
+      className="seller-profile-page seller-profile-skeleton"
+      aria-busy="true"
+      aria-label="Loading seller"
+    >
+      <div className="seller-profile-main" aria-hidden="true">
+        <div className="seller-profile-header">
+          <div className="seller-profile-avatar skeleton-block" />
+          <div className="seller-profile-intro">
+            <div className="skeleton-block skeleton-line wide" />
+            <div className="skeleton-block skeleton-line" />
+            <div className="skeleton-block skeleton-line" />
+          </div>
+        </div>
+      </div>
+      <div className="seller-profile-contact" aria-hidden="true">
+        <div className="skeleton-block skeleton-line" />
+        <div className="skeleton-block skeleton-button" />
+      </div>
+    </section>
+  )
 }
