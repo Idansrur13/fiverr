@@ -2,32 +2,34 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { GigList } from '../cmps/GigList'
-import { loadGigs } from '../store/gig.actions'
+import { wishlistService } from '../services/wishlist.service'
 
 export function WishlistPage() {
   const gigIds = useSelector((storeState) => storeState.wishlistModule.gigIds)
-  const gigs = useSelector((storeState) => storeState.gigModule.gigs)
+  const userId = useSelector((storeState) => storeState.userModule.user?.id)
   // status: 'loading' | 'ready' | 'error'
-  const [status, setStatus] = useState('loading')
+  const [result, setResult] = useState({ status: 'loading', gigs: [] })
+  const { status, gigs } = result
 
+  // The saved gigs from GET /api/wishlist (the DB, so real gigs, on every device)
   useEffect(() => {
     let ignore = false
 
-    loadGigs({})
-      .then(() => {
-        if (!ignore) setStatus('ready')
+    wishlistService
+      .queryGigs()
+      .then((savedGigs) => {
+        if (!ignore) setResult({ status: 'ready', gigs: savedGigs })
       })
       .catch(() => {
-        if (!ignore) setStatus('error')
+        if (!ignore) setResult({ status: 'error', gigs: [] })
       })
 
     return () => {
       ignore = true
     }
-  }, [])
+  }, [userId])
 
-  // Built from the store, so removing a heart here takes the gig off the page right away.
-  // A saved id whose gig no longer exists is simply skipped.
+  // Filtered by the store's ids, so removing a heart here takes the gig off the page right away
   const savedGigs = gigs.filter((gig) => gigIds.includes(gig.id))
 
   function renderContent() {
