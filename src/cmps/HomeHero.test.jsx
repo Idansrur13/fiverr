@@ -37,14 +37,14 @@ describe('HomeHero', () => {
 
   it('renders the hero search input', () => {
     renderHero()
-    expect(screen.getByRole('searchbox', { name: 'Search services' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Search services' })).toBeInTheDocument()
   })
 
   it('navigates to /explore with the search text on submit', async () => {
     const user = userEvent.setup()
     renderHero()
 
-    await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
+    await user.type(screen.getByRole('combobox'), 'logo{Enter}')
 
     expect(getFilterBy().txt).toBe('logo')
     expect(screen.getByRole('heading', { name: /^Explore page/ })).toBeInTheDocument()
@@ -99,7 +99,7 @@ describe('HomeHero', () => {
 
   it('uses the hero placeholder in the search', () => {
     renderHero()
-    expect(screen.getByRole('searchbox')).toHaveAttribute(
+    expect(screen.getByRole('combobox')).toHaveAttribute(
       'placeholder',
       'Search for any service...',
     )
