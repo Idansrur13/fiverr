@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Home } from 'lucide-react'
 
@@ -14,6 +14,7 @@ import { OrderCard } from '../cmps/OrderCard'
 import { WishlistButton } from '../cmps/WishlistButton'
 import { ReviewList } from '../cmps/ReviewList'
 import { ReviewStats } from '../cmps/ReviewStats'
+import { ComparePackages } from '../cmps/ComparePackages'
 import { reviewService } from '../services/review.service'
 
 function formatCategoryName(slug) {
@@ -25,8 +26,10 @@ function formatCategoryName(slug) {
 
 export function GigDetailsPage() {
   const { gigId } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const gig = useSelector((state) => state.gigModule.gig)
   const [loadedGigId, setLoadedGigId] = useState(null)
+  const orderCardRef = useRef(null)
 
   useEffect(() => {
     let isCancelled = false
@@ -47,9 +50,26 @@ export function GigDetailsPage() {
   if (gig?.id !== gigId) return <div className="error-msg">Gig not found</div>
 
   const { title, description, category, owner, images } = gig
+  const packages = gig.packages || []
+  const selectedPackageTier = searchParams.get('package')
+  const selectedPackageIdx = Math.max(
+    0,
+    packages.findIndex((pkg) => pkg.tier === selectedPackageTier),
+  )
   const demoReviews = demoGigs.find((demoGig) => demoGig.id === gigId)?.reviews
   const reviews = Array.isArray(gig.reviews) ? gig.reviews : demoReviews || []
   const { avg: rating, total: reviewsCount } = reviewService.getStats(reviews)
+
+  function selectPackage(tier) {
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('package', tier)
+    setSearchParams(nextParams, { replace: true })
+  }
+
+  function selectPackageAndScroll(tier) {
+    selectPackage(tier)
+    orderCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <section className="gig-details-page">
@@ -76,6 +96,14 @@ export function GigDetailsPage() {
           <p>{description}</p>
         </section>
 
+        {packages.length > 1 && (
+          <ComparePackages
+            packages={packages}
+            selectedIdx={selectedPackageIdx}
+            onSelect={selectPackageAndScroll}
+          />
+        )}
+
         <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
 
         <section id="gig-reviews" className="gig-reviews" aria-labelledby="gig-reviews-title">
@@ -85,7 +113,12 @@ export function GigDetailsPage() {
         </section>
       </div>
       <aside className="gig-details-sidebar">
-        <OrderCard gig={gig} />
+        <OrderCard
+          gig={gig}
+          cardRef={orderCardRef}
+          selectedPackageTier={selectedPackageTier}
+          onPackageSelect={selectPackage}
+        />
       </aside>
     </section>
   )
