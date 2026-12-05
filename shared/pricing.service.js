@@ -1,29 +1,34 @@
 export const SERVICE_FEE_RATE = 0.055
 
-export function roundToCents(value) {
-  return Math.round((Number(value) + Number.EPSILON) * 100) / 100
+function roundCurrency(amount) {
+  return Math.round((Number(amount) + Number.EPSILON) * 100) / 100
 }
 
-export function calcOrderTotal(packageOrPrice, quantity = 1, extras = []) {
-  const isPackage = typeof packageOrPrice === 'object' && packageOrPrice !== null
-  const packagePrice = isPackage ? packageOrPrice.price : packageOrPrice
-  const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 1))
-  const extrasPrice = extras.reduce((sum, extra) => sum + Number(extra.price || 0), 0)
-  const roundedPrice = roundToCents(Number(packagePrice) * safeQuantity + extrasPrice)
-  const serviceFee = roundToCents(roundedPrice * SERVICE_FEE_RATE)
-
-  const totals = {
-    price: roundedPrice,
-    serviceFee,
-    total: roundToCents(roundedPrice + serviceFee),
+export function calcOrderTotal(pkgOrGigOrPrice = {}, quantity = 1, selectedExtras = []) {
+  if (typeof pkgOrGigOrPrice === 'number' || typeof pkgOrGigOrPrice === 'string') {
+    const price = roundCurrency(Number(pkgOrGigOrPrice) || 0)
+    const serviceFee = roundCurrency(price * SERVICE_FEE_RATE)
+    const total = roundCurrency(price + serviceFee)
+    return { price, serviceFee, total, daysToMake: 0 }
   }
 
-  if (!isPackage) return totals
+  const safeQuantity = Math.max(1, Number(quantity) || 1)
+  const basePrice = Number(pkgOrGigOrPrice?.price) || 0
+  const baseDays = Number(pkgOrGigOrPrice?.daysToMake) || 0
+
+  const extrasList = Array.isArray(selectedExtras) ? selectedExtras : []
+  const extrasPrice = extrasList.reduce((sum, extra) => sum + (Number(extra?.price) || 0), 0)
+  const extrasDays = extrasList.reduce((sum, extra) => sum + (Number(extra?.extraDays) || 0), 0)
+
+  const price = roundCurrency(basePrice * safeQuantity + extrasPrice)
+  const serviceFee = roundCurrency(price * SERVICE_FEE_RATE)
+  const total = roundCurrency(price + serviceFee)
+  const daysToMake = baseDays + extrasDays
 
   return {
-    ...totals,
-    daysToMake:
-      Number(packageOrPrice.daysToMake || 0) +
-      extras.reduce((sum, extra) => sum + Number(extra.extraDays || 0), 0),
+    price,
+    serviceFee,
+    total,
+    daysToMake,
   }
 }

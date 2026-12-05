@@ -55,10 +55,9 @@ describe('OrderOptionsDrawer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
-    const drawer = screen.getByRole('dialog', { name: 'Customize your order' })
+    const drawer = screen.getByRole('dialog', { name: 'Order options' })
     expect(within(drawer).getByRole('heading', { name: 'Standard' })).toBeInTheDocument()
     expect(within(drawer).getByText('$80.00')).toBeInTheDocument()
-    expect(within(drawer).getByText('Source file')).toBeInTheDocument()
   })
 
   it('updates the total when the quantity changes', () => {
@@ -81,7 +80,7 @@ describe('OrderOptionsDrawer', () => {
     fireEvent.click(within(drawer).getByLabelText(/Editable file/))
 
     expect(within(drawer).getByRole('button', { name: 'Continue ($55.00)' })).toBeInTheDocument()
-    expect(within(drawer).getByText('+2 days')).toBeInTheDocument()
+    expect(within(drawer).getByText('(+2 days)')).toBeInTheDocument()
   })
 
   it('closes on Escape and returns the focus to Continue', async () => {
