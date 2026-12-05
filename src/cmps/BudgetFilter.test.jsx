@@ -27,7 +27,7 @@ describe('BudgetFilter', () => {
     renderBudget()
 
     expect(screen.getByRole('radio', { name: 'Value Under $60' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Mid-range $60-$150' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Mid-range $60-$149' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'High-end $150 & Above' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Custom' })).toBeInTheDocument()
   })
@@ -39,7 +39,8 @@ describe('BudgetFilter', () => {
     await user.click(screen.getByRole('radio', { name: /Value/ }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '60' })
+    // A dollar below Mid-range, so a $60 gig is only in Mid-range
+    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '59' })
     expect(onClose).toHaveBeenCalled()
   })
 
@@ -49,7 +50,7 @@ describe('BudgetFilter', () => {
 
     await user.click(screen.getByRole('radio', { name: /Mid-range/ }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
-    expect(onSetFilter).toHaveBeenLastCalledWith({ minPrice: '60', maxPrice: '150' })
+    expect(onSetFilter).toHaveBeenLastCalledWith({ minPrice: '60', maxPrice: '149' })
   })
 
   it('applies a custom Up to budget', async () => {
@@ -69,7 +70,7 @@ describe('BudgetFilter', () => {
   })
 
   it('opens with the budget from the URL selected', () => {
-    renderBudget({ minPrice: '60', maxPrice: '150' })
+    renderBudget({ minPrice: '60', maxPrice: '149' })
     expect(screen.getByRole('radio', { name: /Mid-range/ })).toBeChecked()
   })
 
@@ -101,11 +102,35 @@ describe('BudgetFilter', () => {
 describe('gigService.getPriceRanges', () => {
   it('splits the result prices into thirds, ignoring the current price limits', async () => {
     localStorage.clear()
-    const ranges = await gigService.getPriceRanges({ maxPrice: '30' })
-    expect(ranges).toEqual(PRICE_RANGES)
+    // The rule, on the real demo prices: the price a third of the way up, and two thirds
+    const prices = [...new Set(demoGigs.map((gig) => Math.round(gig.price)))].sort((a, b) => a - b)
+    const thirdIdx = Math.floor(prices.length / 3)
 
-    const prices = [...new Set(demoGigs.map((gig) => gig.price))]
-    expect(prices.length).toBeGreaterThanOrEqual(3)
+    const ranges = await gigService.getPriceRanges({ maxPrice: '30' })
+
+    expect(ranges).toEqual({ lowMax: prices[thirdIdx], highMin: prices[thirdIdx * 2] })
+    expect(ranges.lowMax).toBeLessThan(ranges.highMin)
+  })
+
+  it('puts every demo gig in exactly one range', async () => {
+    const user = userEvent.setup()
+    localStorage.clear()
+    const ranges = await gigService.getPriceRanges()
+    const { onSetFilter } = renderBudget({}, ranges)
+    const appliedRanges = []
+    for (const name of [/Value/, /Mid-range/, /High-end/]) {
+      await user.click(screen.getByRole('radio', { name }))
+      await user.click(screen.getByRole('button', { name: 'Apply' }))
+      appliedRanges.push(onSetFilter.mock.lastCall[0])
+    }
+
+    demoGigs.forEach(({ price }) => {
+      const matches = appliedRanges.filter(
+        ({ minPrice, maxPrice }) =>
+          (!minPrice || price >= +minPrice) && (!maxPrice || price <= +maxPrice),
+      )
+      expect(matches, `$${price}`).toHaveLength(1)
+    })
   })
 
   it('returns null when there are fewer than 3 different prices', async () => {

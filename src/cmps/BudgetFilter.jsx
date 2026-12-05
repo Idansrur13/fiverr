@@ -74,17 +74,26 @@ export function BudgetFilter({ filterBy, priceRanges, onSetFilter, onClose }) {
   )
 }
 
+// Each price belongs to one range only, because the filter includes both ends
+// (min <= price <= max): Value ends a dollar below Mid-range, and Mid-range a dollar below
+// High-end. The prices are whole dollars, like in the seed.
 function getBudgetOptions(priceRanges) {
   if (!priceRanges) return []
   const { lowMax, highMin } = priceRanges
   return [
-    { id: 'value', label: 'Value', hint: `Under $${lowMax}`, minPrice: '', maxPrice: `${lowMax}` },
+    {
+      id: 'value',
+      label: 'Value',
+      hint: `Under $${lowMax}`,
+      minPrice: '',
+      maxPrice: `${lowMax - 1}`,
+    },
     {
       id: 'mid-range',
       label: 'Mid-range',
-      hint: `$${lowMax}-$${highMin}`,
+      hint: `$${lowMax}-$${highMin - 1}`,
       minPrice: `${lowMax}`,
-      maxPrice: `${highMin}`,
+      maxPrice: `${highMin - 1}`,
     },
     {
       id: 'high-end',
