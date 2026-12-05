@@ -130,6 +130,31 @@ describe('orderService', () => {
     expect(storedOrders).toContainEqual(order)
   })
 
+  it('creates an order with quantity and selected extra snapshots', async () => {
+    const extra = {
+      id: 'extra-1',
+      title: 'Source file',
+      price: 15,
+      extraDays: 2,
+    }
+    const order = await orderService.add({
+      gig: { ...gig, extras: [extra] },
+      buyer,
+      pkg,
+      quantity: 2,
+      extraIds: [extra.id],
+    })
+
+    expect(order).toMatchObject({
+      quantity: 2,
+      extras: [extra],
+      price: 215,
+      serviceFee: 11.83,
+      total: 226.83,
+    })
+    expect(order.dueAt - order.createdAt).toBe(4 * 24 * 60 * 60 * 1000)
+  })
+
   it('creates an order using the gig price when the gig has no package', async () => {
     const order = await orderService.add({ gig, buyer })
 

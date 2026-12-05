@@ -24,7 +24,7 @@ export async function seed(prisma, demoGigs = loadDemoGigs()) {
   const categories = await prisma.category.findMany({ select: { id: true, slug: true } })
   const categoryIdBySlug = Object.fromEntries(categories.map(({ id, slug }) => [slug, id]))
 
-  const { users, gigs, packages, orders, reviews } = buildSeedData(demoGigs)
+  const { users, gigs, packages, extras, orders, reviews } = buildSeedData(demoGigs)
 
   const unknownSlugs = [...new Set(gigs.map(({ categorySlug }) => categorySlug))].filter(
     (slug) => !categoryIdBySlug[slug],
@@ -41,6 +41,7 @@ export async function seed(prisma, demoGigs = loadDemoGigs()) {
       })),
     ),
     ...upsertById(prisma.package, packages),
+    ...upsertById(prisma.gigExtra, extras),
     ...upsertById(prisma.order, orders),
     ...upsertById(prisma.review, reviews),
   ])
