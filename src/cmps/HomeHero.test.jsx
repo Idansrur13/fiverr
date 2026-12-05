@@ -99,10 +99,7 @@ describe('HomeHero', () => {
 
   it('uses the hero placeholder in the search', () => {
     renderHero()
-    expect(screen.getByRole('combobox')).toHaveAttribute(
-      'placeholder',
-      'Search for any service...',
-    )
+    expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', 'Search for any service...')
   })
 
   it('renders the trusted by row', () => {
