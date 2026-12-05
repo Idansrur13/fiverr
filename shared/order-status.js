@@ -1,17 +1,18 @@
 export const ORDER_STATUSES = ['PENDING', 'IN_PROGRESS', 'DELIVERED', 'COMPLETED', 'CANCELLED']
 
-const NEXT_STATUSES_BY_STATUS = {
-  PENDING: ['IN_PROGRESS', 'CANCELLED'],
-  IN_PROGRESS: ['DELIVERED'],
-  DELIVERED: ['COMPLETED'],
-  COMPLETED: [],
-  CANCELLED: [],
+const NEXT_STATUSES_BY_ROLE = {
+  seller: {
+    PENDING: ['IN_PROGRESS', 'CANCELLED'],
+  },
+  buyer: {
+    DELIVERED: ['COMPLETED', 'IN_PROGRESS'],
+  },
 }
 
-export function getNextStatuses(status) {
-  return NEXT_STATUSES_BY_STATUS[status] || []
+export function getNextStatuses(status, role) {
+  return NEXT_STATUSES_BY_ROLE[role]?.[status] || []
 }
 
-export function isValidStatusTransition(currentStatus, nextStatus) {
-  return getNextStatuses(currentStatus).includes(nextStatus)
+export function isValidStatusTransition(currentStatus, nextStatus, role) {
+  return getNextStatuses(currentStatus, role).includes(nextStatus)
 }

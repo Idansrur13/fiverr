@@ -5,8 +5,6 @@ import { getNextStatuses } from '../services/order.service'
 const ACTION_LABELS = {
   IN_PROGRESS: 'Approve',
   CANCELLED: 'Reject',
-  DELIVERED: 'Deliver',
-  COMPLETED: 'Complete',
 }
 
 const STATUS_LABELS = {
@@ -69,7 +67,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
           <tbody>
             {orders.map((order) => {
               const party = isSeller ? order.buyer : order.seller
-              const nextStatuses = isSeller ? getNextStatuses(order.status) : []
+              const nextStatuses = isSeller ? getNextStatuses(order.status, 'seller') : []
               const amount = isSeller ? order.price : (order.total ?? order.price)
 
               return (

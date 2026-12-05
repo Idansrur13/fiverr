@@ -117,13 +117,26 @@ model Order {
   status      OrderStatus @default(PENDING)
   dueAt       DateTime
   deliveredAt DateTime?
+  revisionsUsed Int         @default(0)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   review      Review?
+  deliveries  Delivery[]
 
   @@index([buyerId])
   @@index([sellerId])
   @@index([status])
+}
+
+model Delivery {
+  id        String   @id @default(uuid()) @db.Uuid
+  orderId   String   @db.Uuid
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  message   String
+  files     String[] @default([])
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
 }
 
 model Review {

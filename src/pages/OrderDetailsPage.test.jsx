@@ -14,12 +14,14 @@ const order = {
   sellerId: 'seller-1',
   gig: { id: 'gig-1', title: 'Logo design', imgUrl: '/logo.jpg' },
   gigId: 'gig-1',
-  package: { id: 'package-1', title: 'Standard', daysToMake: 5 },
+  package: { id: 'package-1', title: 'Standard', daysToMake: 5, revisions: 2 },
   price: 120,
   serviceFee: 6.6,
   total: 126.6,
   quantity: 1,
   status: 'IN_PROGRESS',
+  revisionsUsed: 0,
+  deliveries: [],
   createdAt: '2026-11-20T12:00:00.000Z',
   dueAt: '2026-11-25T12:00:00.000Z',
 }
@@ -152,5 +154,28 @@ describe('OrderDetailsPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Order again' })).not.toBeInTheDocument()
+  })
+
+  it('shows Accept and Request revision to the buyer of a delivered order', async () => {
+    orderService.getById.mockResolvedValue({
+      ...order,
+      status: 'DELIVERED',
+      revisionsUsed: 1,
+      deliveries: [
+        {
+          id: 'delivery-1',
+          message: 'The revised logo files are ready for review.',
+          files: ['https://files.test/logo.png'],
+          createdAt: '2026-11-24T12:00:00.000Z',
+        },
+      ],
+    })
+
+    renderOrderDetails()
+
+    expect(await screen.findByRole('button', { name: 'Accept & Complete' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Request revision' })).toBeEnabled()
+    expect(screen.getByText('1 revision(s) remaining')).toBeInTheDocument()
+    expect(screen.getByText('The revised logo files are ready for review.')).toBeInTheDocument()
   })
 })

@@ -27,11 +27,11 @@ describe('OrderTable', () => {
     expect(within(pendingRow).queryByRole('button', { name: 'Deliver' })).not.toBeInTheDocument()
 
     const inProgressRow = screen.getByRole('row', { name: /Active gig/ })
-    expect(within(inProgressRow).getByRole('button', { name: 'Deliver' })).toBeInTheDocument()
+    expect(within(inProgressRow).queryByRole('button')).not.toBeInTheDocument()
     expect(within(inProgressRow).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
 
     const deliveredRow = screen.getByRole('row', { name: /Delivered gig/ })
-    expect(within(deliveredRow).getByRole('button', { name: 'Complete' })).toBeInTheDocument()
+    expect(within(deliveredRow).queryByRole('button')).not.toBeInTheDocument()
 
     for (const title of ['Completed gig', 'Cancelled gig']) {
       const row = screen.getByRole('row', { name: new RegExp(title) })
@@ -60,6 +60,7 @@ describe('OrderTable', () => {
 
     expect(await screen.findByText('In progress')).toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Pending gig/ })).toHaveTextContent('In progress')
-    expect(screen.getByRole('button', { name: 'Deliver' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Deliver' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
   })
 })

@@ -9,6 +9,7 @@ import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 import ordersHandler from '../../api/orders/index.js'
 import orderHandler from '../../api/orders/[id].js'
 import updateStatusHandler from '../../api/orders/[id]/status.js'
+import deliveryHandler from '../../api/orders/[id]/deliveries.js'
 
 const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }))
 
@@ -221,7 +222,6 @@ describe('/api/orders', () => {
   it('returns a conflict when the order status changes concurrently', async () => {
     const order = await createOrder()
     signInAs(SELLER_ID)
-    const originalUpdateMany = prisma.order.updateMany
     const updateManySpy = vi.spyOn(prisma.order, 'updateMany').mockResolvedValue({ count: 0 })
 
     try {
@@ -234,11 +234,12 @@ describe('/api/orders', () => {
       expect(res.statusCode).toBe(409)
       expect(res.body).toEqual({ error: 'Order status changed by another request' })
       expect(updateManySpy).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: order.id, status: 'PENDING' } }),
+        expect.objectContaining({
+          where: expect.objectContaining({ id: order.id, status: 'PENDING' }),
+        }),
       )
     } finally {
       updateManySpy.mockRestore()
-      prisma.order.updateMany = originalUpdateMany
     }
   })
 
@@ -254,18 +255,18 @@ describe('/api/orders', () => {
     expect(res.statusCode).toBe(403)
   })
 
-  it('saves deliveredAt when the order is delivered', async () => {
+  it('saves deliveredAt when the seller submits a delivery', async () => {
     const order = await createOrder({ status: 'IN_PROGRESS' })
     signInAs(SELLER_ID)
 
-    const res = await callApi(updateStatusHandler, {
-      method: 'PATCH',
+    const res = await callApi(deliveryHandler, {
+      method: 'POST',
       query: { id: order.id },
-      body: { status: 'DELIVERED' },
+      body: { message: 'The completed work is ready for your review.' },
     })
     const savedOrder = await prisma.order.findUnique({ where: { id: order.id } })
 
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(res.body.status).toBe('DELIVERED')
     expect(res.body.deliveredAt).toBeTruthy()
     expect(savedOrder.deliveredAt).toBeInstanceOf(Date)

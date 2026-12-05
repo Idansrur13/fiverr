@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { DeliveryForm } from '../cmps/DeliveryForm'
+import { DeliveryList } from '../cmps/DeliveryList'
 import { OrderTimeline } from '../cmps/OrderTimeline'
 import { orderService } from '../services/order.service'
 import { userService } from '../services/user.service'
@@ -66,6 +68,9 @@ export function OrderDetailsPage() {
   const { state } = useLocation()
   const [order, setOrder] = useState(null)
   const [loadState, setLoadState] = useState({ orderId: null, isLoading: true, error: '' })
+  const [isDeliveryFormOpen, setIsDeliveryFormOpen] = useState(false)
+  const [isUpdatingOrder, setIsUpdatingOrder] = useState(false)
+  const [orderActionError, setOrderActionError] = useState('')
 
   useEffect(() => {
     if (!orderIdFromUrl) return
@@ -156,10 +161,40 @@ export function OrderDetailsPage() {
   const gigId = order.gigId || order.gig?.id
   const currentUserId = userService.getLoggedinUser()?.id
   const isBuyer = currentUserId && getPartyId(order, 'buyer') === currentUserId
+  const isSeller = currentUserId && getPartyId(order, 'seller') === currentUserId
+  const deliveries = order.deliveries || []
+  const latestDelivery = deliveries[0]
+  const revisionsRemaining = Math.max(
+    0,
+    Number(order.package?.revisions || 0) - Number(order.revisionsUsed || 0),
+  )
   const itemName =
     order.package?.title || order.package?.tier || order.gig?.title || order.title || 'Order item'
   const quantity = Number.isFinite(Number(order.quantity)) ? Number(order.quantity) : 1
   const deliveryDays = getDeliveryDays(order)
+
+  async function handleOrderStatus(status) {
+    setIsUpdatingOrder(true)
+    setOrderActionError('')
+    try {
+      const updatedOrder = await orderService.updateStatus(
+        order.id,
+        status,
+        isBuyer ? 'buyer' : 'seller',
+      )
+      setOrder(updatedOrder)
+    } catch (error) {
+      setOrderActionError(error?.message || 'Could not update this order. Please try again.')
+    } finally {
+      setIsUpdatingOrder(false)
+    }
+  }
+
+  async function handleDeliverySubmit(delivery) {
+    const updatedOrder = await orderService.addDelivery(order.id, delivery)
+    setOrder(updatedOrder)
+    setIsDeliveryFormOpen(false)
+  }
 
   return (
     <section className="order-details-page">
@@ -217,6 +252,54 @@ export function OrderDetailsPage() {
               </table>
             </div>
           </section>
+          <DeliveryList deliveries={deliveries} />
+          {isSeller && order.status === 'IN_PROGRESS' && (
+            <section className="order-details-card order-delivery-actions">
+              {!isDeliveryFormOpen ? (
+                <button
+                  type="button"
+                  className="order-details-action"
+                  onClick={() => setIsDeliveryFormOpen(true)}
+                >
+                  Deliver now
+                </button>
+              ) : (
+                <DeliveryForm
+                  onSubmit={handleDeliverySubmit}
+                  onCancel={() => setIsDeliveryFormOpen(false)}
+                />
+              )}
+            </section>
+          )}
+          {isBuyer && order.status === 'DELIVERED' && latestDelivery && (
+            <section className="order-details-card order-delivery-actions">
+              <h2>Review delivery</h2>
+              <p>{revisionsRemaining} revision(s) remaining</p>
+              {orderActionError && (
+                <p className="order-details-error" role="alert">
+                  {orderActionError}
+                </p>
+              )}
+              <div className="order-delivery-buttons">
+                <button
+                  type="button"
+                  className="order-details-action"
+                  disabled={isUpdatingOrder}
+                  onClick={() => handleOrderStatus('COMPLETED')}
+                >
+                  Accept &amp; Complete
+                </button>
+                <button
+                  type="button"
+                  className="order-details-action is-secondary"
+                  disabled={isUpdatingOrder || revisionsRemaining === 0}
+                  onClick={() => handleOrderStatus('IN_PROGRESS')}
+                >
+                  Request revision
+                </button>
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className="order-details-summary" aria-labelledby="order-summary-title">

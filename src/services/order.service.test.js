@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getNextStatuses, isValidStatusTransition, orderService } from './order.service'
 import { storageService } from './storage.service'
+import { userService } from './user.service'
 
 const buyer = { id: 'buyer-1', fullname: 'Buyer' }
 const seller = { id: 'seller-1', fullname: 'Seller' }
@@ -27,13 +28,14 @@ describe('orderService', () => {
   })
 
   it('uses the shared legal order status transitions', () => {
-    expect(getNextStatuses('PENDING')).toEqual(['IN_PROGRESS', 'CANCELLED'])
-    expect(getNextStatuses('IN_PROGRESS')).toEqual(['DELIVERED'])
-    expect(getNextStatuses('DELIVERED')).toEqual(['COMPLETED'])
-    expect(getNextStatuses('COMPLETED')).toEqual([])
-    expect(getNextStatuses('CANCELLED')).toEqual([])
-    expect(isValidStatusTransition('PENDING', 'IN_PROGRESS')).toBe(true)
-    expect(isValidStatusTransition('PENDING', 'COMPLETED')).toBe(false)
+    expect(getNextStatuses('PENDING', 'seller')).toEqual(['IN_PROGRESS', 'CANCELLED'])
+    expect(getNextStatuses('IN_PROGRESS', 'seller')).toEqual([])
+    expect(getNextStatuses('DELIVERED', 'seller')).toEqual([])
+    expect(getNextStatuses('DELIVERED', 'buyer')).toEqual(['COMPLETED', 'IN_PROGRESS'])
+    expect(getNextStatuses('PENDING', 'buyer')).toEqual([])
+    expect(isValidStatusTransition('PENDING', 'IN_PROGRESS', 'seller')).toBe(true)
+    expect(isValidStatusTransition('PENDING', 'COMPLETED', 'seller')).toBe(false)
+    expect(isValidStatusTransition('DELIVERED', 'IN_PROGRESS', 'buyer')).toBe(true)
   })
 
   it('queries local orders by buyer, seller, and status', async () => {
@@ -107,17 +109,24 @@ describe('orderService', () => {
   it('gets an order from local storage by id', async () => {
     const savedOrder = await storageService.post('orderDB', { status: 'PENDING' })
 
-    await expect(orderService.getById(savedOrder.id)).resolves.toEqual(savedOrder)
+    await expect(orderService.getById(savedOrder.id)).resolves.toMatchObject({
+      ...savedOrder,
+      deliveries: [],
+      revisionsUsed: 0,
+    })
   })
 
   it('updates and saves a legal status transition locally', async () => {
-    const savedOrder = await storageService.post('orderDB', { status: 'IN_PROGRESS' })
+    const savedOrder = await storageService.post('orderDB', {
+      status: 'DELIVERED',
+      buyer,
+      package: { revisions: 1 },
+    })
 
-    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'DELIVERED')
+    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'COMPLETED', 'buyer')
     const storedOrder = await storageService.get('orderDB', savedOrder.id)
 
-    expect(updatedOrder).toMatchObject({ id: savedOrder.id, status: 'DELIVERED' })
-    expect(updatedOrder.deliveredAt).toBeGreaterThan(0)
+    expect(updatedOrder).toMatchObject({ id: savedOrder.id, status: 'COMPLETED' })
     expect(storedOrder).toEqual(updatedOrder)
   })
 
@@ -128,5 +137,44 @@ describe('orderService', () => {
       'Cannot change order status from PENDING to COMPLETED',
     )
     await expect(storageService.get('orderDB', savedOrder.id)).resolves.toEqual(savedOrder)
+  })
+
+  it('creates a delivery and changes the order to delivered', async () => {
+    vi.spyOn(userService, 'getLoggedinUser').mockReturnValue(seller)
+    const savedOrder = await storageService.post('orderDB', {
+      seller,
+      sellerId: seller.id,
+      buyer,
+      buyerId: buyer.id,
+      package: pkg,
+      status: 'IN_PROGRESS',
+      deliveries: [],
+    })
+
+    const updatedOrder = await orderService.addDelivery(savedOrder.id, {
+      message: 'The completed work is ready for you.',
+      files: ['https://files.test/final.png'],
+    })
+
+    expect(updatedOrder.status).toBe('DELIVERED')
+    expect(updatedOrder.deliveredAt).toBeTruthy()
+    expect(updatedOrder.deliveries[0]).toMatchObject({
+      message: 'The completed work is ready for you.',
+      files: ['https://files.test/final.png'],
+    })
+  })
+
+  it('increments revisions used when the buyer requests a revision', async () => {
+    const savedOrder = await storageService.post('orderDB', {
+      buyer,
+      buyerId: buyer.id,
+      package: { revisions: 2 },
+      revisionsUsed: 0,
+      status: 'DELIVERED',
+    })
+
+    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'buyer')
+
+    expect(updatedOrder).toMatchObject({ status: 'IN_PROGRESS', revisionsUsed: 1 })
   })
 })

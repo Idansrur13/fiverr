@@ -1,7 +1,7 @@
 import { requireAppUser } from '../../_lib/auth.js'
 import { createHandler, HttpError } from '../../_lib/http.js'
 import { ORDER_INCLUDE, toOrderResponse } from '../../_lib/order-response.js'
-import { isValidStatusTransition } from '../../../shared/order-status.js'
+import { getNextStatuses } from '../../../shared/order-status.js'
 import { prisma } from '../../_lib/prisma.js'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -12,22 +12,40 @@ export default createHandler({
     const orderId = getOrderId(req.query.id)
     if (!isUuid(orderId)) throw new HttpError(400, 'Invalid order id')
 
-    const order = await prisma.order.findUnique({ where: { id: orderId } })
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { package: { select: { revisions: true } } },
+    })
     if (!order) throw new HttpError(404, 'Order not found')
-    if (order.sellerId !== user.id) {
-      throw new HttpError(403, 'Only the seller can update this order')
-    }
 
     const nextStatus = req.body?.status
-    if (!isValidStatusTransition(order.status, nextStatus)) {
+    const role =
+      order.sellerId === user.id ? 'seller' : order.buyerId === user.id ? 'buyer' : null
+    if (!role) throw new HttpError(403, 'You are not allowed to update this order')
+
+    if (!getNextStatuses(order.status, role).includes(nextStatus)) {
+      const otherRole = role === 'seller' ? 'buyer' : 'seller'
+      if (getNextStatuses(order.status, otherRole).includes(nextStatus)) {
+        throw new HttpError(403, `Only the other order party can move the order to ${nextStatus}`)
+      }
       throw new HttpError(400, `Cannot change order status from ${order.status} to ${nextStatus}`)
     }
 
+    const isRevision = order.status === 'DELIVERED' && nextStatus === 'IN_PROGRESS'
+    if (isRevision && order.revisionsUsed >= order.package.revisions) {
+      throw new HttpError(400, 'No revisions remaining')
+    }
+
     const result = await prisma.order.updateMany({
-      where: { id: orderId, status: order.status },
+      where: {
+        id: orderId,
+        status: order.status,
+        ...(role === 'seller' ? { sellerId: user.id } : { buyerId: user.id }),
+        ...(isRevision ? { revisionsUsed: order.revisionsUsed } : {}),
+      },
       data: {
         status: nextStatus,
-        ...(nextStatus === 'DELIVERED' ? { deliveredAt: new Date() } : {}),
+        ...(isRevision ? { revisionsUsed: { increment: 1 } } : {}),
       },
     })
     if (result.count === 0) throw new HttpError(409, 'Order status changed by another request')
