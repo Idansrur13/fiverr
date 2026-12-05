@@ -20,7 +20,7 @@ const order = {
   total: 47.48,
   status: 'PENDING',
   createdAt: 1768003200000,
-  dueAt: 1768262400000,
+  dueAt: Date.now() + 24 * 60 * 60 * 1000,
 }
 
 function renderOrdersPage(page) {
@@ -47,8 +47,8 @@ describe('Orders pages', () => {
     const pendingRow = await screen.findByRole('row', { name: /Logo design/ })
     await user.click(within(pendingRow).getByRole('button', { name: 'Approve' }))
 
-    expect(await screen.findByRole('heading', { name: 'In progress orders' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'In progress 1' })).toHaveAttribute(
+    expect(await screen.findByRole('heading', { name: 'Active orders' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Active 1' })).toHaveAttribute(
       'aria-selected',
       'true',
     )

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { SellerOrdersPage } from './SellerOrdersPage'
 import { store } from '../store/store'
 import { SET_ORDERS } from '../store/order.reducer'
@@ -20,6 +20,7 @@ function makeOrder({ id, buyerName, sellerId = seller.id, status = 'PENDING', cr
     price: 45,
     status,
     createdAt,
+    dueAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
   }
 }
 
@@ -61,9 +62,15 @@ function renderPage() {
     <Provider store={store}>
       <MemoryRouter>
         <SellerOrdersPage />
+        <LocationOutput />
       </MemoryRouter>
     </Provider>,
   )
+}
+
+function LocationOutput() {
+  const location = useLocation()
+  return <output data-testid="location-search">{location.search}</output>
 }
 
 async function findBuyerInTable(name) {
@@ -76,7 +83,9 @@ describe('SellerOrdersPage', () => {
     localStorage.clear()
     localStorage.setItem('orderDB', JSON.stringify(testOrders))
     store.dispatch({ type: SET_ORDERS, orders: [] })
-    vi.spyOn(orderService, 'query').mockResolvedValue(testOrders)
+    vi.spyOn(orderService, 'query').mockImplementation(async ({ sellerId }) =>
+      testOrders.filter((order) => order.seller.id === sellerId),
+    )
   })
 
   afterEach(() => {
@@ -96,25 +105,35 @@ describe('SellerOrdersPage', () => {
     renderPage()
     await findBuyerInTable('Newest Buyer')
 
-    await user.click(screen.getByRole('tab', { name: 'In progress 1' }))
+    await user.click(screen.getByRole('tab', { name: 'Delivered 1' }))
 
-    expect(screen.getByRole('tab', { name: 'In progress 1' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: 'Delivered 1' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
     const table = screen.getByRole('table')
-    expect(within(table).getByText('New Buyer')).toBeInTheDocument()
+    expect(within(table).getByText('Delivered Buyer')).toBeInTheDocument()
     expect(within(table).queryByText('Newest Buyer')).not.toBeInTheDocument()
   })
 
-  it('shows the count of orders in each tab', async () => {
+  it('shows the count next to each tab', async () => {
     renderPage()
 
-    expect(await screen.findByRole('tab', { name: 'Pending 2' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'In progress 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Active 3' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Late 0' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Delivered 1' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Completed 1' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Cancelled 0' })).toBeInTheDocument()
+  })
+
+  it('keeps the selected tab in the url', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByRole('tab', { name: 'Active 3' })
+
+    await user.click(screen.getByRole('tab', { name: 'Completed 1' }))
+
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?tab=completed')
   })
 
   it('sorts orders from newest to oldest', async () => {
@@ -124,6 +143,7 @@ describe('SellerOrdersPage', () => {
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringContaining('Newest Buyer'),
+      expect.stringContaining('New Buyer'),
       expect.stringContaining('Old Buyer'),
     ])
   })

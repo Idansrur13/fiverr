@@ -1,21 +1,32 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import { OrderTable } from '../cmps/OrderTable'
 import { userService } from '../services/user.service'
 import { loadOrders, updateOrderStatus } from '../store/order.actions'
+import { isLateOrder } from '../../shared/order-status.js'
 
 const STATUS_TABS = [
-  { status: 'PENDING', label: 'Pending' },
-  { status: 'IN_PROGRESS', label: 'In progress' },
+  { status: 'ACTIVE', label: 'Active' },
+  { status: 'LATE', label: 'Late' },
   { status: 'DELIVERED', label: 'Delivered' },
   { status: 'COMPLETED', label: 'Completed' },
   { status: 'CANCELLED', label: 'Cancelled' },
 ]
 
+function getInitialTab(tabParam) {
+  const tab = STATUS_TABS.find(
+    (item) => item.status.toLowerCase() === tabParam?.toLowerCase(),
+  )
+  return tab?.status || 'ACTIVE'
+}
+
 export function SellerOrdersPage() {
   const loggedinUser = userService.getLoggedinUser()
   const orders = useSelector((state) => state.orderModule.orders)
-  const [selectedStatus, setSelectedStatus] = useState('PENDING')
+  const counts = useSelector((state) => state.orderModule.counts)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedStatus = getInitialTab(searchParams.get('tab'))
   const [isLoading, setIsLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -37,17 +48,41 @@ export function SellerOrdersPage() {
 
   async function onUpdateOrderStatus(orderId, status) {
     const updatedOrder = await updateOrderStatus(orderId, status)
-    setSelectedStatus(updatedOrder.status)
+    selectTab(
+      ['PENDING', 'IN_PROGRESS'].includes(updatedOrder.status) ? 'ACTIVE' : updatedOrder.status,
+    )
   }
 
   const sellerOrders = orders.filter((order) => order.seller?.id === loggedinUser.id)
   const sortedOrders = [...sellerOrders].sort(
     (first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
   )
-  const visibleOrders = sortedOrders.filter((order) => order.status === selectedStatus)
+  const visibleOrders = sortedOrders.filter((order) => {
+    if (selectedStatus === 'ACTIVE') return ['PENDING', 'IN_PROGRESS'].includes(order.status)
+    if (selectedStatus === 'LATE') return isLateOrder(order)
+    return order.status === selectedStatus
+  })
   const selectedTab = STATUS_TABS.find((tab) => tab.status === selectedStatus)
 
+  function selectTab(status) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.set('tab', status.toLowerCase())
+      return next
+    })
+  }
+
   function getOrdersCount(status) {
+    if (Number.isFinite(counts?.[status])) return counts[status]
+    if (status === 'ACTIVE') {
+      if (Number.isFinite(counts?.PENDING) && Number.isFinite(counts?.IN_PROGRESS)) {
+        return counts.PENDING + counts.IN_PROGRESS
+      }
+      return sortedOrders.filter((order) =>
+        ['PENDING', 'IN_PROGRESS'].includes(order.status),
+      ).length
+    }
+    if (status === 'LATE') return sortedOrders.filter((order) => isLateOrder(order)).length
     return sortedOrders.filter((order) => order.status === status).length
   }
 
@@ -67,7 +102,7 @@ export function SellerOrdersPage() {
             className="seller-order-tab"
             aria-selected={status === selectedStatus}
             aria-controls="seller-orders-panel"
-            onClick={() => setSelectedStatus(status)}
+            onClick={() => selectTab(status)}
           >
             {label} <span className="seller-order-tab-count">{getOrdersCount(status)}</span>
           </button>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { DeliveryCountdown } from '../cmps/DeliveryCountdown'
+import { OrderActivity } from '../cmps/OrderActivity'
 import { OrderTimeline } from '../cmps/OrderTimeline'
 import { ReviewForm } from '../cmps/ReviewForm'
 import { ReviewPreview } from '../cmps/ReviewPreview'
@@ -160,8 +162,12 @@ export function OrderDetailsPage() {
   const isBuyer = currentUserId && getPartyId(order, 'buyer') === currentUserId
   const itemName =
     order.package?.title || order.package?.tier || order.gig?.title || order.title || 'Order item'
+  const otherParty = isBuyer ? order.seller : order.buyer
+  const otherPartyLabel = isBuyer ? 'Seller' : 'Buyer'
   const quantity = Number.isFinite(Number(order.quantity)) ? Number(order.quantity) : 1
   const deliveryDays = getDeliveryDays(order)
+  const hasDelivery =
+    Boolean(order.deliveredAt) || (Array.isArray(order.deliveries) && order.deliveries.length > 0)
   const canWriteReview = isBuyer && order.status === 'COMPLETED' && !order.review
 
   function handleReviewSuccess(review) {
@@ -181,24 +187,14 @@ export function OrderDetailsPage() {
           <h1>{order.gig?.title || 'Your order'}</h1>
           <p className="order-details-number">Order #{order.id}</p>
         </div>
-        <p className="order-details-due">
-          Delivery due <strong>{formatDate(order.dueAt)}</strong>
-        </p>
       </header>
-
-      <OrderTimeline status={order.status} />
 
       <div className="order-details-layout">
         <div className="order-details-main">
+          <OrderTimeline status={order.status} />
+          <OrderActivity order={order} />
           <section className="order-details-card" aria-labelledby="order-item-title">
             <h2 id="order-item-title">Order item</h2>
-            <div className="order-details-gig">
-              {order.gig?.imgUrl && <img src={order.gig.imgUrl} alt="" />}
-              <div>
-                <h3>{itemName}</h3>
-                <p>Seller: {order.seller?.fullname || 'Seller'}</p>
-              </div>
-            </div>
             <div className="order-details-table-wrapper">
               <table className="order-details-price-table">
                 <thead>
@@ -235,8 +231,25 @@ export function OrderDetailsPage() {
         </div>
 
         <aside className="order-details-summary" aria-labelledby="order-summary-title">
-          <h2 id="order-summary-title">Summary</h2>
+          <h2 id="order-summary-title">Order summary</h2>
+          <div className="order-details-gig">
+            {order.gig?.imgUrl && <img src={order.gig.imgUrl} alt="" />}
+            <div>
+              <h3>{order.gig?.title || itemName}</h3>
+              <p>
+                {otherPartyLabel}: {otherParty?.fullname || otherParty?.name || otherPartyLabel}
+              </p>
+            </div>
+          </div>
           <dl>
+            <div>
+              <dt>Package</dt>
+              <dd>{itemName}</dd>
+            </div>
+            <div>
+              <dt>Delivery due</dt>
+              <dd>{formatDate(order.dueAt)}</dd>
+            </div>
             <div>
               <dt>Item</dt>
               <dd>{formatCurrency(price)}</dd>
@@ -250,6 +263,7 @@ export function OrderDetailsPage() {
               <dd>{formatCurrency(total)}</dd>
             </div>
           </dl>
+          <DeliveryCountdown dueAt={order.dueAt} status={order.status} hasDelivery={hasDelivery} />
           {isBuyer &&
             order.status === 'COMPLETED' &&
             (gigId ? (

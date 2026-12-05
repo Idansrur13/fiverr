@@ -59,7 +59,7 @@
 
 .buyer-order-table-wrapper {
   max-width: 100%;
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 .buyer-order-table {
@@ -115,17 +115,6 @@
 
 .buyer-order-gig > span {
   min-width: 0;
-}
-
-.buyer-order-status {
-  display: inline-flex;
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--clr-text-dark);
-  background-color: var(--clr-bg-light);
-  border-radius: var(--radius-md);
 }
 
 .buyer-order-again {

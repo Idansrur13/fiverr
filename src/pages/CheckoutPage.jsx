@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { CheckoutSteps } from '../cmps/CheckoutSteps'
 import { OrderSummary } from '../cmps/OrderSummary'
 import { gigService } from '../services/gig.service'
 import { calcOrderTotal } from '../../shared/pricing.service'
@@ -10,14 +11,19 @@ import { addOrder } from '../store/order.actions'
 export function CheckoutPage() {
   const { gigId } = useParams()
   const { state } = useLocation()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const [gig, setGig] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
   const [submitError, setSubmitError] = useState(null)
-  const [cardholderName, setCardholderName] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState('cards')
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const packages = gig?.packages || []
+  const requestedPkg =
+    findPackage(packages, searchParams.get('package')) || findPackage(packages, state?.packageId)
+  const selectedPkg = requestedPkg || packages[0] || null
 
   useEffect(() => {
     let isCancelled = false
@@ -49,6 +55,21 @@ export function CheckoutPage() {
     }
   }, [gigId])
 
+  useEffect(() => {
+    if (!gig || searchParams.has('package')) return
+    const defaultPackage = findPackage(gig.packages || [], state?.packageId) || gig.packages?.[0]
+    if (!defaultPackage) return
+
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set('package', defaultPackage.tier || defaultPackage.id)
+        return next
+      },
+      { replace: true },
+    )
+  }, [gig, searchParams, setSearchParams, state?.packageId])
+
   if (isLoading) return <div className="loader">Loading checkout...</div>
   if (!gig)
     return (
@@ -60,9 +81,6 @@ export function CheckoutPage() {
       </section>
     )
 
-  const packages = gig.packages || []
-  const requestedPkg = findPackage(packages, state?.packageId || searchParams.get('package'))
-  const selectedPkg = requestedPkg || packages[0] || null
   const totals = calcOrderTotal((selectedPkg || gig).price)
   const buyer = userService.getLoggedinUser()
   const isLoggedIn = Boolean(buyer?.id)
@@ -76,39 +94,63 @@ export function CheckoutPage() {
     setSubmitError(null)
     try {
       const order = await addOrder({ gig, buyer, pkg: selectedPkg })
-      navigate(`/orders/${order.id}`, {
-        state: { paymentConfirmed: true },
-      })
-    } catch {
-      setSubmitError('Could not complete the order. Please try again.')
+      navigate(`/orders/${order.id}`, { state: { paymentConfirmed: true } })
+    } catch (error) {
+      setSubmitError(
+        error?.response?.data?.error ||
+          error?.message ||
+          'Could not complete the order. Please try again.',
+      )
       setIsSubmitting(false)
     }
   }
+
+  const packageQuery = selectedPkg
+    ? `?package=${encodeURIComponent(selectedPkg.tier || selectedPkg.id)}`
+    : ''
 
   return (
     <section className="checkout-page">
       <header className="checkout-page-header">
         <h1>Checkout</h1>
-        <p>Secure your order with a quick demo checkout.</p>
+        <p>Review your order and choose a demo payment method.</p>
       </header>
 
       <div className="checkout-layout">
         <form className="checkout-payment-form" onSubmit={handleSubmit}>
-          <h2>Payment details</h2>
+          <CheckoutSteps
+            activeStep={2}
+            completedSteps={[1]}
+            previousUrl={`/gig/${gig.id}${packageQuery}`}
+          />
+          <h2>Payment options</h2>
           <p className="checkout-demo-note">
-            Demo payment only. No card details are requested or stored.
+            Demo payment only. No real payment details are requested or stored.
           </p>
 
-          <label htmlFor="cardholder-name">Cardholder name</label>
-          <input
-            id="cardholder-name"
-            name="cardholderName"
-            type="text"
-            autoComplete="cc-name"
-            value={cardholderName}
-            onChange={(event) => setCardholderName(event.target.value)}
-            required
-          />
+          <fieldset className="checkout-payment-options">
+            <legend>Choose a payment method</legend>
+            <label>
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cards"
+                checked={paymentMethod === 'cards'}
+                onChange={() => setPaymentMethod('cards')}
+              />
+              <span>Credit &amp; Debit Cards</span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="paypal"
+                checked={paymentMethod === 'paypal'}
+                onChange={() => setPaymentMethod('paypal')}
+              />
+              <span>PayPal</span>
+            </label>
+          </fieldset>
 
           {!isLoggedIn && (
             <p className="checkout-error" role="alert">
@@ -120,22 +162,20 @@ export function CheckoutPage() {
               You cannot order your own gig.
             </p>
           )}
-          {submitError && (
-            <p className="checkout-error" role="alert">
-              {submitError}
-            </p>
-          )}
-
-          <button type="submit" disabled={!isLoggedIn || isOwnGig || isSubmitting}>
-            {isSubmitting ? 'Processing...' : 'Confirm & Pay'}
-          </button>
+          <div className="checkout-submit-area">
+            {submitError && (
+              <p className="checkout-error" role="alert">
+                {submitError}
+              </p>
+            )}
+            <button type="submit" disabled={!isLoggedIn || isOwnGig || isSubmitting}>
+              {isSubmitting ? 'Processing...' : 'Confirm & Pay'}
+            </button>
+          </div>
         </form>
 
         <OrderSummary gig={gig} pkg={selectedPkg} {...totals} />
       </div>
-      <Link className="checkout-back-link" to={`/gig/${gig.id}`}>
-        Back to gig
-      </Link>
     </section>
   )
 }

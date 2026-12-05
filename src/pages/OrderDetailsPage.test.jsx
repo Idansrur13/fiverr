@@ -48,7 +48,9 @@ describe('OrderDetailsPage', () => {
   it('loads the order by the id in the url', async () => {
     renderOrderDetails('/orders/order-123')
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
     expect(orderService.getById).toHaveBeenCalledWith('order-123')
     expect(screen.getByText('Order #order-123')).toBeInTheDocument()
     expect(screen.getByText('Seller: Seller Name')).toBeInTheDocument()
@@ -89,7 +91,9 @@ describe('OrderDetailsPage', () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
   })
 
@@ -136,8 +140,13 @@ describe('OrderDetailsPage', () => {
   it('loads the order and shows payment confirmation when payment was confirmed', async () => {
     renderOrderDetails('/orders/order-123', { paymentConfirmed: true })
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Your order has been placed successfully.')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Your order has been placed successfully.')).toHaveAttribute(
+      'role',
+      'status',
+    )
     expect(orderService.getById).toHaveBeenCalledWith('order-123')
   })
 
@@ -159,7 +168,10 @@ describe('OrderDetailsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Local logo gig' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Your order has been placed successfully.')
+    expect(screen.getByText('Your order has been placed successfully.')).toHaveAttribute(
+      'role',
+      'status',
+    )
     expect(screen.getByText('Seller: Seller Name')).toBeInTheDocument()
     expect(screen.getAllByText('$52.75')).toHaveLength(2)
     localStorage.removeItem('orderDB')
@@ -213,7 +225,24 @@ describe('OrderDetailsPage', () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Order again' })).not.toBeInTheDocument()
+  })
+
+  it('hides the countdown for a delivered order', async () => {
+    orderService.getById.mockResolvedValue({
+      ...order,
+      status: 'DELIVERED',
+      deliveredAt: '2026-11-24T12:00:00.000Z',
+    })
+    renderOrderDetails()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+    expect(screen.queryByText('Late')).not.toBeInTheDocument()
   })
 })
