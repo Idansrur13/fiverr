@@ -2412,7 +2412,10 @@
       "fullname": "Maya Cohen",
       "imgUrl": "https://i.pravatar.cc/150?img=47",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Brand designer with 8 years of experience. I create clean, memorable logos, explainer videos and website copy for startups and small businesses.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -2498,7 +2501,10 @@
       "fullname": "James Carter",
       "imgUrl": "https://i.pravatar.cc/150?img=33",
       "level": "TOP_RATED",
-      "rating": 5
+      "rating": 5,
+      "about": "Video editor and brand designer. I turn raw footage into engaging YouTube and short-form videos, and build brand identities that stand out.",
+      "country": "United States",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -2596,7 +2602,10 @@
       "fullname": "Noa Friedman",
       "imgUrl": "https://i.pravatar.cc/150?img=44",
       "level": "LEVEL_1",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "Content writer and social media designer. I write SEO friendly articles and email campaigns, and design posts people actually stop to read.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -2706,7 +2715,10 @@
       "fullname": "Elena Petrova",
       "imgUrl": "https://i.pravatar.cc/150?img=49",
       "level": "NEW",
-      "rating": 4.5
+      "rating": 4.5,
+      "about": "Illustrator, translator and editor. I illustrate children's books, translate between English and Hebrew, and proofread books and theses.",
+      "country": "Bulgaria",
+      "languages": ["English", "Bulgarian", "Russian"]
     },
     "reviews": [
       {
@@ -2786,7 +2798,10 @@
       "fullname": "Daniel Levi",
       "imgUrl": "https://i.pravatar.cc/150?img=12",
       "level": "LEVEL_2",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Full-stack developer who loves React and Node.js. I build fast, responsive websites, fix stubborn bugs, and mix music in my free time.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -2878,7 +2893,10 @@
       "fullname": "Arjun Patel",
       "imgUrl": "https://i.pravatar.cc/150?img=15",
       "level": "LEVEL_2",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Backend developer and WordPress expert. I build custom themes and REST APIs, and compose original music for games and videos.",
+      "country": "India",
+      "languages": ["English", "Hindi"]
     },
     "reviews": [
       {
@@ -2982,7 +3000,10 @@
       "fullname": "Sofia Martinez",
       "imgUrl": "https://i.pravatar.cc/150?img=45",
       "level": "LEVEL_2",
-      "rating": 4.7
+      "rating": 4.7,
+      "about": "Digital marketer focused on Google Ads and SEO. I help brands get found online, and I also record warm, clear voice overs.",
+      "country": "Spain",
+      "languages": ["English", "Spanish"]
     },
     "reviews": [
       {
@@ -3062,7 +3083,10 @@
       "fullname": "Omar Haddad",
       "imgUrl": "https://i.pravatar.cc/150?img=53",
       "level": "LEVEL_1",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Social media and motion designer. I grow Instagram accounts organically, animate logos and produce podcast intros with sound.",
+      "country": "Jordan",
+      "languages": ["English", "Arabic"]
     },
     "reviews": [
       {
@@ -3160,7 +3184,10 @@
       "fullname": "Rachel Green",
       "imgUrl": "https://i.pravatar.cc/150?img=5",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Paid social specialist and voice actor. I run Facebook and Instagram ads that sell, record warm voice overs, and build AI chatbots for websites.",
+      "country": "United Kingdom",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -3270,7 +3297,10 @@
       "fullname": "Kenji Tanaka",
       "imgUrl": "https://i.pravatar.cc/150?img=59",
       "level": "LEVEL_2",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Content creator and music producer. I plan month-long social media calendars, produce custom beats, and create AI generated art.",
+      "country": "Japan",
+      "languages": ["English", "Japanese"]
     },
     "reviews": [
       {
@@ -3356,7 +3386,10 @@
       "fullname": "Isabel Santos",
       "imgUrl": "https://i.pravatar.cc/150?img=41",
       "level": "LEVEL_1",
-      "rating": 4.7
+      "rating": 4.7,
+      "about": "SEO and automation specialist. I build quality backlinks, clean up podcast audio, and automate repetitive work with AI tools.",
+      "country": "Brazil",
+      "languages": ["English", "Portuguese"]
     },
     "reviews": [
       {
@@ -3454,7 +3487,10 @@
       "fullname": "David Klein",
       "imgUrl": "https://i.pravatar.cc/150?img=60",
       "level": "NEW",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "TikTok marketer and songwriter. I plan TikTok strategies that grow, write lyrics for any genre, and craft expert prompts for AI chatbots.",
+      "country": "Germany",
+      "languages": ["English", "German"]
     },
     "reviews": [
       {
@@ -3558,7 +3594,10 @@
       "fullname": "Maya Cohen",
       "imgUrl": "https://i.pravatar.cc/150?img=47",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Brand designer with 8 years of experience. I create clean, memorable logos, explainer videos and website copy for startups and small businesses.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -3638,7 +3677,10 @@
       "fullname": "James Carter",
       "imgUrl": "https://i.pravatar.cc/150?img=33",
       "level": "TOP_RATED",
-      "rating": 5
+      "rating": 5,
+      "about": "Video editor and brand designer. I turn raw footage into engaging YouTube and short-form videos, and build brand identities that stand out.",
+      "country": "United States",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -3730,7 +3772,10 @@
       "fullname": "Noa Friedman",
       "imgUrl": "https://i.pravatar.cc/150?img=44",
       "level": "LEVEL_1",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "Content writer and social media designer. I write SEO friendly articles and email campaigns, and design posts people actually stop to read.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -3834,7 +3879,10 @@
       "fullname": "Elena Petrova",
       "imgUrl": "https://i.pravatar.cc/150?img=49",
       "level": "NEW",
-      "rating": 4.5
+      "rating": 4.5,
+      "about": "Illustrator, translator and editor. I illustrate children's books, translate between English and Hebrew, and proofread books and theses.",
+      "country": "Bulgaria",
+      "languages": ["English", "Bulgarian", "Russian"]
     },
     "reviews": [
       {
@@ -3920,7 +3968,10 @@
       "fullname": "Daniel Levi",
       "imgUrl": "https://i.pravatar.cc/150?img=12",
       "level": "LEVEL_2",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Full-stack developer who loves React and Node.js. I build fast, responsive websites, fix stubborn bugs, and mix music in my free time.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -4018,7 +4069,10 @@
       "fullname": "Arjun Patel",
       "imgUrl": "https://i.pravatar.cc/150?img=15",
       "level": "LEVEL_2",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Backend developer and WordPress expert. I build custom themes and REST APIs, and compose original music for games and videos.",
+      "country": "India",
+      "languages": ["English", "Hindi"]
     },
     "reviews": [
       {
@@ -4128,7 +4182,10 @@
       "fullname": "Sofia Martinez",
       "imgUrl": "https://i.pravatar.cc/150?img=45",
       "level": "LEVEL_2",
-      "rating": 4.7
+      "rating": 4.7,
+      "about": "Digital marketer focused on Google Ads and SEO. I help brands get found online, and I also record warm, clear voice overs.",
+      "country": "Spain",
+      "languages": ["English", "Spanish"]
     },
     "reviews": [
       {
@@ -4214,7 +4271,10 @@
       "fullname": "Omar Haddad",
       "imgUrl": "https://i.pravatar.cc/150?img=53",
       "level": "LEVEL_1",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Social media and motion designer. I grow Instagram accounts organically, animate logos and produce podcast intros with sound.",
+      "country": "Jordan",
+      "languages": ["English", "Arabic"]
     },
     "reviews": [
       {
@@ -4312,7 +4372,10 @@
       "fullname": "Rachel Green",
       "imgUrl": "https://i.pravatar.cc/150?img=5",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Paid social specialist and voice actor. I run Facebook and Instagram ads that sell, record warm voice overs, and build AI chatbots for websites.",
+      "country": "United Kingdom",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -4422,7 +4485,10 @@
       "fullname": "Kenji Tanaka",
       "imgUrl": "https://i.pravatar.cc/150?img=59",
       "level": "LEVEL_2",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Content creator and music producer. I plan month-long social media calendars, produce custom beats, and create AI generated art.",
+      "country": "Japan",
+      "languages": ["English", "Japanese"]
     },
     "reviews": [
       {
@@ -4508,7 +4574,10 @@
       "fullname": "Isabel Santos",
       "imgUrl": "https://i.pravatar.cc/150?img=41",
       "level": "LEVEL_1",
-      "rating": 4.7
+      "rating": 4.7,
+      "about": "SEO and automation specialist. I build quality backlinks, clean up podcast audio, and automate repetitive work with AI tools.",
+      "country": "Brazil",
+      "languages": ["English", "Portuguese"]
     },
     "reviews": [
       {
@@ -4606,7 +4675,10 @@
       "fullname": "David Klein",
       "imgUrl": "https://i.pravatar.cc/150?img=60",
       "level": "NEW",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "TikTok marketer and songwriter. I plan TikTok strategies that grow, write lyrics for any genre, and craft expert prompts for AI chatbots.",
+      "country": "Germany",
+      "languages": ["English", "German"]
     },
     "reviews": [
       {
@@ -4716,7 +4788,10 @@
       "fullname": "Maya Cohen",
       "imgUrl": "https://i.pravatar.cc/150?img=47",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Brand designer with 8 years of experience. I create clean, memorable logos, explainer videos and website copy for startups and small businesses.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -4802,7 +4877,10 @@
       "fullname": "James Carter",
       "imgUrl": "https://i.pravatar.cc/150?img=33",
       "level": "TOP_RATED",
-      "rating": 5
+      "rating": 5,
+      "about": "Video editor and brand designer. I turn raw footage into engaging YouTube and short-form videos, and build brand identities that stand out.",
+      "country": "United States",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -4900,7 +4978,10 @@
       "fullname": "Noa Friedman",
       "imgUrl": "https://i.pravatar.cc/150?img=44",
       "level": "LEVEL_1",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "Content writer and social media designer. I write SEO friendly articles and email campaigns, and design posts people actually stop to read.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -5010,7 +5091,10 @@
       "fullname": "Elena Petrova",
       "imgUrl": "https://i.pravatar.cc/150?img=49",
       "level": "NEW",
-      "rating": 4.5
+      "rating": 4.5,
+      "about": "Illustrator, translator and editor. I illustrate children's books, translate between English and Hebrew, and proofread books and theses.",
+      "country": "Bulgaria",
+      "languages": ["English", "Bulgarian", "Russian"]
     },
     "reviews": [
       {
@@ -5096,7 +5180,10 @@
       "fullname": "Daniel Levi",
       "imgUrl": "https://i.pravatar.cc/150?img=12",
       "level": "LEVEL_2",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Full-stack developer who loves React and Node.js. I build fast, responsive websites, fix stubborn bugs, and mix music in my free time.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -5194,7 +5281,10 @@
       "fullname": "Arjun Patel",
       "imgUrl": "https://i.pravatar.cc/150?img=15",
       "level": "LEVEL_2",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Backend developer and WordPress expert. I build custom themes and REST APIs, and compose original music for games and videos.",
+      "country": "India",
+      "languages": ["English", "Hindi"]
     },
     "reviews": [
       {
@@ -5304,7 +5394,10 @@
       "fullname": "Sofia Martinez",
       "imgUrl": "https://i.pravatar.cc/150?img=45",
       "level": "LEVEL_2",
-      "rating": 4.7
+      "rating": 4.7,
+      "about": "Digital marketer focused on Google Ads and SEO. I help brands get found online, and I also record warm, clear voice overs.",
+      "country": "Spain",
+      "languages": ["English", "Spanish"]
     },
     "reviews": [
       {
@@ -5390,7 +5483,10 @@
       "fullname": "Omar Haddad",
       "imgUrl": "https://i.pravatar.cc/150?img=53",
       "level": "LEVEL_1",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Social media and motion designer. I grow Instagram accounts organically, animate logos and produce podcast intros with sound.",
+      "country": "Jordan",
+      "languages": ["English", "Arabic"]
     },
     "reviews": [
       {
@@ -5488,7 +5584,10 @@
       "fullname": "Rachel Green",
       "imgUrl": "https://i.pravatar.cc/150?img=5",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Paid social specialist and voice actor. I run Facebook and Instagram ads that sell, record warm voice overs, and build AI chatbots for websites.",
+      "country": "United Kingdom",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -5598,7 +5697,10 @@
       "fullname": "Kenji Tanaka",
       "imgUrl": "https://i.pravatar.cc/150?img=59",
       "level": "LEVEL_2",
-      "rating": 4.8
+      "rating": 4.8,
+      "about": "Content creator and music producer. I plan month-long social media calendars, produce custom beats, and create AI generated art.",
+      "country": "Japan",
+      "languages": ["English", "Japanese"]
     },
     "reviews": [
       {
@@ -5684,7 +5786,10 @@
       "fullname": "Isabel Santos",
       "imgUrl": "https://i.pravatar.cc/150?img=41",
       "level": "LEVEL_1",
-      "rating": 4.7
+      "rating": 4.7,
+      "about": "SEO and automation specialist. I build quality backlinks, clean up podcast audio, and automate repetitive work with AI tools.",
+      "country": "Brazil",
+      "languages": ["English", "Portuguese"]
     },
     "reviews": [
       {
@@ -5782,7 +5887,10 @@
       "fullname": "David Klein",
       "imgUrl": "https://i.pravatar.cc/150?img=60",
       "level": "NEW",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "TikTok marketer and songwriter. I plan TikTok strategies that grow, write lyrics for any genre, and craft expert prompts for AI chatbots.",
+      "country": "Germany",
+      "languages": ["English", "German"]
     },
     "reviews": [
       {
@@ -5892,7 +6000,10 @@
       "fullname": "Maya Cohen",
       "imgUrl": "https://i.pravatar.cc/150?img=47",
       "level": "TOP_RATED",
-      "rating": 4.9
+      "rating": 4.9,
+      "about": "Brand designer with 8 years of experience. I create clean, memorable logos, explainer videos and website copy for startups and small businesses.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -5978,7 +6089,10 @@
       "fullname": "James Carter",
       "imgUrl": "https://i.pravatar.cc/150?img=33",
       "level": "TOP_RATED",
-      "rating": 5
+      "rating": 5,
+      "about": "Video editor and brand designer. I turn raw footage into engaging YouTube and short-form videos, and build brand identities that stand out.",
+      "country": "United States",
+      "languages": ["English"]
     },
     "reviews": [
       {
@@ -6076,7 +6190,10 @@
       "fullname": "Noa Friedman",
       "imgUrl": "https://i.pravatar.cc/150?img=44",
       "level": "LEVEL_1",
-      "rating": 4.6
+      "rating": 4.6,
+      "about": "Content writer and social media designer. I write SEO friendly articles and email campaigns, and design posts people actually stop to read.",
+      "country": "Israel",
+      "languages": ["English", "Hebrew"]
     },
     "reviews": [
       {
@@ -6186,7 +6303,10 @@
       "fullname": "Elena Petrova",
       "imgUrl": "https://i.pravatar.cc/150?img=49",
       "level": "NEW",
-      "rating": 4.5
+      "rating": 4.5,
+      "about": "Illustrator, translator and editor. I illustrate children's books, translate between English and Hebrew, and proofread books and theses.",
+      "country": "Bulgaria",
+      "languages": ["English", "Bulgarian", "Russian"]
     },
     "reviews": [
       {
