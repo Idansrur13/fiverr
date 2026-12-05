@@ -39,8 +39,9 @@ describe('DeliveryCountdown', () => {
     vi.setSystemTime(new Date('2026-12-05T12:00:02.000Z'))
     render(<DeliveryCountdown dueAt="2026-12-05T12:00:00.000Z" status="IN_PROGRESS" />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('Late')
-    expect(screen.getByRole('status')).toHaveTextContent('2s overdue')
+    expect(screen.getByRole('timer')).toHaveTextContent('Late')
+    expect(screen.getByRole('timer')).toHaveTextContent('2s overdue')
+    expect(screen.getByRole('timer')).toHaveAttribute('aria-live', 'off')
   })
 
   it('clears the interval when unmounted', () => {

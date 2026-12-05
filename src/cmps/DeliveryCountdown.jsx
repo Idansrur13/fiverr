@@ -42,7 +42,7 @@ export function DeliveryCountdown({ dueAt, status, hasDelivery = false }) {
 
   if (isLate) {
     return (
-      <p className="delivery-countdown is-late" role="status" aria-live="polite">
+      <p className="delivery-countdown is-late" role="timer" aria-live="off">
         <strong>Late</strong>
         <span>{formatLateDuration(-remaining)} overdue</span>
       </p>
