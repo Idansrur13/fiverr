@@ -1,0 +1,37 @@
+name: Demo accounts
+
+on:
+  workflow_dispatch:
+    inputs:
+      seller:
+        description: Username of the account that becomes the demo seller
+        required: true
+      buyer:
+        description: Username of the account that becomes the demo buyer
+        required: true
+
+concurrency:
+  group: seed-database
+  cancel-in-progress: false
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+      SELLER: ${{ inputs.seller }}
+      BUYER: ${{ inputs.buyer }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run db:demo-accounts -- --seller "$SELLER" --buyer "$BUYER"
