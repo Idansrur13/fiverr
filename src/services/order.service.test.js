@@ -118,7 +118,17 @@ describe('orderService', () => {
 
     expect(updatedOrder).toMatchObject({ id: savedOrder.id, status: 'DELIVERED' })
     expect(updatedOrder.deliveredAt).toBeGreaterThan(0)
+    expect(updatedOrder.updatedAt).toBe(updatedOrder.deliveredAt)
     expect(storedOrder).toEqual(updatedOrder)
+  })
+
+  it('records the start time when an order moves to in progress', async () => {
+    const savedOrder = await storageService.post('orderDB', { status: 'PENDING' })
+
+    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'IN_PROGRESS')
+
+    expect(updatedOrder.startedAt).toBeGreaterThan(0)
+    expect(updatedOrder.updatedAt).toBe(updatedOrder.startedAt)
   })
 
   it('rejects an invalid status transition without changing local storage', async () => {

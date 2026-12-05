@@ -68,10 +68,15 @@ async function updateStatus(orderId, status) {
     throw new Error(`Cannot change order status from ${order.status} to ${status}`)
   }
 
+  const updatedAt = Date.now()
   return storageService.put(STORAGE_KEY, {
     ...order,
     status,
-    ...(status === 'DELIVERED' ? { deliveredAt: Date.now() } : {}),
+    updatedAt,
+    ...(status === 'IN_PROGRESS' ? { startedAt: updatedAt } : {}),
+    ...(status === 'DELIVERED' ? { deliveredAt: updatedAt } : {}),
+    ...(status === 'COMPLETED' ? { completedAt: updatedAt } : {}),
+    ...(status === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
   })
 }
 
