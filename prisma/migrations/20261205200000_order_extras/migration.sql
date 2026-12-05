@@ -1,0 +1,27 @@
+CREATE TABLE "GigExtra" (
+    "id" UUID NOT NULL,
+    "gigId" UUID NOT NULL,
+    "title" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "price" DECIMAL(10,2) NOT NULL,
+    "extraDays" INTEGER NOT NULL,
+
+    CONSTRAINT "GigExtra_pkey" PRIMARY KEY ("id")
+);
+
+ALTER TABLE "Gig"
+ADD COLUMN "price" DECIMAL(10,2) NOT NULL DEFAULT 0,
+ADD COLUMN "daysToMake" INTEGER NOT NULL DEFAULT 1;
+
+ALTER TABLE "Order"
+ADD COLUMN "quantity" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN "extras" JSONB NOT NULL DEFAULT '[]',
+ALTER COLUMN "packageId" DROP NOT NULL;
+
+CREATE INDEX "GigExtra_gigId_idx" ON "GigExtra"("gigId");
+
+ALTER TABLE "GigExtra"
+ADD CONSTRAINT "GigExtra_gigId_fkey"
+FOREIGN KEY ("gigId") REFERENCES "Gig"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "GigExtra" ENABLE ROW LEVEL SECURITY;
