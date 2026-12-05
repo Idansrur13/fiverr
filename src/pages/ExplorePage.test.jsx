@@ -220,8 +220,8 @@ describe('ExplorePage', () => {
 
     const newestGigs = [...demoGigs].sort((a, b) => b.createdAt - a.createdAt)
     const previews = await screen.findAllByRole('article')
-    expect(previews).toHaveLength(demoGigs.length - PAGE_SIZE)
-    newestGigs.slice(PAGE_SIZE).forEach((gig, idx) => {
+    expect(previews).toHaveLength(Math.min(PAGE_SIZE, demoGigs.length - PAGE_SIZE))
+    newestGigs.slice(PAGE_SIZE, PAGE_SIZE * 2).forEach((gig, idx) => {
       expect(previews[idx]).toHaveTextContent(gig.title)
     })
     expect(screen.getByRole('combobox', { name: 'Sort by:' })).toHaveValue('newest')

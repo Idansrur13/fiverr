@@ -105,7 +105,11 @@ describe('GET /api/gigs', () => {
     const newestIds = [...demoGigs]
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((gig) => toUuid(gig.id))
-    expect(res.body).toMatchObject({ total: demoGigs.length, page: 2, pageCount: 2 })
+    expect(res.body).toMatchObject({
+      total: demoGigs.length,
+      page: 2,
+      pageCount: Math.ceil(demoGigs.length / 12),
+    })
     expect(res.body.gigs.map((gig) => gig.id)).toEqual(newestIds.slice(12, 24))
   })
 })
