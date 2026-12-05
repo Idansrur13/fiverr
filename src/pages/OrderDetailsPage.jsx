@@ -3,6 +3,8 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { DeliveryCountdown } from '../cmps/DeliveryCountdown'
 import { OrderActivity } from '../cmps/OrderActivity'
 import { OrderTimeline } from '../cmps/OrderTimeline'
+import { ReviewForm } from '../cmps/ReviewForm'
+import { ReviewPreview } from '../cmps/ReviewPreview'
 import { orderService } from '../services/order.service'
 import { userService } from '../services/user.service'
 
@@ -166,6 +168,11 @@ export function OrderDetailsPage() {
   const deliveryDays = getDeliveryDays(order)
   const hasDelivery =
     Boolean(order.deliveredAt) || (Array.isArray(order.deliveries) && order.deliveries.length > 0)
+  const canWriteReview = isBuyer && order.status === 'COMPLETED' && !order.review
+
+  function handleReviewSuccess(review) {
+    setOrder((currentOrder) => ({ ...currentOrder, review }))
+  }
 
   return (
     <section className="order-details-page">
@@ -213,6 +220,14 @@ export function OrderDetailsPage() {
               </table>
             </div>
           </section>
+          {order.review ? (
+            <section className="order-details-card order-details-review" aria-label="Your review">
+              <h2>Your review</h2>
+              <ReviewPreview review={order.review} />
+            </section>
+          ) : (
+            canWriteReview && <ReviewForm orderId={order.id} onSuccess={handleReviewSuccess} />
+          )}
         </div>
 
         <aside className="order-details-summary" aria-labelledby="order-summary-title">

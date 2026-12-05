@@ -18,6 +18,8 @@ import { ComparePackages } from '../cmps/ComparePackages'
 import { RelatedGigs } from '../cmps/RelatedGigs'
 import { reviewService } from '../services/review.service'
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function formatCategoryName(slug) {
   return slug
     .split('-')
@@ -30,6 +32,11 @@ export function GigDetailsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const gig = useSelector((state) => state.gigModule.gig)
   const [loadedGigId, setLoadedGigId] = useState(null)
+  const [serverReviewState, setServerReviewState] = useState({
+    gigId: null,
+    reviews: [],
+    error: '',
+  })
   const orderCardRef = useRef(null)
 
   useEffect(() => {
@@ -48,6 +55,31 @@ export function GigDetailsPage() {
     }
   }, [gigId])
 
+  useEffect(() => {
+    let isCancelled = false
+
+    if (!UUID_REGEX.test(gigId)) return
+
+    reviewService
+      .getByGig(gigId)
+      .then((reviews) => {
+        if (!isCancelled) setServerReviewState({ gigId, reviews, error: '' })
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setServerReviewState({
+            gigId,
+            reviews: [],
+            error: 'Could not load the latest reviews.',
+          })
+        }
+      })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [gigId])
+
   if (loadedGigId !== gigId) return <div className="loader">Loading...</div>
   if (gig?.id !== gigId) return <div className="error-msg">Gig not found</div>
 
@@ -59,7 +91,13 @@ export function GigDetailsPage() {
     packages.findIndex((pkg) => pkg.tier === selectedPackageTier),
   )
   const demoReviews = demoGigs.find((demoGig) => demoGig.id === gigId)?.reviews
-  const reviews = Array.isArray(gig.reviews) ? gig.reviews : demoReviews || []
+  const localReviews = Array.isArray(gig.reviews) ? gig.reviews : demoReviews || []
+  const serverReviews = serverReviewState.gigId === gigId ? serverReviewState.reviews : []
+  const localReviewIds = new Set(localReviews.map((review) => review.id))
+  const reviews = [
+    ...localReviews,
+    ...serverReviews.filter((review) => !localReviewIds.has(review.id)),
+  ]
   const { avg: rating, total: reviewsCount } = reviewService.getStats(reviews)
 
   function selectPackage(tier) {
@@ -110,6 +148,11 @@ export function GigDetailsPage() {
 
         <section id="gig-reviews" className="gig-reviews" aria-labelledby="gig-reviews-title">
           <h2 id="gig-reviews-title">Reviews</h2>
+          {serverReviewState.gigId === gigId && serverReviewState.error && (
+            <p className="gig-reviews-error" role="alert">
+              {serverReviewState.error}
+            </p>
+          )}
           <ReviewStats reviews={reviews} />
           <ReviewList reviews={reviews} />
         </section>

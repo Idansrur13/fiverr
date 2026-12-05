@@ -5,6 +5,7 @@ import { Provider } from 'react-redux'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { GigDetailsPage } from './GigDetailsPage'
 import { gigService } from '../services/gig.service'
+import { reviewService } from '../services/review.service'
 import gigs from '../data/gigs.json'
 import { store } from '../store/store'
 import { SET_GIG } from '../store/gig.reducer'
@@ -184,6 +185,24 @@ describe('GigDetailsPage', () => {
     expect(orderCard).toBeInTheDocument()
     expect(orderCard.tagName).toBe('DIV')
     expect(sidebar.querySelector('aside')).toBeNull()
+  })
+
+  it('renders reviews loaded from the reviews API', async () => {
+    const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
+    const apiReview = {
+      id: 'api-review-1',
+      rating: 4,
+      txt: 'A new review saved through the API.',
+      createdAt: '2026-12-01T12:00:00.000Z',
+      by: { fullname: 'API Reviewer', country: 'Canada' },
+    }
+    gigService.getById.mockResolvedValue({ ...gig, id: gigId, reviews: [] })
+    vi.spyOn(reviewService, 'getByGig').mockResolvedValue([apiReview])
+
+    renderWithRoute(gigId)
+
+    expect(await screen.findByText(apiReview.txt)).toBeInTheDocument()
+    expect(reviewService.getByGig).toHaveBeenCalledWith(gigId)
   })
 
   it('scrolls to the top when navigating to another gig', async () => {
