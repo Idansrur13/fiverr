@@ -97,25 +97,13 @@ describe('BudgetFilter', () => {
     expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '' })
     expect(onClose).toHaveBeenCalled()
   })
-})
-
-describe('gigService.getPriceRanges', () => {
-  it('splits the result prices into thirds, ignoring the current price limits', async () => {
-    localStorage.clear()
-    // The rule, on the real demo prices: the price a third of the way up, and two thirds
-    const prices = [...new Set(demoGigs.map((gig) => Math.round(gig.price)))].sort((a, b) => a - b)
-    const thirdIdx = Math.floor(prices.length / 3)
-
-    const ranges = await gigService.getPriceRanges({ maxPrice: '30' })
-
-    expect(ranges).toEqual({ lowMax: prices[thirdIdx], highMin: prices[thirdIdx * 2] })
-    expect(ranges.lowMax).toBeLessThan(ranges.highMin)
-  })
 
   it('puts every demo gig in exactly one range', async () => {
     const user = userEvent.setup()
-    localStorage.clear()
-    const ranges = await gigService.getPriceRanges()
+    // The rule of GET /api/gigs/price-ranges, on the real demo prices
+    const prices = [...new Set(demoGigs.map((gig) => Math.round(gig.price)))].sort((a, b) => a - b)
+    const thirdIdx = Math.floor(prices.length / 3)
+    const ranges = { lowMax: prices[thirdIdx], highMin: prices[thirdIdx * 2] }
     const { onSetFilter } = renderBudget({}, ranges)
     const appliedRanges = []
     for (const name of [/Value/, /Mid-range/, /High-end/]) {
@@ -131,11 +119,5 @@ describe('gigService.getPriceRanges', () => {
       )
       expect(matches, `$${price}`).toHaveLength(1)
     })
-  })
-
-  it('returns null when there are fewer than 3 different prices', async () => {
-    localStorage.clear()
-    const ranges = await gigService.getPriceRanges({ txt: 'no gig has this title' })
-    expect(ranges).toBeNull()
   })
 })
