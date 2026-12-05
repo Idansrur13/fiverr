@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { Globe, Menu } from 'lucide-react'
+import { Bell, Globe, Heart, Mail, Menu } from 'lucide-react'
 import { AppLogo } from './AppLogo'
 import { openLoginModal } from '../store/user.actions'
 import { UserMenu } from './UserMenu'
 import { OrdersDropdown } from './OrdersDropdown'
+import { HeaderIconButton } from './HeaderIconButton'
 import { SearchBar } from './SearchBar'
 import { CategoryBar } from './CategoryBar'
 import { MobileMenu } from './MobileMenu'
@@ -76,6 +77,18 @@ export function AppHeader() {
           <NavLink to="/seller/dashboard" className="nav-freelance">
             Freelance on makerr
           </NavLink>
+          {isLoggedIn && (
+            <div className="header-icons">
+              {/* Soli fills the panel with order updates in #156 */}
+              <HeaderIconButton icon={Bell} label="Notifications">
+                <h2 className="header-notifications-title">Notifications</h2>
+                <p className="header-notifications-empty">No notifications yet</p>
+              </HeaderIconButton>
+              {/* The unread count comes with #137 */}
+              <HeaderIconButton icon={Mail} label="Messages" to="/inbox" />
+              <HeaderIconButton icon={Heart} label="Lists" to="/wishlist" />
+            </div>
+          )}
           {isLoggedIn && <OrdersDropdown />}
           <button type="button" className="nav-lang">
             <Globe size={16} aria-hidden="true" />

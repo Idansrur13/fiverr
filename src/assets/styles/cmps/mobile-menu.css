@@ -78,3 +78,14 @@
     animation: none;
   }
 }
+
+.mobile-menu-notifications {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobile-menu-note {
+  font-size: var(--fs-sm);
+  color: var(--clr-text-light);
+}
