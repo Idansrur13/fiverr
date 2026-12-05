@@ -24,6 +24,17 @@ describe('Pagination', () => {
     expect(onChangePage).toHaveBeenCalledWith(3)
   })
 
+  it('marks the current page', () => {
+    renderPagination(2, 3)
+    const current = screen.getByRole('button', { name: '2' })
+
+    expect(current).toHaveAttribute('aria-current', 'page')
+    expect(current).toHaveClass('current')
+    ;['1', '3'].forEach((name) => {
+      expect(screen.getByRole('button', { name })).not.toHaveClass('current')
+    })
+  })
+
   it('moves to the next and previous page', async () => {
     const user = userEvent.setup()
     const onChangePage = renderPagination(2, 3)

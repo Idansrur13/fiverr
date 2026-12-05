@@ -1,3 +1,4 @@
+/* Plain page numbers, the current one underlined, round arrows (#93) */
 .pagination {
   display: flex;
   justify-content: center;
@@ -10,35 +11,43 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-xs);
   min-width: 0;
 }
 
-.pagination button {
+.pagination-page {
   display: grid;
   place-items: center;
-  min-width: 40px;
-  height: 40px;
-  padding-inline: var(--space-sm);
-  border-radius: var(--radius-md);
+  min-width: 42px;
+  height: 42px;
+  font-size: var(--fs-md);
   color: var(--clr-text-dark);
-  font-weight: 600;
 }
 
-.pagination button:hover:not(:disabled) {
-  background-color: var(--clr-bg-light);
+.pagination-page:hover {
+  text-decoration: underline;
 }
 
-.pagination button.active {
-  background-color: var(--clr-text-dark);
-  color: var(--clr-bg);
+.pagination-page.current {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .pagination-step {
-  border: 1px solid var(--clr-border);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--clr-divider);
+  border-radius: 50%;
+  color: var(--clr-text-dark);
 }
 
-.pagination button:disabled {
+.pagination-step:hover:not(:disabled) {
+  background-color: var(--clr-bg-hover);
+}
+
+.pagination-step:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
