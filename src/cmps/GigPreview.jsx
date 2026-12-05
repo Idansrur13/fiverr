@@ -5,11 +5,17 @@ import { WishlistButton } from './WishlistButton'
 import { LevelBadge } from './LevelBadge'
 
 export function GigPreview({ gig }) {
-  const { id, title, price, images = [], owner, reviews = [] } = gig
+  const { id, title, price, packages = [], images = [], owner, reviews = [] } = gig
   const reviewsCount = reviews.length
   const rating = reviewsCount
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount
     : 0
+
+  const startingPrice =
+    price ??
+    (packages.length
+      ? Math.min(...packages.map((pkg) => Number(pkg.price)).filter((val) => !Number.isNaN(val)))
+      : null)
 
   return (
     <article className="gig-preview">
@@ -35,7 +41,7 @@ export function GigPreview({ gig }) {
             <span className="gig-preview-reviews-count">({reviewsCount})</span>
           </p>
         )}
-        <p className="gig-preview-price">From ${price}</p>
+        {startingPrice != null && <p className="gig-preview-price">From ${startingPrice}</p>}
       </Link>
     </article>
   )
