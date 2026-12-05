@@ -1,4 +1,9 @@
-import { getNextStatuses, isValidStatusTransition } from '../../shared/order-status.js'
+import {
+  getNextStatuses,
+  getOrderCounts,
+  isLateOrder,
+  isValidStatusTransition,
+} from '../../shared/order-status.js'
 import { calcOrderTotal } from '../../shared/pricing.service.js'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
@@ -20,15 +25,23 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const filteredOrders = orders.filter(
+  const userOrders = orders.filter(
     (order) =>
       (resolvedRole === 'seller'
         ? (order.sellerId || order.seller?.id) === userId
-        : (order.buyerId || order.buyer?.id) === userId) &&
-      (!status || order.status === status),
+        : (order.buyerId || order.buyer?.id) === userId),
   )
+  const counts = getOrderCounts(userOrders)
+  const filteredOrders = userOrders.filter((order) => {
+    if (!status) return true
+    return status === 'LATE' ? isLateOrder(order) : order.status === status
+  })
 
-  return filteredOrders.sort((a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt))
+  const sortedOrders = filteredOrders.sort(
+    (a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt),
+  )
+  Object.defineProperty(sortedOrders, 'counts', { value: counts })
+  return sortedOrders
 }
 
 async function add({ gig, buyer, pkg = null }) {
@@ -68,10 +81,15 @@ async function updateStatus(orderId, status) {
     throw new Error(`Cannot change order status from ${order.status} to ${status}`)
   }
 
+  const updatedAt = Date.now()
   return storageService.put(STORAGE_KEY, {
     ...order,
     status,
-    ...(status === 'DELIVERED' ? { deliveredAt: Date.now() } : {}),
+    updatedAt,
+    ...(status === 'IN_PROGRESS' ? { startedAt: updatedAt } : {}),
+    ...(status === 'DELIVERED' ? { deliveredAt: updatedAt } : {}),
+    ...(status === 'COMPLETED' ? { completedAt: updatedAt } : {}),
+    ...(status === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
   })
 }
 
