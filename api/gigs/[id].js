@@ -7,7 +7,51 @@ import { validateGig } from '../_lib/validate-gig.js'
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const FOREIGN_KEY_ERROR = 'P2003'
 
+// What the public gig page shows: the gig, its packages, its seller's public profile and its
+// reviews, in the same shape the page used with the demo data (reviews with txt and by)
+const PUBLIC_GIG_INCLUDE = {
+  category: { select: { slug: true } },
+  owner: {
+    select: {
+      id: true,
+      username: true,
+      fullname: true,
+      imgUrl: true,
+      level: true,
+      about: true,
+      country: true,
+      languages: true,
+      createdAt: true,
+    },
+  },
+  packages: { orderBy: { tier: 'asc' }, select: SELLER_GIG_INCLUDE.packages.select },
+  reviews: {
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      rating: true,
+      text: true,
+      createdAt: true,
+      reviewer: { select: { id: true, fullname: true, imgUrl: true, country: true } },
+    },
+  },
+}
+
 export default createHandler({
+  // GET /api/gigs/[id] – an ACTIVE gig for the public gig page (no login needed)
+  async GET(req, res) {
+    const gigId = String(req.query.id ?? '')
+    if (!UUID_REGEX.test(gigId)) throw new HttpError(404, 'Gig not found')
+
+    const gig = await prisma.gig.findFirst({
+      where: { id: gigId, status: 'ACTIVE' },
+      include: PUBLIC_GIG_INCLUDE,
+    })
+    if (!gig) throw new HttpError(404, 'Gig not found')
+
+    return res.status(200).json(toPublicGig(gig))
+  },
+
   async PUT(req, res) {
     const gigId = await requireOwnGig(req)
     const { packages, ...gigData } = await validateGig(req.body)
@@ -66,4 +110,38 @@ async function requireOwnGig(req) {
   if (gig.ownerId !== user.id) throw new HttpError(403, 'You can only change your own gigs')
 
   return gigId
+}
+
+function toPublicGig(gig) {
+  const packages = gig.packages.map((pkg) => ({ ...pkg, price: Number(pkg.price) }))
+  const basicPackage = packages.find((pkg) => pkg.tier === 'BASIC')
+  const reviews = gig.reviews.map(({ id, rating, text, createdAt, reviewer }) => ({
+    id,
+    rating,
+    txt: text,
+    createdAt,
+    by: reviewer,
+  }))
+  const ratings = reviews.map((review) => review.rating)
+
+  return {
+    id: gig.id,
+    title: gig.title,
+    description: gig.description,
+    category: gig.category.slug,
+    tags: gig.tags,
+    images: gig.images,
+    status: gig.status,
+    price: basicPackage?.price ?? null,
+    daysToMake: basicPackage?.daysToMake ?? null,
+    packages,
+    owner: {
+      ...gig.owner,
+      rating: ratings.length
+        ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+        : null,
+    },
+    reviews,
+    createdAt: gig.createdAt,
+  }
 }

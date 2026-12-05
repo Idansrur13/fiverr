@@ -2,7 +2,7 @@ import { httpService } from './http.service'
 import { storageService } from './storage.service'
 
 const STORAGE_KEY = 'gigDB'
-const PAGE_SIZE = 12
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export const PACKAGE_TIERS = ['BASIC', 'STANDARD', 'PREMIUM']
 export const GIG_TITLE_MAX_LENGTH = 80
@@ -48,45 +48,27 @@ async function query(filterBy = {}) {
   )
 }
 
-// The same sort + paging as GET /api/gigs, so Explore can switch to the API with one line.
-// No sortBy = recommended. A page after the last one returns the last page.
-async function queryPage(filterBy = {}) {
-  const gigs = sortGigs(await query(filterBy), filterBy.sortBy)
-  const total = gigs.length
-  const pageCount = Math.ceil(total / PAGE_SIZE)
-  const page = Math.min(Math.max(parseInt(filterBy.page) || 1, 1), Math.max(pageCount, 1))
-  const start = (page - 1) * PAGE_SIZE
-  return { gigs: gigs.slice(start, start + PAGE_SIZE), total, page, pageCount }
+const EXPLORE_PARAMS = ['txt', 'category', 'minPrice', 'maxPrice', 'daysToMake', 'sortBy', 'page']
+
+// Explore: one sorted page + the total, from GET /api/gigs (the server filters, sorts and pages)
+function queryPage(filterBy = {}) {
+  return httpService.get('gigs', getApiParams(filterBy, EXPLORE_PARAMS))
 }
 
-// Ties always end with the newest gig, like the API
-function sortGigs(gigs, sortBy) {
-  const comparers = {
-    recommended: [getAvgRating, (gig) => gig.reviews?.length ?? 0],
-    // The demo data has no orders per gig. Every review comes from a completed order
-    // (that's how the DB seed builds them), so the reviews count stands in for it.
-    'best-selling': [(gig) => gig.reviews?.length ?? 0],
-    newest: [],
-  }
-  const getters = [...(comparers[sortBy] ?? comparers.recommended), (gig) => gig.createdAt ?? 0]
-
-  return [...gigs].sort((a, b) => {
-    for (const getValue of getters) {
-      const diff = getValue(b) - getValue(a)
-      if (diff) return diff
-    }
-    return 0
+// Only the filter keys the API reads, without empty values
+function getApiParams(filterBy, keys) {
+  const params = {}
+  keys.forEach((key) => {
+    const value = String(filterBy[key] ?? '').trim()
+    if (value) params[key] = value
   })
+  return params
 }
 
-// A gig with no reviews comes after every rated gig (like NULLS LAST in the API)
-function getAvgRating(gig) {
-  const reviews = gig.reviews ?? []
-  if (!reviews.length) return -1
-  return reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-}
-
+// A DB gig (a UUID, e.g. from Explore) comes from GET /api/gigs/[id]. A demo id (g101) still
+// comes from the local demo data, for the pages that aren't on the API yet.
 function getById(gigId) {
+  if (UUID_REGEX.test(gigId)) return httpService.get(`gigs/${gigId}`)
   return storageService.get(STORAGE_KEY, gigId)
 }
 
@@ -115,18 +97,13 @@ function remove(gigId) {
   return httpService.delete(`gigs/${gigId}`)
 }
 
-// The Budget panel's Value / Mid-range / High-end, from the prices of the results like
-// fiverr.com: the same filter without the price limits, split into thirds.
-// Fewer than 3 different prices → null (the panel then shows only Custom).
-async function getPriceRanges(filterBy = {}) {
-  const gigs = await query({ ...filterBy, minPrice: '', maxPrice: '' })
-  const prices = [...new Set(gigs.map((gig) => Math.round(gig.price)))].sort((a, b) => a - b)
-  if (prices.length < 3) return null
-  const thirdIdx = Math.floor(prices.length / 3)
-  return {
-    lowMax: prices[thirdIdx],
-    highMin: prices[Math.min(thirdIdx * 2, prices.length - 1)],
-  }
+// The Budget panel's Value / Mid-range / High-end from GET /api/gigs/price-ranges: the same
+// search, category and delivery time as the results, without the price limits
+function getPriceRanges(filterBy = {}) {
+  return httpService.get(
+    'gigs/price-ranges',
+    getApiParams(filterBy, ['txt', 'category', 'daysToMake']),
+  )
 }
 
 function getDefaultFilter() {

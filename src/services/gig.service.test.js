@@ -132,51 +132,60 @@ describe('gigService', () => {
     })
   })
 
-  describe('queryPage', () => {
-    function getAvgRating(gig) {
-      return gig.reviews.reduce((sum, review) => sum + review.rating, 0) / gig.reviews.length
-    }
+  describe('Explore API', () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
 
-    it('sorts by rating, then reviews count, by default', async () => {
-      const { gigs } = await gigService.queryPage({ ...gigService.getDefaultFilter(), page: '1' })
-      const [best] = [...demoGigs].sort(
-        (a, b) =>
-          getAvgRating(b) - getAvgRating(a) ||
-          b.reviews.length - a.reviews.length ||
-          b.createdAt - a.createdAt,
-      )
+    it('queries GET /api/gigs with the filter and without empty values', async () => {
+      const gigsPage = { gigs: [], total: 0, page: 1, pageCount: 0 }
+      const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue(gigsPage)
 
-      expect(gigs[0].id).toBe(best.id)
-      gigs.slice(1).forEach((gig, idx) => {
-        expect(getAvgRating(gig)).toBeLessThanOrEqual(getAvgRating(gigs[idx]))
+      const result = await gigService.queryPage({
+        ...gigService.getDefaultFilter(),
+        txt: ' logo ',
+        category: 'graphics-design',
+        maxPrice: '100',
+        sortBy: 'newest',
+        page: '2',
+      })
+
+      expect(result).toEqual(gigsPage)
+      expect(getSpy).toHaveBeenCalledWith('gigs', {
+        txt: 'logo',
+        category: 'graphics-design',
+        maxPrice: '100',
+        sortBy: 'newest',
+        page: '2',
       })
     })
 
-    it('sorts by reviews count for best selling and by date for newest', async () => {
-      const bestSelling = await gigService.queryPage({ sortBy: 'best-selling' })
-      const counts = bestSelling.gigs.map((gig) => gig.reviews.length)
-      expect(counts).toEqual([...counts].sort((a, b) => b - a))
+    it('loads the budget ranges without the price, the page and the sort', async () => {
+      const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue({ lowMax: 80, highMin: 220 })
 
-      const newest = await gigService.queryPage({ sortBy: 'newest' })
-      const newestIds = [...demoGigs].sort((a, b) => b.createdAt - a.createdAt).map((g) => g.id)
-      expect(newest.gigs.map((gig) => gig.id)).toEqual(newestIds.slice(0, 12))
+      await gigService.getPriceRanges({
+        txt: 'logo',
+        category: '',
+        daysToMake: '3',
+        minPrice: '10',
+        maxPrice: '50',
+        sortBy: 'newest',
+        page: '2',
+      })
+
+      expect(getSpy).toHaveBeenCalledWith('gigs/price-ranges', { txt: 'logo', daysToMake: '3' })
     })
 
-    it('returns the requested page, the total and the page count', async () => {
-      const newestIds = [...demoGigs].sort((a, b) => b.createdAt - a.createdAt).map((g) => g.id)
+    it('loads a db gig from GET /api/gigs/:id and a demo gig from the demo data', async () => {
+      const uuid = '2f1c8e8a-1b1a-4c3e-9d5e-0a1b2c3d4e5f'
+      const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue({ id: uuid })
 
-      const secondPage = await gigService.queryPage({ sortBy: 'newest', page: '2' })
-      const pageCount = Math.ceil(demoGigs.length / 12)
-      expect(secondPage).toMatchObject({ total: demoGigs.length, page: 2, pageCount })
-      expect(secondPage.gigs.map((gig) => gig.id)).toEqual(newestIds.slice(12, 24))
+      expect(await gigService.getById(uuid)).toEqual({ id: uuid })
+      expect(getSpy).toHaveBeenCalledWith(`gigs/${uuid}`)
 
-      // A page that doesn't exist returns the closest one
-      expect((await gigService.queryPage({ page: '99' })).page).toBe(pageCount)
-      expect((await gigService.queryPage({ page: 'abc' })).page).toBe(1)
-
-      const filtered = await gigService.queryPage({ category: 'music-audio' })
-      const musicGigs = demoGigs.filter((gig) => gig.category === 'music-audio')
-      expect(filtered).toMatchObject({ total: musicGigs.length, page: 1, pageCount: 1 })
+      const demoGig = await gigService.getById(demoGigs[0].id)
+      expect(demoGig.title).toBe(demoGigs[0].title)
+      expect(getSpy).toHaveBeenCalledTimes(1)
     })
   })
 })
