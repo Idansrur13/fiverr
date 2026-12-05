@@ -16,7 +16,18 @@ const initialState = orderReducer(undefined, {})
 
 describe('orderReducer', () => {
   it('starts with empty orders and buyer orders', () => {
-    expect(initialState).toEqual({ orders: [], buyerOrders: [] })
+    expect(initialState).toEqual({
+      orders: [],
+      buyerOrders: [],
+      counts: {
+        PENDING: 0,
+        IN_PROGRESS: 0,
+        DELIVERED: 0,
+        COMPLETED: 0,
+        CANCELLED: 0,
+        LATE: 0,
+      },
+    })
   })
 
   it('SET_ORDERS replaces the orders', () => {

@@ -68,6 +68,45 @@ describe('orderService', () => {
     ])
   })
 
+  it('returns status counts and filters late orders without changing the array result', async () => {
+    const lateOrder = await storageService.post('orderDB', {
+      id: 'late-order',
+      buyer,
+      seller,
+      status: 'PENDING',
+      dueAt: Date.now() - 60_000,
+    })
+    await storageService.post('orderDB', {
+      id: 'future-order',
+      buyer,
+      seller,
+      status: 'PENDING',
+      dueAt: Date.now() + 60_000,
+    })
+    await storageService.post('orderDB', {
+      id: 'delivered-order',
+      buyer,
+      seller,
+      status: 'DELIVERED',
+      dueAt: Date.now() - 60_000,
+    })
+
+    const orders = await orderService.query({ buyerId: buyer.id })
+    const lateOrders = await orderService.query({ buyerId: buyer.id, status: 'LATE' })
+
+    expect(Array.isArray(orders)).toBe(true)
+    expect(orders.counts).toEqual({
+      PENDING: 2,
+      IN_PROGRESS: 0,
+      DELIVERED: 1,
+      COMPLETED: 0,
+      CANCELLED: 0,
+      LATE: 1,
+    })
+    expect(lateOrders.map((order) => order.id)).toEqual([lateOrder.id])
+    expect(lateOrders.counts).toEqual(orders.counts)
+  })
+
   it('creates an order in local storage using local gig and package ids', async () => {
     const order = await orderService.add({ gig, buyer, pkg })
     const storedOrders = await storageService.query('orderDB')
