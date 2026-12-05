@@ -1,10 +1,17 @@
 /* fiverr.com's search page (#93) */
+/* A category page title (and "Explore") */
 .explore-page h1 {
   margin-block-end: var(--space-lg);
-  font-size: 28px;
+  font-size: var(--fs-xl);
   line-height: 36px;
-  font-weight: 400;
+  font-weight: 700;
   color: var(--clr-text-dark);
+}
+
+/* "Results for <b>logo</b>": lighter, and only the search word is bold */
+.explore-page h1.explore-page-search-title {
+  font-size: 28px;
+  font-weight: 400;
 }
 
 .explore-page h1 b {
@@ -28,6 +35,12 @@
 
 .explore-page-filters.stuck {
   box-shadow: var(--shadow-card);
+}
+
+/* The sticky row is its own stacking context. While a panel is open, the row goes above the
+   header, so on mobile the dark backdrop covers the header too and it can't be clicked. */
+.explore-page-filters:has(.filter-panel) {
+  z-index: 21;
 }
 
 .explore-page-results-row {
