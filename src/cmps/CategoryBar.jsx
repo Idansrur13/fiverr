@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { setFilterBy } from '../store/gig.actions'
 import { categoryService } from '../services/category.service'
-import { utilService } from '../services/util.service'
 
 const CATEGORIES = categoryService.getCategories()
 const SCROLL_STEP_RATIO = 0.8
@@ -13,7 +11,9 @@ export function CategoryBar() {
   const selectedCategory = useSelector((storeState) => storeState.gigModule.filterBy.category)
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const activeSlug = pathname === '/explore' ? selectedCategory : ''
+  // Active on Explore with that category, and on the category's own page
+  const categoryPageSlug = pathname.match(/^\/categories\/([^/]+)/)?.[1]
+  const activeSlug = pathname === '/explore' ? selectedCategory : (categoryPageSlug ?? '')
   const listRef = useRef(null)
   const [scrollEdges, setScrollEdges] = useState({ canScrollPrev: false, canScrollNext: false })
 
@@ -43,9 +43,9 @@ export function CategoryBar() {
     list.scrollBy({ left: direction * list.clientWidth * SCROLL_STEP_RATIO, behavior: 'smooth' })
   }
 
+  // A main category opens its landing page, like fiverr.com (#147)
   function onSelectCategory(slug) {
-    setFilterBy({ category: slug, txt: '' })
-    navigate(utilService.getExploreUrl({ category: slug }))
+    navigate(categoryService.getCategoryUrl(slug))
   }
 
   return (

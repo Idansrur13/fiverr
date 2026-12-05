@@ -13,11 +13,12 @@ function upsertById(model, rows) {
 
 export async function seed(prisma, demoGigs = loadDemoGigs()) {
   await prisma.$transaction(
-    categoryService.getCategories().map((category) =>
+    // Only the DB's columns: the category page's tagline and searches live in the front
+    categoryService.getCategories().map(({ name, slug }) =>
       prisma.category.upsert({
-        where: { slug: category.slug },
-        update: { name: category.name },
-        create: category,
+        where: { slug },
+        update: { name },
+        create: { name, slug },
       }),
     ),
   )
