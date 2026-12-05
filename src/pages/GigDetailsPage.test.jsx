@@ -178,7 +178,7 @@ describe('GigDetailsPage', () => {
     gigService.getById.mockResolvedValue(gig)
     const { container } = renderWithRoute('g101')
 
-    expect(await screen.findByText('$45')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Continue/ })).toBeInTheDocument()
     const sidebar = container.querySelector('.gig-details-sidebar')
     const orderCard = sidebar.querySelector('.order-card')
 

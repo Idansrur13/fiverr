@@ -4,6 +4,53 @@
     "title": "I will design a modern minimalist logo for your brand",
     "price": 45,
     "daysToMake": 2,
+    "packages": [
+      {
+        "id": "g101-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 45,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["1 concept included", "Logo transparency", "Printable file"]
+      },
+      {
+        "id": "g101-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 90,
+        "daysToMake": 4,
+        "revisions": 3,
+        "features": [
+          "1 concept included",
+          "Logo transparency",
+          "Printable file",
+          "Vector file",
+          "Source file"
+        ]
+      },
+      {
+        "id": "g101-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 135,
+        "daysToMake": 6,
+        "revisions": 5,
+        "features": [
+          "1 concept included",
+          "Logo transparency",
+          "Printable file",
+          "Vector file",
+          "Source file",
+          "3D mockup",
+          "Social media kit",
+          "Stationery designs"
+        ]
+      }
+    ],
     "category": "graphics-design",
     "images": [
       "https://picsum.photos/seed/g101-1/800/500",
@@ -52,6 +99,53 @@
     "title": "I will create a complete brand identity and style guide",
     "price": 220,
     "daysToMake": 6,
+    "packages": [
+      {
+        "id": "g102-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 220,
+        "daysToMake": 6,
+        "revisions": 1,
+        "features": ["1 concept included", "Logo transparency", "Printable file"]
+      },
+      {
+        "id": "g102-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 440,
+        "daysToMake": 8,
+        "revisions": 3,
+        "features": [
+          "1 concept included",
+          "Logo transparency",
+          "Printable file",
+          "Vector file",
+          "Source file"
+        ]
+      },
+      {
+        "id": "g102-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 660,
+        "daysToMake": 10,
+        "revisions": 5,
+        "features": [
+          "1 concept included",
+          "Logo transparency",
+          "Printable file",
+          "Vector file",
+          "Source file",
+          "3D mockup",
+          "Social media kit",
+          "Stationery designs"
+        ]
+      }
+    ],
     "category": "graphics-design",
     "images": [
       "https://picsum.photos/seed/g102-1/800/500",
@@ -112,6 +206,53 @@
     "title": "I will design eye catching social media posts",
     "price": 35,
     "daysToMake": 2,
+    "packages": [
+      {
+        "id": "g103-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 35,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["1 concept included", "Logo transparency", "Printable file"]
+      },
+      {
+        "id": "g103-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 70,
+        "daysToMake": 4,
+        "revisions": 3,
+        "features": [
+          "1 concept included",
+          "Logo transparency",
+          "Printable file",
+          "Vector file",
+          "Source file"
+        ]
+      },
+      {
+        "id": "g103-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 105,
+        "daysToMake": 6,
+        "revisions": 5,
+        "features": [
+          "1 concept included",
+          "Logo transparency",
+          "Printable file",
+          "Vector file",
+          "Source file",
+          "3D mockup",
+          "Social media kit",
+          "Stationery designs"
+        ]
+      }
+    ],
     "category": "graphics-design",
     "images": [
       "https://picsum.photos/seed/g103-1/800/500",
@@ -232,6 +373,53 @@
     "title": "I will build a responsive React website",
     "price": 450,
     "daysToMake": 10,
+    "packages": [
+      {
+        "id": "g105-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 450,
+        "daysToMake": 10,
+        "revisions": 1,
+        "features": ["1 page", "Responsive design", "Content upload"]
+      },
+      {
+        "id": "g105-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 900,
+        "daysToMake": 12,
+        "revisions": 3,
+        "features": [
+          "1 page",
+          "Responsive design",
+          "Content upload",
+          "Functional website",
+          "Speed optimization"
+        ]
+      },
+      {
+        "id": "g105-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 1350,
+        "daysToMake": 14,
+        "revisions": 5,
+        "features": [
+          "1 page",
+          "Responsive design",
+          "Content upload",
+          "Functional website",
+          "Speed optimization",
+          "E-commerce functionality",
+          "Payment integration",
+          "Priority support"
+        ]
+      }
+    ],
     "category": "programming-tech",
     "images": [
       "https://picsum.photos/seed/g105-1/800/500",
@@ -292,6 +480,53 @@
     "title": "I will fix bugs in your JavaScript or Node.js app",
     "price": 60,
     "daysToMake": 1,
+    "packages": [
+      {
+        "id": "g106-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 60,
+        "daysToMake": 1,
+        "revisions": 1,
+        "features": ["1 page", "Responsive design", "Content upload"]
+      },
+      {
+        "id": "g106-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 120,
+        "daysToMake": 3,
+        "revisions": 3,
+        "features": [
+          "1 page",
+          "Responsive design",
+          "Content upload",
+          "Functional website",
+          "Speed optimization"
+        ]
+      },
+      {
+        "id": "g106-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 180,
+        "daysToMake": 5,
+        "revisions": 5,
+        "features": [
+          "1 page",
+          "Responsive design",
+          "Content upload",
+          "Functional website",
+          "Speed optimization",
+          "E-commerce functionality",
+          "Payment integration",
+          "Priority support"
+        ]
+      }
+    ],
     "category": "programming-tech",
     "images": [
       "https://picsum.photos/seed/g106-1/800/500",
@@ -364,6 +599,53 @@
     "title": "I will develop a custom WordPress theme",
     "price": 300,
     "daysToMake": 7,
+    "packages": [
+      {
+        "id": "g107-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 300,
+        "daysToMake": 7,
+        "revisions": 1,
+        "features": ["1 page", "Responsive design", "Content upload"]
+      },
+      {
+        "id": "g107-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 600,
+        "daysToMake": 9,
+        "revisions": 3,
+        "features": [
+          "1 page",
+          "Responsive design",
+          "Content upload",
+          "Functional website",
+          "Speed optimization"
+        ]
+      },
+      {
+        "id": "g107-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 900,
+        "daysToMake": 11,
+        "revisions": 5,
+        "features": [
+          "1 page",
+          "Responsive design",
+          "Content upload",
+          "Functional website",
+          "Speed optimization",
+          "E-commerce functionality",
+          "Payment integration",
+          "Priority support"
+        ]
+      }
+    ],
     "category": "programming-tech",
     "images": [
       "https://picsum.photos/seed/g107-1/800/500",
@@ -472,6 +754,53 @@
     "title": "I will set up and manage your Google Ads campaign",
     "price": 150,
     "daysToMake": 5,
+    "packages": [
+      {
+        "id": "g109-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 150,
+        "daysToMake": 5,
+        "revisions": 1,
+        "features": ["Audience research", "1 platform", "Performance report"]
+      },
+      {
+        "id": "g109-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 300,
+        "daysToMake": 7,
+        "revisions": 3,
+        "features": [
+          "Audience research",
+          "1 platform",
+          "Performance report",
+          "Content calendar",
+          "Ad copy"
+        ]
+      },
+      {
+        "id": "g109-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 450,
+        "daysToMake": 9,
+        "revisions": 5,
+        "features": [
+          "Audience research",
+          "1 platform",
+          "Performance report",
+          "Content calendar",
+          "Ad copy",
+          "Campaign setup",
+          "Competitor analysis",
+          "Weekly optimization"
+        ]
+      }
+    ],
     "category": "digital-marketing",
     "images": [
       "https://picsum.photos/seed/g109-1/800/500",
@@ -544,6 +873,53 @@
     "title": "I will grow your Instagram account organically",
     "price": 90,
     "daysToMake": 30,
+    "packages": [
+      {
+        "id": "g110-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 90,
+        "daysToMake": 30,
+        "revisions": 1,
+        "features": ["Audience research", "1 platform", "Performance report"]
+      },
+      {
+        "id": "g110-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 180,
+        "daysToMake": 32,
+        "revisions": 3,
+        "features": [
+          "Audience research",
+          "1 platform",
+          "Performance report",
+          "Content calendar",
+          "Ad copy"
+        ]
+      },
+      {
+        "id": "g110-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 270,
+        "daysToMake": 34,
+        "revisions": 5,
+        "features": [
+          "Audience research",
+          "1 platform",
+          "Performance report",
+          "Content calendar",
+          "Ad copy",
+          "Campaign setup",
+          "Competitor analysis",
+          "Weekly optimization"
+        ]
+      }
+    ],
     "category": "digital-marketing",
     "images": [
       "https://picsum.photos/seed/g110-1/800/500",
@@ -592,6 +968,53 @@
     "title": "I will do a full SEO audit of your website",
     "price": 75,
     "daysToMake": 3,
+    "packages": [
+      {
+        "id": "g111-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 75,
+        "daysToMake": 3,
+        "revisions": 1,
+        "features": ["Audience research", "1 platform", "Performance report"]
+      },
+      {
+        "id": "g111-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 150,
+        "daysToMake": 5,
+        "revisions": 3,
+        "features": [
+          "Audience research",
+          "1 platform",
+          "Performance report",
+          "Content calendar",
+          "Ad copy"
+        ]
+      },
+      {
+        "id": "g111-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 225,
+        "daysToMake": 7,
+        "revisions": 5,
+        "features": [
+          "Audience research",
+          "1 platform",
+          "Performance report",
+          "Content calendar",
+          "Ad copy",
+          "Campaign setup",
+          "Competitor analysis",
+          "Weekly optimization"
+        ]
+      }
+    ],
     "category": "digital-marketing",
     "images": [
       "https://picsum.photos/seed/g111-1/800/500",
@@ -724,6 +1147,53 @@
     "title": "I will edit your YouTube videos professionally",
     "price": 80,
     "daysToMake": 3,
+    "packages": [
+      {
+        "id": "g113-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 80,
+        "daysToMake": 3,
+        "revisions": 1,
+        "features": ["30 seconds running time", "HD 1080p", "Background music"]
+      },
+      {
+        "id": "g113-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 160,
+        "daysToMake": 5,
+        "revisions": 3,
+        "features": [
+          "30 seconds running time",
+          "HD 1080p",
+          "Background music",
+          "Script writing",
+          "Voice over"
+        ]
+      },
+      {
+        "id": "g113-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 240,
+        "daysToMake": 7,
+        "revisions": 5,
+        "features": [
+          "30 seconds running time",
+          "HD 1080p",
+          "Background music",
+          "Script writing",
+          "Voice over",
+          "4K resolution",
+          "Custom characters",
+          "Source file"
+        ]
+      }
+    ],
     "category": "video-animation",
     "images": [
       "https://picsum.photos/seed/g113-1/800/500",
@@ -772,6 +1242,53 @@
     "title": "I will create a 2D explainer animation video",
     "price": 260,
     "daysToMake": 9,
+    "packages": [
+      {
+        "id": "g114-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 260,
+        "daysToMake": 9,
+        "revisions": 1,
+        "features": ["30 seconds running time", "HD 1080p", "Background music"]
+      },
+      {
+        "id": "g114-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 520,
+        "daysToMake": 11,
+        "revisions": 3,
+        "features": [
+          "30 seconds running time",
+          "HD 1080p",
+          "Background music",
+          "Script writing",
+          "Voice over"
+        ]
+      },
+      {
+        "id": "g114-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 780,
+        "daysToMake": 13,
+        "revisions": 5,
+        "features": [
+          "30 seconds running time",
+          "HD 1080p",
+          "Background music",
+          "Script writing",
+          "Voice over",
+          "4K resolution",
+          "Custom characters",
+          "Source file"
+        ]
+      }
+    ],
     "category": "video-animation",
     "images": [
       "https://picsum.photos/seed/g114-1/800/500",
@@ -832,6 +1349,53 @@
     "title": "I will animate your logo with sound effects",
     "price": 40,
     "daysToMake": 2,
+    "packages": [
+      {
+        "id": "g115-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 40,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["30 seconds running time", "HD 1080p", "Background music"]
+      },
+      {
+        "id": "g115-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 80,
+        "daysToMake": 4,
+        "revisions": 3,
+        "features": [
+          "30 seconds running time",
+          "HD 1080p",
+          "Background music",
+          "Script writing",
+          "Voice over"
+        ]
+      },
+      {
+        "id": "g115-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 120,
+        "daysToMake": 6,
+        "revisions": 5,
+        "features": [
+          "30 seconds running time",
+          "HD 1080p",
+          "Background music",
+          "Script writing",
+          "Voice over",
+          "4K resolution",
+          "Custom characters",
+          "Source file"
+        ]
+      }
+    ],
     "category": "video-animation",
     "images": [
       "https://picsum.photos/seed/g115-1/800/500",
@@ -952,6 +1516,53 @@
     "title": "I will write SEO friendly blog posts and articles",
     "price": 30,
     "daysToMake": 3,
+    "packages": [
+      {
+        "id": "g117-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 30,
+        "daysToMake": 3,
+        "revisions": 1,
+        "features": ["Up to 500 words", "Topic research", "Proofreading"]
+      },
+      {
+        "id": "g117-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 60,
+        "daysToMake": 5,
+        "revisions": 3,
+        "features": [
+          "Up to 500 words",
+          "Topic research",
+          "Proofreading",
+          "SEO keywords",
+          "References & citations"
+        ]
+      },
+      {
+        "id": "g117-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 90,
+        "daysToMake": 7,
+        "revisions": 5,
+        "features": [
+          "Up to 500 words",
+          "Topic research",
+          "Proofreading",
+          "SEO keywords",
+          "References & citations",
+          "Up to 2000 words",
+          "Plagiarism check",
+          "Unlimited formatting"
+        ]
+      }
+    ],
     "category": "writing-translation",
     "images": [
       "https://picsum.photos/seed/g117-1/800/500",
@@ -1012,6 +1623,53 @@
     "title": "I will translate English to Hebrew accurately",
     "price": 25,
     "daysToMake": 1,
+    "packages": [
+      {
+        "id": "g118-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 25,
+        "daysToMake": 1,
+        "revisions": 1,
+        "features": ["Up to 500 words", "Topic research", "Proofreading"]
+      },
+      {
+        "id": "g118-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 50,
+        "daysToMake": 3,
+        "revisions": 3,
+        "features": [
+          "Up to 500 words",
+          "Topic research",
+          "Proofreading",
+          "SEO keywords",
+          "References & citations"
+        ]
+      },
+      {
+        "id": "g118-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 75,
+        "daysToMake": 5,
+        "revisions": 5,
+        "features": [
+          "Up to 500 words",
+          "Topic research",
+          "Proofreading",
+          "SEO keywords",
+          "References & citations",
+          "Up to 2000 words",
+          "Plagiarism check",
+          "Unlimited formatting"
+        ]
+      }
+    ],
     "category": "writing-translation",
     "images": [
       "https://picsum.photos/seed/g118-1/800/500",
@@ -1084,6 +1742,53 @@
     "title": "I will proofread and edit your book or thesis",
     "price": 120,
     "daysToMake": 7,
+    "packages": [
+      {
+        "id": "g119-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 120,
+        "daysToMake": 7,
+        "revisions": 1,
+        "features": ["Up to 500 words", "Topic research", "Proofreading"]
+      },
+      {
+        "id": "g119-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 240,
+        "daysToMake": 9,
+        "revisions": 3,
+        "features": [
+          "Up to 500 words",
+          "Topic research",
+          "Proofreading",
+          "SEO keywords",
+          "References & citations"
+        ]
+      },
+      {
+        "id": "g119-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 360,
+        "daysToMake": 11,
+        "revisions": 5,
+        "features": [
+          "Up to 500 words",
+          "Topic research",
+          "Proofreading",
+          "SEO keywords",
+          "References & citations",
+          "Up to 2000 words",
+          "Plagiarism check",
+          "Unlimited formatting"
+        ]
+      }
+    ],
     "category": "writing-translation",
     "images": [
       "https://picsum.photos/seed/g119-1/800/500",
@@ -1192,6 +1897,53 @@
     "title": "I will mix and master your song to radio quality",
     "price": 95,
     "daysToMake": 4,
+    "packages": [
+      {
+        "id": "g121-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 95,
+        "daysToMake": 4,
+        "revisions": 1,
+        "features": ["30 seconds of audio", "1 mixed track", "Commercial use"]
+      },
+      {
+        "id": "g121-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 190,
+        "daysToMake": 6,
+        "revisions": 3,
+        "features": [
+          "30 seconds of audio",
+          "1 mixed track",
+          "Commercial use",
+          "Source files",
+          "Royalty-free license"
+        ]
+      },
+      {
+        "id": "g121-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 285,
+        "daysToMake": 8,
+        "revisions": 5,
+        "features": [
+          "30 seconds of audio",
+          "1 mixed track",
+          "Commercial use",
+          "Source files",
+          "Royalty-free license",
+          "Stems included",
+          "Vocal recording",
+          "Mastering"
+        ]
+      }
+    ],
     "category": "music-audio",
     "images": [
       "https://picsum.photos/seed/g121-1/800/500",
@@ -1264,6 +2016,53 @@
     "title": "I will record a professional male voice over",
     "price": 50,
     "daysToMake": 1,
+    "packages": [
+      {
+        "id": "g122-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 50,
+        "daysToMake": 1,
+        "revisions": 1,
+        "features": ["30 seconds of audio", "1 mixed track", "Commercial use"]
+      },
+      {
+        "id": "g122-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 100,
+        "daysToMake": 3,
+        "revisions": 3,
+        "features": [
+          "30 seconds of audio",
+          "1 mixed track",
+          "Commercial use",
+          "Source files",
+          "Royalty-free license"
+        ]
+      },
+      {
+        "id": "g122-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 150,
+        "daysToMake": 5,
+        "revisions": 5,
+        "features": [
+          "30 seconds of audio",
+          "1 mixed track",
+          "Commercial use",
+          "Source files",
+          "Royalty-free license",
+          "Stems included",
+          "Vocal recording",
+          "Mastering"
+        ]
+      }
+    ],
     "category": "music-audio",
     "images": [
       "https://picsum.photos/seed/g122-1/800/500",
@@ -1312,6 +2111,53 @@
     "title": "I will compose original music for your game or video",
     "price": 280,
     "daysToMake": 10,
+    "packages": [
+      {
+        "id": "g123-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 280,
+        "daysToMake": 10,
+        "revisions": 1,
+        "features": ["30 seconds of audio", "1 mixed track", "Commercial use"]
+      },
+      {
+        "id": "g123-standard",
+        "tier": "STANDARD",
+        "title": "Standard",
+        "description": "More revisions and extra polish",
+        "price": 560,
+        "daysToMake": 12,
+        "revisions": 3,
+        "features": [
+          "30 seconds of audio",
+          "1 mixed track",
+          "Commercial use",
+          "Source files",
+          "Royalty-free license"
+        ]
+      },
+      {
+        "id": "g123-premium",
+        "tier": "PREMIUM",
+        "title": "Premium",
+        "description": "The full package with priority support",
+        "price": 840,
+        "daysToMake": 14,
+        "revisions": 5,
+        "features": [
+          "30 seconds of audio",
+          "1 mixed track",
+          "Commercial use",
+          "Source files",
+          "Royalty-free license",
+          "Stems included",
+          "Vocal recording",
+          "Mastering"
+        ]
+      }
+    ],
     "category": "music-audio",
     "images": [
       "https://picsum.photos/seed/g123-1/800/500",
