@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
-import { buildSeedData, loadDemoGigs, toUuid } from '../../prisma/seed-data.js'
+import {
+  buildSeedData,
+  DEMO_ORDER_STATUSES,
+  getDemoAccounts,
+  loadDemoGigs,
+  toUuid,
+} from '../../prisma/seed-data.js'
 import { clearSeededTables } from './helpers.js'
 
 const demoGigs = loadDemoGigs()
@@ -103,8 +109,11 @@ describe('prisma seed', () => {
     })
   })
 
-  it('dates every order after its gig was created and before its delivery', async () => {
-    const orders = await prisma.order.findMany({ include: { gig: true } })
+  it('dates every reviewed order after its gig was created and before its delivery', async () => {
+    const orders = await prisma.order.findMany({
+      where: { review: { isNot: null } },
+      include: { gig: true },
+    })
 
     expect(orders).toHaveLength(demoReviews.length)
     orders.forEach((order) => {
@@ -112,6 +121,27 @@ describe('prisma seed', () => {
       expect(order.createdAt.getTime()).toBeLessThan(order.deliveredAt.getTime())
       expect(order.deliveredAt.getTime()).toBeLessThanOrEqual(order.dueAt.getTime())
     })
+  })
+
+  it('creates demo orders in every status for the demo buyer', async () => {
+    const { seller, buyer } = getDemoAccounts(demoGigs)
+    const orders = await prisma.order.findMany({
+      where: { buyerId: buyer.id, sellerId: seller.id, review: { is: null } },
+      include: { gig: true },
+    })
+    const orderByStatus = Object.fromEntries(orders.map((order) => [order.status, order]))
+
+    expect(orders.map(({ status }) => status).sort()).toEqual([...DEMO_ORDER_STATUSES].sort())
+    orders.forEach((order) => {
+      expect(order.gig.ownerId).toBe(seller.id)
+      expect(order.gig.status).toBe('ACTIVE')
+      expect(order.createdAt.getTime()).toBeGreaterThanOrEqual(order.gig.createdAt.getTime())
+    })
+    expect(orderByStatus.PENDING.deliveredAt).toBeNull()
+    expect(orderByStatus.IN_PROGRESS.dueAt.getTime()).toBeGreaterThan(Date.now())
+    expect(orderByStatus.DELIVERED.deliveredAt).not.toBeNull()
+    expect(orderByStatus.COMPLETED.deliveredAt).not.toBeNull()
+    expect(orderByStatus.CANCELLED.deliveredAt).toBeNull()
   })
 
   it('updates the existing rows instead of creating duplicates when run again', async () => {

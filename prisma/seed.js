@@ -1,8 +1,7 @@
-import { realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { categoryService } from '../src/services/category.service.js'
 import { buildSeedData, loadDemoGigs } from './seed-data.js'
+import { isRunFromCli } from './cli.js'
 
 // Upsert by id everywhere, so running the seed again updates rows instead of duplicating them
 function upsertById(model, rows) {
@@ -46,16 +45,8 @@ export async function seed(prisma, demoGigs = loadDemoGigs()) {
   ])
 }
 
-function isRunFromCli() {
-  try {
-    return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
-  } catch {
-    return false
-  }
-}
-
 // Runs only from the command line (`npm run db:seed`), not when a test imports `seed`
-if (isRunFromCli()) {
+if (isRunFromCli(import.meta.url)) {
   const prisma = new PrismaClient()
   seed(prisma)
     .catch((err) => {
