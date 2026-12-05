@@ -4,3 +4,31 @@
   row-gap: var(--space-xl);
   margin-block-start: calc(-1 * var(--space-xl));
 }
+
+/* The logged in home page (#148) */
+.welcome-back {
+  padding-block: var(--space-xl) 0;
+}
+
+.welcome-back h1 {
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+  color: var(--clr-text-dark);
+}
+
+.welcome-back p {
+  margin-block-start: var(--space-xs);
+  color: var(--clr-text-light);
+}
+
+.home-gig-row h2 {
+  margin-block-end: var(--space-md);
+  font-size: 24px;
+  line-height: 32px;
+  color: var(--clr-text-dark);
+}
+
+/* A gig card in a carousel: about 4 per row on desktop, 1.2 on a phone */
+.home-gig-carousel .gig-carousel-list > li {
+  width: min(280px, 80vw);
+}
