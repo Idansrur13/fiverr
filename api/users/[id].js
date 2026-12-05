@@ -2,6 +2,9 @@ import { createHandler, HttpError } from '../_lib/http.js'
 import { prisma } from '../_lib/prisma.js'
 import { GIG_PREVIEW_INCLUDE, toGigPreview } from '../_lib/gig-preview.js'
 
+// The profile shows the newest reviews; reviewsCount keeps the full count
+const REVIEWS_LIMIT = 50
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Only what a public profile shows (the username is public, like in fiverr.com's profile URL).
@@ -51,6 +54,7 @@ export default createHandler({
           reviewer: { select: { id: true, fullname: true, imgUrl: true, country: true } },
         },
         orderBy: { createdAt: 'desc' },
+        take: REVIEWS_LIMIT,
       }),
     ])
 
