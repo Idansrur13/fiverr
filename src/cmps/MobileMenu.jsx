@@ -76,7 +76,7 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
         </button>
         {!isLoggedIn && (
           <div className="mobile-menu-auth">
-            <button type="button" className="btn-join" onClick={() => openLogin('signup')}>
+            <button type="button" className="btn-join" onClick={() => openLogin('join')}>
               Join makerr
             </button>
             <button

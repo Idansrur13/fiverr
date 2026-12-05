@@ -1,17 +1,19 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, act, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { AppHeader } from './AppHeader'
+import { AppLoginModal } from './AppLoginModal'
 import { store } from '../store/store'
 import userEvent from '@testing-library/user-event'
-import { LOGOUT, SET_AUTH_ERROR, SET_USER } from '../store/user.reducer'
+import { CLOSE_LOGIN_MODAL, LOGOUT, SET_AUTH_ERROR, SET_USER } from '../store/user.reducer'
 
 function renderHeaderAt(path) {
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={[path]}>
         <AppHeader />
+        <AppLoginModal />
       </MemoryRouter>
     </Provider>,
   )
@@ -136,6 +138,21 @@ describe('AppHeader', () => {
 })
 
 describe('AppHeader login', () => {
+  beforeEach(() => {
+    store.dispatch({ type: CLOSE_LOGIN_MODAL })
+  })
+
+  it('opens the login modal in join mode from Join', async () => {
+    store.dispatch({ type: LOGOUT })
+    const user = userEvent.setup()
+    renderHeaderAt('/explore')
+
+    await user.click(screen.getByRole('button', { name: 'Join' }))
+
+    expect(store.getState().userModule.loginModalMode).toBe('join')
+    expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
+  })
+
   it('opens the login modal from Sign in and from Join', async () => {
     store.dispatch({ type: LOGOUT })
     const user = userEvent.setup()

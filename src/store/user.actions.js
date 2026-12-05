@@ -1,12 +1,18 @@
 import { userService } from '../services/user.service'
 import { store } from './store'
-import { LOGOUT, SET_AUTH_ERROR, SET_USER } from './user.reducer'
+import {
+  CLOSE_LOGIN_MODAL,
+  LOGOUT,
+  OPEN_LOGIN_MODAL,
+  SET_AUTH_ERROR,
+  SET_USER,
+} from './user.reducer'
 import { SET_BUYER_ORDERS } from './order.reducer'
 
+const LOGIN_MODAL_MODES = ['login', 'join']
+
 export async function login(credentials) {
-  const user = await userService.login(credentials)
-  setUser(user)
-  return user
+  return setSessionUser(await userService.login(credentials))
 }
 
 export function loginWithProvider(provider) {
@@ -17,10 +23,17 @@ export function clearAuthError() {
   store.dispatch({ type: SET_AUTH_ERROR, authErrorMsg: '' })
 }
 
+export function openLoginModal(mode = 'login') {
+  const modalMode = LOGIN_MODAL_MODES.includes(mode) ? mode : 'login'
+  store.dispatch({ type: OPEN_LOGIN_MODAL, mode: modalMode })
+}
+
+export function closeLoginModal() {
+  store.dispatch({ type: CLOSE_LOGIN_MODAL })
+}
+
 export async function signup(credentials) {
-  const user = await userService.signup(credentials)
-  setUser(user)
-  return user
+  return setSessionUser(await userService.signup(credentials))
 }
 
 export async function logout() {
@@ -31,17 +44,53 @@ export async function logout() {
 
 export async function loadLoggedinUser() {
   const redirectErrorMsg = userService.takeRedirectError()
-  if (redirectErrorMsg) store.dispatch({ type: SET_AUTH_ERROR, authErrorMsg: redirectErrorMsg })
+  if (redirectErrorMsg) {
+    store.dispatch({ type: SET_AUTH_ERROR, authErrorMsg: redirectErrorMsg })
+    openLoginModal('login')
+  }
+  let sessionUser
   try {
-    setUser(await userService.getSessionUser())
+    sessionUser = await userService.getSessionUser()
   } catch {
     store.dispatch({ type: LOGOUT })
     clearBuyerOrders()
+    return null
   }
+  return setSessionUser(sessionUser)
 }
 
 export function listenToAuthChanges() {
-  return userService.onAuthChange(setUser)
+  return userService.onAuthChange((sessionUser) => {
+    const currentUser = store.getState().userModule.user
+    if (sessionUser && currentUser?.id === sessionUser.id) return
+    setSessionUser(sessionUser)
+  })
+}
+
+export async function refreshUser() {
+  const user = store.getState().userModule.user
+  if (!user) return null
+  const appUser = await userService.getMe()
+  return setAppUser(user.id, appUser)
+}
+
+async function setSessionUser(sessionUser) {
+  setUser(sessionUser)
+  if (!sessionUser) return null
+  try {
+    const appUser = await userService.getMe()
+    return setAppUser(sessionUser.id, appUser)
+  } catch {
+    return store.getState().userModule.user ?? sessionUser
+  }
+}
+
+function setAppUser(userId, appUser) {
+  const currentUser = store.getState().userModule.user
+  if (!currentUser || currentUser.id !== userId || appUser?.id !== userId) return currentUser
+  const user = { ...currentUser, ...appUser }
+  setUser(user)
+  return user
 }
 
 function setUser(user) {
