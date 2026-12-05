@@ -24,7 +24,29 @@ export function buildGigWhere(filterBy = {}) {
     where.packages = { some: { tier: 'BASIC', ...basicPackage } }
   }
 
+  // Seller details (#144): one or more values each, comma separated, matching any of them.
+  // An unknown level is ignored, so a bad URL never fails the search.
+  const levels = getList(filterBy.level).filter((level) => SELLER_LEVELS.includes(level))
+  const languages = getList(filterBy.language)
+  const countries = getList(filterBy.country)
+  const owner = {}
+  if (levels.length) owner.level = { in: levels }
+  if (languages.length) owner.languages = { hasSome: languages }
+  if (countries.length) owner.country = { in: countries }
+  if (Object.keys(owner).length) where.owner = owner
+
   return where
+}
+
+export const SELLER_LEVELS = ['TOP_RATED', 'LEVEL_2', 'LEVEL_1', 'NEW']
+
+// "TOP_RATED,LEVEL_2" → ['TOP_RATED', 'LEVEL_2'], without empty values or duplicates
+function getList(value) {
+  const items = getParam(value)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+  return [...new Set(items)]
 }
 
 // Query params can arrive as an array (?txt=a&txt=b), so only the first value is used
