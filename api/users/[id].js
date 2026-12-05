@@ -24,12 +24,15 @@ const PUBLIC_USER_SELECT = {
 // GET /api/users/[id] – a seller's public profile and their ACTIVE gigs
 export default createHandler({
   async GET(req, res) {
-    const userId = String(req.query.id ?? '')
-    // Not a UUID can't be a user, and Prisma would throw on it (a 500 instead of a 404)
-    if (!UUID_REGEX.test(userId)) throw new HttpError(404, 'User not found')
+    // A UUID, or a username (like fiverr.com's /<username>, and the demo ids the seed uses as
+    // usernames, e.g. u101). A non-UUID never reaches the id column, where Prisma would throw.
+    const idOrUsername = String(req.query.id ?? '').trim()
+    if (!idOrUsername) throw new HttpError(404, 'User not found')
+    const where = UUID_REGEX.test(idOrUsername) ? { id: idOrUsername } : { username: idOrUsername }
 
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: PUBLIC_USER_SELECT })
+    const user = await prisma.user.findUnique({ where, select: PUBLIC_USER_SELECT })
     if (!user) throw new HttpError(404, 'User not found')
+    const userId = user.id
 
     const [gigs, reviewStats, reviews] = await Promise.all([
       prisma.gig.findMany({
