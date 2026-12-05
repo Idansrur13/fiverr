@@ -1,5 +1,17 @@
+import { httpService } from './http.service'
+
 export const reviewService = {
+  add,
+  getByGig,
   getStats,
+}
+
+function add(review) {
+  return httpService.post('reviews', review)
+}
+
+function getByGig(gigId) {
+  return httpService.get('reviews', { gigId })
 }
 
 function getStats(reviews = []) {
