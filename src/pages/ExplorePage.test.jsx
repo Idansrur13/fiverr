@@ -127,6 +127,7 @@ describe('ExplorePage', () => {
     renderPage('/explore?txt=logo')
 
     const title = screen.getByRole('heading', { level: 1, name: 'Results for logo' })
+    expect(title).toHaveClass('explore-page-search-title')
     // Like fiverr.com: only the search word is bold, and there are no quotes
     expect(title.querySelector('b')).toHaveTextContent(/^logo$/)
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
@@ -136,7 +137,9 @@ describe('ExplorePage', () => {
   it('shows only gigs of the selected category', async () => {
     renderPage('/explore?category=music-audio')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Music & Audio' })).toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 1, name: 'Music & Audio' })
+    // A category title is the bold one; only a search title is lighter (fiverr.com)
+    expect(title).not.toHaveClass('explore-page-search-title')
     const musicGigs = demoGigs.filter((gig) => gig.category === 'music-audio')
     const previews = await screen.findAllByRole('article')
     expect(previews).toHaveLength(musicGigs.length)
@@ -216,13 +219,14 @@ describe('ExplorePage', () => {
     renderPage()
     await screen.findAllByRole('article')
 
+    // The ranges come from the demo prices; Value ends a dollar below Mid-range
+    const { lowMax } = await gigService.getPriceRanges()
     await user.click(screen.getByRole('button', { name: 'Budget' }))
-    // The ranges come from the demo prices: Value is up to $60
-    await user.click(screen.getByRole('radio', { name: 'Value Under $60' }))
+    await user.click(screen.getByRole('radio', { name: `Value Under $${lowMax}` }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    expect(getUrlSearch()).toBe('?maxPrice=60')
-    const expectedGigs = demoGigs.filter((gig) => gig.price <= 60)
+    expect(getUrlSearch()).toBe(`?maxPrice=${lowMax - 1}`)
+    const expectedGigs = demoGigs.filter((gig) => gig.price <= lowMax - 1)
     expect(await screen.findByText(`${expectedGigs.length} services available`)).toBeInTheDocument()
   })
 
@@ -255,6 +259,21 @@ describe('ExplorePage', () => {
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
     // The count is the total, not only this page
     expect(screen.getByText(`${demoGigs.length} services available`)).toBeInTheDocument()
+  })
+
+  it('does not recompute the budget ranges on a page or sort change', async () => {
+    const user = userEvent.setup()
+    const getPriceRanges = vi.spyOn(gigService, 'getPriceRanges')
+    renderPage('/explore?sortBy=newest')
+    await screen.findAllByRole('article')
+    const callsAfterLoad = getPriceRanges.mock.calls.length
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Newest arrivals' }))
+    await user.click(screen.getByRole('option', { name: 'Best selling' }))
+    await screen.findAllByRole('article')
+
+    expect(getPriceRanges).toHaveBeenCalledTimes(callsAfterLoad)
   })
 
   it('moves to another page from the pagination, without page 1 in the url', async () => {

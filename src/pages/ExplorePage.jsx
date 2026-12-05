@@ -35,22 +35,30 @@ export function ExplorePage() {
       }
     }
 
-    // The Budget ranges come from the same results without the price limits.
-    // If they fail, the Budget panel still works with Custom only.
+    onLoadGigs()
+    return () => {
+      ignore = true
+    }
+  }, [filterBy])
+
+  // The Budget ranges come from the same results without the price limits, so they depend
+  // only on the search, the category and the delivery time (not on the page, the sort or
+  // the budget itself). If they fail, the Budget panel still works with Custom only.
+  const { txt, category, daysToMake } = filterBy
+  useEffect(() => {
+    let ignore = false
     gigService
-      .getPriceRanges(filterBy)
+      .getPriceRanges({ txt, category, daysToMake })
       .then((ranges) => {
         if (!ignore) setPriceRanges(ranges)
       })
       .catch(() => {
         if (!ignore) setPriceRanges(null)
       })
-
-    onLoadGigs()
     return () => {
       ignore = true
     }
-  }, [filterBy])
+  }, [txt, category, daysToMake])
 
   // The filter row sticks under the header. A 1px marker right above it leaves the
   // visible area (under the header) exactly when the row gets stuck, so it gets a shadow.
@@ -85,7 +93,8 @@ export function ExplorePage() {
 
   return (
     <section className="explore-page" ref={pageRef}>
-      <h1>{getTitle(filterBy)}</h1>
+      {/* Like fiverr.com: a search title is lighter and smaller than a category title */}
+      <h1 className={filterBy.txt ? 'explore-page-search-title' : ''}>{getTitle(filterBy)}</h1>
       <div className="explore-page-sticky-marker" ref={stickyMarkerRef} aria-hidden="true" />
       <div className={`explore-page-filters ${isFilterStuck ? 'stuck' : ''}`}>
         <GigFilter filterBy={filterBy} priceRanges={priceRanges} onSetFilter={setFilterParams} />
