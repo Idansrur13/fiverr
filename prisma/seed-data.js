@@ -34,6 +34,8 @@ const PACKAGE_TIERS = [
   },
 ]
 
+export const DEMO_SELLER_ID = 'u101'
+
 export function loadDemoGigs() {
   const fileUrl = new URL('../src/data/gigs.json', import.meta.url)
   return JSON.parse(readFileSync(fileUrl, 'utf8'))

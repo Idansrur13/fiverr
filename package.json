@@ -22,6 +22,7 @@
     "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:demo-accounts": "node --env-file-if-exists=.env prisma/demo-accounts.js",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate"
   },
