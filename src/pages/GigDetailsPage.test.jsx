@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -7,6 +8,7 @@ import { gigService } from '../services/gig.service'
 import gigs from '../data/gigs.json'
 import { store } from '../store/store'
 import { SET_GIG } from '../store/gig.reducer'
+import { userService } from '../services/user.service'
 
 vi.mock('../services/gig.service', () => ({
   gigService: {
@@ -18,10 +20,14 @@ vi.mock('../services/gig.service', () => ({
       maxPrice: '',
       daysToMake: '',
     })),
+    query: vi.fn(),
   },
 }))
 
 const gig = gigs.find((item) => item.id === 'g101')
+const relatedGig = gigs.find((item) => item.id !== gig.id && item.category === gig.category)
+const sellerRelatedGig = gigs.find((item) => item.id !== gig.id && item.owner.id === gig.owner.id)
+let intersectionObservers
 
 function renderWithRoute(gigId = 'g101') {
   return render(
@@ -37,8 +43,23 @@ function renderWithRoute(gigId = 'g101') {
 
 describe('GigDetailsPage', () => {
   beforeEach(() => {
+    vi.restoreAllMocks()
     vi.clearAllMocks()
+    intersectionObservers = []
+    globalThis.IntersectionObserver = class {
+      constructor(callback) {
+        this.callback = callback
+        intersectionObservers.push(this)
+      }
+
+      observe() {}
+
+      disconnect() {}
+    }
     store.dispatch({ type: SET_GIG, gig: null })
+    gigService.query.mockResolvedValue([])
+    vi.spyOn(userService, 'getById').mockResolvedValue({ gigs: [] })
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   })
 
   it('shows a loader while the gig is loading', () => {
@@ -118,5 +139,31 @@ describe('GigDetailsPage', () => {
     expect(orderCard).toBeInTheDocument()
     expect(orderCard.tagName).toBe('DIV')
     expect(sidebar.querySelector('aside')).toBeNull()
+  })
+
+  it('scrolls to the top when navigating to another gig', async () => {
+    gigService.getById.mockImplementation((id) =>
+      Promise.resolve(gigs.find((item) => item.id === id)),
+    )
+    gigService.query.mockResolvedValue([relatedGig])
+    userService.getById.mockResolvedValue({ gigs: [sellerRelatedGig] })
+    renderWithRoute('g101')
+    expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
+
+    const sellerCarousel = await screen.findByRole('region', {
+      name: `More services by ${gig.owner.fullname}`,
+    })
+    act(() => {
+      intersectionObservers.forEach((observer) => observer.callback([{ isIntersecting: true }]))
+    })
+    expect(userService.getById).toHaveBeenCalledWith(gig.owner.id)
+    await userEvent.click(
+      await within(sellerCarousel).findByRole('link', { name: sellerRelatedGig.title }),
+    )
+
+    expect(await screen.findByRole('heading', { name: sellerRelatedGig.title })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' })
+    })
   })
 })

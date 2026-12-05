@@ -14,6 +14,7 @@ import { OrderCard } from '../cmps/OrderCard'
 import { WishlistButton } from '../cmps/WishlistButton'
 import { ReviewList } from '../cmps/ReviewList'
 import { ReviewStats } from '../cmps/ReviewStats'
+import { RelatedGigs } from '../cmps/RelatedGigs'
 import { reviewService } from '../services/review.service'
 
 function formatCategoryName(slug) {
@@ -29,6 +30,7 @@ export function GigDetailsPage() {
   const [loadedGigId, setLoadedGigId] = useState(null)
 
   useEffect(() => {
+    window.scrollTo?.({ top: 0, behavior: 'auto' })
     let isCancelled = false
 
     loadGig(gigId)
@@ -83,6 +85,7 @@ export function GigDetailsPage() {
           <ReviewStats reviews={reviews} />
           <ReviewList reviews={reviews} />
         </section>
+        <RelatedGigs gig={gig} />
       </div>
       <aside className="gig-details-sidebar">
         <OrderCard gig={gig} />
