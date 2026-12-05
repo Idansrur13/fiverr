@@ -49,6 +49,12 @@ export async function saveGig(gig) {
   return savedGig
 }
 
+export async function setGigStatus(gigId, status) {
+  const gig = await gigService.setSellerGigStatus(gigId, status)
+  store.dispatch({ type: UPDATE_GIG, gig })
+  return gig
+}
+
 export async function removeGig(gigId) {
   await gigService.remove(gigId)
   store.dispatch({ type: REMOVE_GIG, gigId })

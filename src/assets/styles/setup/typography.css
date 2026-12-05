@@ -10,14 +10,15 @@ h2,
 h3,
 h4 {
   color: var(--clr-text-dark);
-  line-height: 1.2;
   font-weight: 700;
 }
 
 h1 {
   font-size: var(--fs-xl);
+  line-height: 1.125;
 }
 
 h2 {
   font-size: var(--fs-lg);
+  line-height: 1.4;
 }

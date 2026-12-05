@@ -25,6 +25,7 @@
 @import './cmps/gig-filter.css';
 @import './cmps/sort-by.css';
 @import './cmps/pagination.css';
+@import './cmps/level-badge.css';
 @import './cmps/seller-badge.css';
 @import './cmps/order-card.css';
 @import './cmps/package-selector.css';
@@ -52,3 +53,5 @@
 @import './cmps/gig-gallery.css';
 @import './cmps/about-seller.css';
 @import './cmps/reviews.css';
+@import './cmps/review-form.css';
+@import './cmps/compare-packages.css';

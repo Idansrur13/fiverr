@@ -1,0 +1,23 @@
+/* The seller level everywhere (gig card, gig page, profile), like fiverr.com (#92) */
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  white-space: nowrap;
+}
+
+.level-badge.top-rated {
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--clr-top-rated-bg);
+  color: var(--clr-top-rated-text);
+}
+
+.level-badge-diamonds {
+  font-size: 10px;
+  letter-spacing: 1px;
+}

@@ -52,7 +52,7 @@ export function UserMenu({ onOpenLogin }) {
         <button type="button" className="nav-sign-in" onClick={() => onOpenLogin('login')}>
           Sign in
         </button>
-        <button type="button" className="btn-join" onClick={() => onOpenLogin('signup')}>
+        <button type="button" className="btn-join" onClick={() => onOpenLogin('join')}>
           Join
         </button>
       </>
