@@ -26,6 +26,12 @@ async function fakeGigsApi(endpoint, params = {}) {
     const thirdIdx = Math.floor(prices.length / 3)
     return { lowMax: prices[thirdIdx], highMin: prices[thirdIdx * 2] }
   }
+  if (endpoint === 'gigs/filter-options') {
+    return {
+      languages: [{ value: 'English', count: 10 }],
+      countries: [{ value: 'Israel', count: 4 }],
+    }
+  }
   if (endpoint !== 'gigs') throw new Error(`Unexpected GET ${endpoint}`)
 
   const sorters = {
@@ -316,6 +322,20 @@ describe('ExplorePage', () => {
     await screen.findAllByRole('article')
 
     expect(getPriceRanges).toHaveBeenCalledTimes(callsAfterLoad)
+  })
+
+  it('reads the seller details filter from the url', async () => {
+    const getSpy = mockGigsApi()
+    renderPage('/explore?level=TOP_RATED,LEVEL_2&language=English')
+    await screen.findAllByRole('article')
+
+    expect(getFilterBy()).toMatchObject({ level: 'TOP_RATED,LEVEL_2', language: 'English' })
+    // The panel's button shows how many choices are on
+    expect(screen.getByRole('button', { name: 'Seller details (3)' })).toBeInTheDocument()
+    expect(getSpy).toHaveBeenCalledWith('gigs', {
+      level: 'TOP_RATED,LEVEL_2',
+      language: 'English',
+    })
   })
 
   it('shows skeleton cards while loading', async () => {

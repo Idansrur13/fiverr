@@ -19,6 +19,7 @@ export const gigService = {
   query,
   queryPage,
   getPriceRanges,
+  getFilterOptions,
   querySellerGigs,
   getSellerGig,
   setSellerGigStatus,
@@ -48,7 +49,18 @@ async function query(filterBy = {}) {
   )
 }
 
-const EXPLORE_PARAMS = ['txt', 'category', 'minPrice', 'maxPrice', 'daysToMake', 'sortBy', 'page']
+const EXPLORE_PARAMS = [
+  'txt',
+  'category',
+  'minPrice',
+  'maxPrice',
+  'daysToMake',
+  'level',
+  'language',
+  'country',
+  'sortBy',
+  'page',
+]
 
 // Explore: one sorted page + the total, from GET /api/gigs (the server filters, sorts and pages)
 function queryPage(filterBy = {}) {
@@ -106,6 +118,11 @@ function getPriceRanges(filterBy = {}) {
   )
 }
 
+// The Seller details panel's languages and countries with their gig counts
+function getFilterOptions(filterBy = {}) {
+  return httpService.get('gigs/filter-options', getApiParams(filterBy, ['txt', 'category']))
+}
+
 function getDefaultFilter() {
   return {
     txt: '',
@@ -113,6 +130,10 @@ function getDefaultFilter() {
     minPrice: '',
     maxPrice: '',
     daysToMake: '',
+    // Seller details (#144), comma separated lists
+    level: '',
+    language: '',
+    country: '',
     sortBy: '',
     page: '',
   }
