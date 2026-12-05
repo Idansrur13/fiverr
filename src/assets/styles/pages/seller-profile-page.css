@@ -267,3 +267,41 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The skeleton while the profile loads */
+.seller-profile-skeleton .skeleton-block {
+  border-radius: var(--radius-md);
+  background-color: var(--clr-bg-hover);
+  animation: seller-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.seller-profile-skeleton .seller-profile-avatar {
+  border-radius: 50%;
+}
+
+.seller-profile-skeleton .skeleton-line {
+  width: 200px;
+  max-width: 100%;
+  height: 16px;
+}
+
+.seller-profile-skeleton .skeleton-line.wide {
+  width: 280px;
+  height: 28px;
+}
+
+.seller-profile-skeleton .skeleton-button {
+  height: 44px;
+}
+
+@keyframes seller-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-profile-skeleton .skeleton-block {
+    animation: none;
+  }
+}
