@@ -91,6 +91,10 @@ function deleteGig(gigId) {
   return callApi(gigHandler, { method: 'DELETE', query: { id: gigId } })
 }
 
+function setGigStatus(gigId, status) {
+  return callApi(sellerGigHandler, { method: 'PATCH', query: { id: gigId }, body: { status } })
+}
+
 beforeAll(async () => {
   await prisma.$transaction(
     categoryService
@@ -344,6 +348,87 @@ describe('seller gigs API', () => {
 
     expect(res.statusCode).toBe(200)
     expect(res.body).toEqual(gig)
+  })
+
+  it('pauses and activates a gig of the owner', async () => {
+    const gig = await createGigAs(seller)
+
+    const paused = await setGigStatus(gig.id, 'PAUSED')
+    expect(paused.statusCode).toBe(200)
+    expect(paused.body).toMatchObject({ id: gig.id, status: 'PAUSED', price: 25 })
+
+    const activated = await setGigStatus(gig.id, 'ACTIVE')
+    expect(activated.statusCode).toBe(200)
+    expect(activated.body.status).toBe('ACTIVE')
+
+    const draft = await setGigStatus(gig.id, 'DRAFT')
+    expect(draft.body.status).toBe('DRAFT')
+    expect((await prisma.gig.findUnique({ where: { id: gig.id } })).status).toBe('DRAFT')
+  })
+
+  it("returns 403 when changing the status of another user's gig", async () => {
+    const gig = await createGigAs(otherSeller)
+    signInAs(seller)
+
+    const res = await setGigStatus(gig.id, 'PAUSED')
+
+    expect(res.statusCode).toBe(403)
+    expect((await prisma.gig.findUnique({ where: { id: gig.id } })).status).toBe('ACTIVE')
+  })
+
+  it('rejects activating a gig without a basic package', async () => {
+    const gig = await createGigAs(seller, { status: 'DRAFT' })
+    await prisma.package.deleteMany({ where: { gigId: gig.id, tier: 'BASIC' } })
+
+    const res = await setGigStatus(gig.id, 'ACTIVE')
+
+    expect(res.statusCode).toBe(400)
+    expect((await prisma.gig.findUnique({ where: { id: gig.id } })).status).toBe('DRAFT')
+  })
+
+  it('rejects an unknown status and a missing gig', async () => {
+    const gig = await createGigAs(seller)
+
+    const responses = await Promise.all([
+      setGigStatus(gig.id, 'DELETED'),
+      setGigStatus(randomUUID(), 'PAUSED'),
+      setGigStatus('g101', 'PAUSED'),
+      callApi(sellerGigHandler, {
+        method: 'PATCH',
+        query: { id: gig.id },
+        body: { status: 'PAUSED' },
+        token: null,
+      }),
+    ])
+
+    expect(responses.map((res) => res.statusCode)).toEqual([400, 404, 404, 401])
+  })
+
+  it('returns the cancelled orders count of each gig', async () => {
+    const countSeller = await createUser({ isSeller: true })
+    const gig = await createGigAs(countSeller)
+    const otherGig = await createGigAs(countSeller, { title: 'I will design your business card' })
+    const [basicPackage] = gig.packages
+    await prisma.order.createMany({
+      data: ['CANCELLED', 'CANCELLED', 'COMPLETED'].map((status) => ({
+        buyerId: buyer.id,
+        sellerId: countSeller.id,
+        gigId: gig.id,
+        packageId: basicPackage.id,
+        price: 25,
+        serviceFee: 2.5,
+        total: 27.5,
+        dueAt: new Date(),
+        status,
+      })),
+    })
+    signInAs(countSeller)
+
+    const res = await callApi(sellerGigsHandler)
+    const gigById = Object.fromEntries(res.body.map((sellerGig) => [sellerGig.id, sellerGig]))
+
+    expect(gigById[gig.id]).toMatchObject({ ordersCount: 3, cancelledCount: 2 })
+    expect(gigById[otherGig.id]).toMatchObject({ ordersCount: 0, cancelledCount: 0 })
   })
 
   it('returns 404 when loading a gig of another user', async () => {
