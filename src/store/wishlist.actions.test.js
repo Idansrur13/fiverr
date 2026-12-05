@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { loadWishlist } from './wishlist.actions'
+import { loadWishlist, toggleWishlist } from './wishlist.actions'
 import { store } from './store'
 import { LOGOUT, SET_USER } from './user.reducer'
 import { SET_WISHLIST } from './wishlist.reducer'
@@ -7,35 +7,44 @@ import { wishlistService } from '../services/wishlist.service'
 
 const maya = { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' }
 const noa = { id: 'auth-2', email: 'noa@test.com', fullname: 'Noa Levi', imgUrl: '' }
+// What GET /api/wishlist?ids=1 answers for each user
+const SAVED_IDS = { [maya.id]: ['gig-1'], [noa.id]: ['gig-3'] }
+
+function mockSavedIds() {
+  return vi
+    .spyOn(wishlistService, 'query')
+    .mockImplementation(async () => SAVED_IDS[store.getState().userModule.user.id])
+}
 
 describe('wishlist actions', () => {
   beforeEach(() => {
-    localStorage.clear()
     store.dispatch({ type: SET_WISHLIST, gigIds: [] })
-    localStorage.setItem(`wishlist_${maya.id}`, JSON.stringify(['g101']))
-    localStorage.setItem(`wishlist_${noa.id}`, JSON.stringify(['g103']))
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    store.dispatch({ type: LOGOUT })
   })
 
   it('loads the wishlist of the logged-in user, and an empty one when logged out', async () => {
+    const querySpy = mockSavedIds()
     store.dispatch({ type: SET_USER, user: maya })
     await loadWishlist()
-    expect(store.getState().wishlistModule.gigIds).toEqual(['g101'])
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-1'])
 
     store.dispatch({ type: LOGOUT })
     await loadWishlist()
     expect(store.getState().wishlistModule.gigIds).toEqual([])
+    // Logged out, so no request at all
+    expect(querySpy).toHaveBeenCalledTimes(1)
   })
 
   it("ignores an old user's wishlist that arrives after the new user's", async () => {
     let resolveMaya
-    vi.spyOn(wishlistService, 'query').mockImplementation((userId) =>
-      userId === maya.id
-        ? new Promise((resolve) => (resolveMaya = () => resolve(['g101'])))
-        : Promise.resolve(['g103']),
+    vi.spyOn(wishlistService, 'query').mockImplementation(() =>
+      store.getState().userModule.user.id === maya.id
+        ? new Promise((resolve) => (resolveMaya = () => resolve(SAVED_IDS[maya.id])))
+        : Promise.resolve(SAVED_IDS[noa.id]),
     )
 
     store.dispatch({ type: SET_USER, user: maya })
@@ -45,6 +54,36 @@ describe('wishlist actions', () => {
     resolveMaya()
     await mayaLoad
 
-    expect(store.getState().wishlistModule.gigIds).toEqual(['g103'])
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-3'])
+  })
+
+  it('fills the heart at once and keeps it when saving works', async () => {
+    store.dispatch({ type: SET_USER, user: maya })
+    let finishSaving
+    vi.spyOn(wishlistService, 'add').mockImplementation(
+      () => new Promise((resolve) => (finishSaving = resolve)),
+    )
+
+    const saving = toggleWishlist('gig-2')
+    // Before the server answers
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-2'])
+
+    finishSaving({ gigId: 'gig-2' })
+    await saving
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-2'])
+  })
+
+  it('reverts the heart when saving fails', async () => {
+    store.dispatch({ type: SET_USER, user: maya })
+    store.dispatch({ type: SET_WISHLIST, gigIds: ['gig-1'] })
+    vi.spyOn(wishlistService, 'add').mockRejectedValue(new Error('Network Error'))
+    vi.spyOn(wishlistService, 'remove').mockRejectedValue(new Error('Network Error'))
+
+    await expect(toggleWishlist('gig-2')).rejects.toThrow('Network Error')
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-1'])
+
+    // Removing that fails puts the heart back too
+    await expect(toggleWishlist('gig-1')).rejects.toThrow('Network Error')
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-1'])
   })
 })

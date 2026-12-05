@@ -5,10 +5,9 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { WishlistPage } from './WishlistPage'
 import { store } from '../store/store'
-import { loadWishlist } from '../store/wishlist.actions'
 import { SET_WISHLIST } from '../store/wishlist.reducer'
 import { SET_USER } from '../store/user.reducer'
-import { gigService } from '../services/gig.service'
+import { wishlistService } from '../services/wishlist.service'
 import demoGigs from '../data/gigs.json'
 
 const loggedinUser = { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' }
@@ -26,14 +25,17 @@ function renderPage() {
   )
 }
 
-async function saveGigs(gigIds) {
-  localStorage.setItem(`wishlist_${loggedinUser.id}`, JSON.stringify(gigIds))
-  await loadWishlist()
+// The hearts' ids in the store, and GET /api/wishlist answering with those gigs
+function saveGigs(gigs) {
+  act(() => {
+    store.dispatch({ type: SET_WISHLIST, gigIds: gigs.map((gig) => gig.id) })
+  })
+  return vi.spyOn(wishlistService, 'queryGigs').mockResolvedValue(gigs)
 }
 
 describe('WishlistPage', () => {
   beforeEach(() => {
-    localStorage.clear()
+    vi.spyOn(wishlistService, 'queryGigs').mockResolvedValue([])
     act(() => {
       store.dispatch({ type: SET_USER, user: loggedinUser })
       store.dispatch({ type: SET_WISHLIST, gigIds: [] })
@@ -44,8 +46,8 @@ describe('WishlistPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders the saved gigs', async () => {
-    await saveGigs(savedGigs.map((gig) => gig.id))
+  it('loads the saved gigs from the API', async () => {
+    const queryGigsSpy = saveGigs(savedGigs)
     renderPage()
 
     expect(await screen.findAllByRole('article')).toHaveLength(savedGigs.length)
@@ -57,6 +59,7 @@ describe('WishlistPage', () => {
     })
     const otherGig = demoGigs.find((gig) => !savedGigs.includes(gig))
     expect(screen.queryByRole('heading', { name: otherGig.title })).not.toBeInTheDocument()
+    expect(queryGigsSpy).toHaveBeenCalled()
   })
 
   it('renders an empty state', async () => {
@@ -70,8 +73,7 @@ describe('WishlistPage', () => {
   })
 
   it('shows an error when the gigs fail to load', async () => {
-    await saveGigs(['g101'])
-    vi.spyOn(gigService, 'query').mockRejectedValue(new Error('Network error'))
+    saveGigs(savedGigs).mockRejectedValue(new Error('Network error'))
     renderPage()
 
     expect(

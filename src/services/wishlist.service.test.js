@@ -1,36 +1,35 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { wishlistService } from './wishlist.service'
+import { httpService } from './http.service'
 
 describe('wishlistService', () => {
-  beforeEach(() => {
-    localStorage.clear()
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('adds a gig to the wishlist', async () => {
-    await wishlistService.add('u100', 'g101')
-    // Adding the same gig again doesn't duplicate it
-    const gigIds = await wishlistService.add('u100', 'g101')
+    const postSpy = vi.spyOn(httpService, 'post').mockResolvedValue({ gigId: 'gig-1' })
 
-    expect(gigIds).toEqual(['g101'])
-    expect(await wishlistService.query('u100')).toEqual(['g101'])
-    expect(JSON.parse(localStorage.getItem('wishlist_u100'))).toEqual(['g101'])
+    await wishlistService.add('gig-1')
+
+    expect(postSpy).toHaveBeenCalledWith('wishlist', { gigId: 'gig-1' })
   })
 
   it('removes a gig from the wishlist', async () => {
-    await wishlistService.add('u100', 'g101')
-    await wishlistService.add('u100', 'g103')
-    const gigIds = await wishlistService.remove('u100', 'g101')
+    const deleteSpy = vi.spyOn(httpService, 'delete').mockResolvedValue({ gigId: 'gig-1' })
 
-    expect(gigIds).toEqual(['g103'])
-    expect(await wishlistService.query('u100')).toEqual(['g103'])
+    await wishlistService.remove('gig-1')
+
+    expect(deleteSpy).toHaveBeenCalledWith('wishlist/gig-1')
   })
 
-  it('keeps a separate wishlist for each user', async () => {
-    await wishlistService.add('u100', 'g101')
-    await wishlistService.add('u101', 'g103')
+  it('loads the saved ids for the hearts and the saved gigs for the page', async () => {
+    const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue([])
 
-    expect(await wishlistService.query('u100')).toEqual(['g101'])
-    expect(await wishlistService.query('u101')).toEqual(['g103'])
-    expect(await wishlistService.query('u102')).toEqual([])
+    await wishlistService.query()
+    await wishlistService.queryGigs()
+
+    expect(getSpy).toHaveBeenNthCalledWith(1, 'wishlist', { ids: 1 })
+    expect(getSpy).toHaveBeenNthCalledWith(2, 'wishlist')
   })
 })
