@@ -1,6 +1,7 @@
 import { storageService } from './storage.service'
 import { reviewService } from './review.service'
 import { getSupabase, isSupabaseConfigured } from './supabase.service'
+import { httpService } from './http.service'
 
 const DEMO_USER = {
   id: 'u100',
@@ -38,6 +39,7 @@ export const userService = {
   signup,
   logout,
   getSessionUser,
+  getMe,
   onAuthChange,
   getAccessToken,
   getById,
@@ -108,6 +110,10 @@ async function getSessionUser() {
   const { data, error } = await supabase.auth.getSession()
   if (error) throw error
   return _setLoggedinUser(data.session?.user)
+}
+
+function getMe() {
+  return httpService.get('users/me')
 }
 
 function onAuthChange(onChange) {

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { userService } from './user.service'
+import { httpService } from './http.service'
 import demoGigs from '../data/gigs.json'
 
 const { auth } = vi.hoisted(() => ({
@@ -74,6 +75,25 @@ describe('userService auth', () => {
     vi.clearAllMocks()
     auth.signOut.mockResolvedValue({ error: null })
     await userService.logout()
+  })
+
+  it('loads the app user from /api/users/me', async () => {
+    const appUser = {
+      id: 'auth-1',
+      username: 'maya',
+      fullname: 'Maya Cohen',
+      imgUrl: 'https://img.test/maya.png',
+      isSeller: true,
+      level: 'LEVEL_2',
+      about: 'Logo designer',
+      country: 'Israel',
+      languages: ['English', 'Hebrew'],
+    }
+    const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue(appUser)
+
+    expect(await userService.getMe()).toEqual(appUser)
+    expect(getSpy).toHaveBeenCalledWith('users/me')
+    getSpy.mockRestore()
   })
 
   it('getLoggedinUser returns the demo user when nobody is logged in', () => {

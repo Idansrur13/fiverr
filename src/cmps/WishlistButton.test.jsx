@@ -4,10 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { WishlistButton } from './WishlistButton'
+import { AppLoginModal } from './AppLoginModal'
 import { GigPreview } from './GigPreview'
 import { store } from '../store/store'
 import { SET_WISHLIST } from '../store/wishlist.reducer'
-import { LOGOUT, SET_USER } from '../store/user.reducer'
+import { CLOSE_LOGIN_MODAL, LOGOUT, SET_USER } from '../store/user.reducer'
 import demoGigs from '../data/gigs.json'
 
 const gig = demoGigs.find((demoGig) => demoGig.id === 'g101')
@@ -23,6 +24,7 @@ describe('WishlistButton', () => {
     act(() => {
       store.dispatch({ type: SET_USER, user: loggedinUser })
       store.dispatch({ type: SET_WISHLIST, gigIds: [] })
+      store.dispatch({ type: CLOSE_LOGIN_MODAL })
     })
   })
 
@@ -63,7 +65,12 @@ describe('WishlistButton', () => {
     act(() => {
       store.dispatch({ type: LOGOUT })
     })
-    renderWithStore(<WishlistButton gigId={gig.id} />)
+    renderWithStore(
+      <>
+        <WishlistButton gigId={gig.id} />
+        <AppLoginModal />
+      </>,
+    )
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Save to wishlist' }))
