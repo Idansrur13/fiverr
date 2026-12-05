@@ -98,7 +98,7 @@
 }
 
 .orders-dropdown-status[data-status='PENDING'] {
-  background-color: color-mix(in srgb, var(--clr-star) 20%, transparent);
+  background-color: color-mix(in srgb, #ffb33e 20%, transparent);
   color: #a15c00;
 }
 

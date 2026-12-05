@@ -16,7 +16,7 @@
   --clr-bg-dark: #0d4026;
   --clr-bg-darker: #062a17;
   --clr-bg-service: #003912;
-  --clr-star: #ffb33e;
+  --clr-star: #222325;
   --clr-error: #e44e4e;
   --clr-top-rated-bg: #ffe0b3;
   --clr-top-rated-text: #421300;
@@ -43,14 +43,31 @@
   --shadow-service-card: 0 3px 10px rgba(0, 0, 0, 0.13);
 
   --layout-gutter: 32px;
-  --layout-max-width: 1400px;
+  --layout-max-width: 1336px;
 
   --header-height: 80px;
 }
 
+@media (max-width: 1159px) {
+  :root {
+    --layout-gutter: 44px;
+  }
+}
+
+@media (max-width: 899px) {
+  :root {
+    --layout-gutter: 32px;
+  }
+}
+
 @media (max-width: 600px) {
   :root {
-    --layout-gutter: 16px;
     --header-height: 64px;
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --layout-gutter: 24px;
   }
 }
