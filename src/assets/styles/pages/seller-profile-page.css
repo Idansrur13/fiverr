@@ -6,16 +6,6 @@
   gap: var(--space-xl);
 }
 
-/* Read by screen readers only ("From Israel", "Speaks English") */
-.seller-profile-page .visually-hidden-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Header */
 .seller-profile-header {
   display: flex;
@@ -47,15 +37,16 @@
 }
 
 .seller-profile-name-row h1 {
-  font-size: var(--fs-xl);
-  line-height: 1.2;
+  font-size: 24px;
+  line-height: 32px;
   font-weight: 700;
   color: var(--clr-text-dark);
   overflow-wrap: anywhere;
 }
 
 .seller-profile-username {
-  font-size: var(--fs-md);
+  font-size: 18px;
+  line-height: 26px;
   color: var(--clr-text-light);
 }
 
@@ -64,15 +55,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm) var(--space-md);
-}
-
-.seller-profile-level {
-  padding: 2px var(--space-sm);
-  border-radius: var(--radius-sm);
-  background-color: var(--clr-bg-light);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--clr-text-dark);
 }
 
 .seller-profile-rating,
@@ -95,7 +77,8 @@
 }
 
 .seller-profile-tagline {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
+  line-height: 24px;
   color: var(--clr-text);
 }
 
@@ -154,13 +137,14 @@
 
 .seller-profile-section h2 {
   margin-block-end: var(--space-md);
-  font-size: var(--fs-lg);
+  font-size: 24px;
+  line-height: 32px;
   color: var(--clr-text-dark);
 }
 
 .seller-profile-about {
   color: var(--clr-text);
-  line-height: 1.6;
+  line-height: 24px;
 }
 
 .seller-profile-services {
@@ -226,11 +210,6 @@
 .seller-profile-contact-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.seller-profile-response {
-  font-size: var(--fs-sm);
-  color: var(--clr-text-light);
 }
 
 @media (max-width: 1160px) {

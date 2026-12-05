@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { Languages, MapPin, Star } from 'lucide-react'
 import { SellerServiceCard } from '../cmps/SellerServiceCard'
 import { ReviewList } from '../cmps/ReviewList'
+import { LevelBadge } from '../cmps/LevelBadge'
 import { userService } from '../services/user.service'
 
 // How long a smooth scroll after a tab click takes
@@ -87,7 +88,6 @@ export function SellerProfilePage() {
 
   const { username, fullname, imgUrl, level, about, country, languages, rating, reviewsCount } =
     seller
-  const levelLabel = userService.getLevelLabel(level)
   const tagline = getTagline(about)
 
   return (
@@ -101,7 +101,7 @@ export function SellerProfilePage() {
               {username && <span className="seller-profile-username">@{username}</span>}
             </div>
             <div className="seller-profile-meta">
-              {levelLabel && <span className="seller-profile-level">{levelLabel}</span>}
+              <LevelBadge level={level} />
               {reviewsCount > 0 && (
                 <p className="seller-profile-rating">
                   <Star size={16} className="seller-profile-star" aria-hidden="true" />
@@ -116,14 +116,14 @@ export function SellerProfilePage() {
                 {country && (
                   <li>
                     <MapPin size={16} aria-hidden="true" />
-                    <span className="visually-hidden-text">From </span>
+                    <span className="visually-hidden">From </span>
                     {country}
                   </li>
                 )}
                 {languages.length > 0 && (
                   <li>
                     <Languages size={16} aria-hidden="true" />
-                    <span className="visually-hidden-text">Speaks </span>
+                    <span className="visually-hidden">Speaks </span>
                     {languages.join(', ')}
                   </li>
                 )}
@@ -204,12 +204,6 @@ export function SellerProfilePage() {
         <button type="button" className="seller-profile-contact-btn" disabled>
           Contact me
         </button>
-        {/* Shown only when the data has it ("real data, not made-up data") */}
-        {seller.responseTime && (
-          <p className="seller-profile-response">
-            Average response time: <strong>{seller.responseTime}</strong>
-          </p>
-        )}
       </aside>
     </section>
   )

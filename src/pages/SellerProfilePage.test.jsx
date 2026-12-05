@@ -46,7 +46,10 @@ describe('SellerProfilePage', () => {
     const name = await screen.findByRole('heading', { level: 1, name: seller.fullname })
     const header = name.closest('header')
     expect(within(header).getByText(`@${SELLER_ID}`)).toBeInTheDocument()
-    expect(within(header).getByText('Top Rated')).toBeInTheDocument()
+    // The shared level badge, like on the gig card and the gig page
+    const level = within(header).getByText('Top Rated')
+    expect(level).toHaveClass('level-badge', 'top-rated')
+    expect(within(level).getByText('◆◆◆')).toBeInTheDocument()
     expect(within(header).getByText(avgRating.toFixed(1))).toBeInTheDocument()
     expect(within(header).getByText(`(${sellerReviews.length} reviews)`)).toBeInTheDocument()
     // The one-line description is the first sentence of "about"
@@ -147,8 +150,6 @@ describe('SellerProfilePage', () => {
 
     const card = await screen.findByRole('complementary', { name: `Contact ${seller.fullname}` })
     expect(within(card).getByRole('button', { name: 'Contact me' })).toBeDisabled()
-    // There's no response time in the data, so the line isn't shown
-    expect(within(card).queryByText(/Average response time/)).not.toBeInTheDocument()
   })
 
   it('shows a not found message for an unknown user', async () => {
