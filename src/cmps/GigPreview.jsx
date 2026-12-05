@@ -2,15 +2,20 @@ import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { ImgCarousel } from './ImgCarousel'
 import { WishlistButton } from './WishlistButton'
-import { userService } from '../services/user.service'
+import { LevelBadge } from './LevelBadge'
 
 export function GigPreview({ gig }) {
-  const { id, title, price, images = [], owner, reviews = [] } = gig
+  const { id, title, price, packages = [], images = [], owner, reviews = [] } = gig
   const reviewsCount = reviews.length
   const rating = reviewsCount
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount
     : 0
-  const levelLabel = userService.getLevelLabel(owner.level)
+
+  const startingPrice =
+    price ??
+    (packages.length
+      ? Math.min(...packages.map((pkg) => Number(pkg.price)).filter((val) => !Number.isNaN(val)))
+      : null)
 
   return (
     <article className="gig-preview">
@@ -25,22 +30,18 @@ export function GigPreview({ gig }) {
           <img className="gig-preview-avatar" src={owner.imgUrl} alt="" />
           <span className="gig-preview-seller-name">{owner.fullname}</span>
         </Link>
-        {levelLabel && (
-          <span className={`gig-preview-level ${owner.level === 'TOP_RATED' ? 'top-rated' : ''}`}>
-            {levelLabel}
-          </span>
-        )}
+        <LevelBadge level={owner.level} className="gig-preview-level" />
       </div>
       <Link to={`/gig/${id}`} className="gig-preview-link">
         <h3 className="gig-preview-title">{title}</h3>
         {reviewsCount > 0 && (
           <p className="gig-preview-rating">
-            <Star size={14} className="gig-preview-star" aria-hidden="true" />
+            <Star size={16} className="gig-preview-star" aria-hidden="true" />
             <span className="gig-preview-rating-value">{rating.toFixed(1)}</span>
             <span className="gig-preview-reviews-count">({reviewsCount})</span>
           </p>
         )}
-        <p className="gig-preview-price">From ${price}</p>
+        {startingPrice != null && <p className="gig-preview-price">From ${startingPrice}</p>}
       </Link>
     </article>
   )

@@ -25,7 +25,7 @@ const TEXTS = {
     switchPrompt: "Don't have an account?",
     switchAction: 'Join here',
   },
-  signup: {
+  join: {
     title: 'Create a new account',
     emailTitle: 'Continue with your email',
     emailOption: 'Continue with email',
@@ -47,10 +47,10 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const panelRef = useRef(null)
   const mainRef = useRef(null)
-  const isSignup = mode === 'signup'
+  const isJoin = mode === 'join'
   const texts = TEXTS[mode]
   const isFilled =
-    !!fields.email.trim() && !!fields.password && (!isSignup || !!fields.fullname.trim())
+    !!fields.email.trim() && !!fields.password && (!isJoin || !!fields.fullname.trim())
 
   useEffect(() => {
     function onMouseDown(ev) {
@@ -86,7 +86,7 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
   }
 
   function switchMode() {
-    setMode(isSignup ? 'login' : 'signup')
+    setMode(isJoin ? 'login' : 'join')
     setIsEmailStep(false)
     setErrors({})
     setSubmitErrorMsg('')
@@ -124,7 +124,7 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
     setIsSending(true)
     setSubmitErrorMsg('')
     try {
-      if (isSignup) {
+      if (isJoin) {
         await signup({ fullname: fields.fullname.trim(), email, password: fields.password })
       } else {
         await login({ email, password: fields.password })
@@ -178,7 +178,7 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
               <h2 id="login-modal-title">{texts.emailTitle}</h2>
 
               <form className="login-form" onSubmit={handleSubmit} noValidate>
-                {isSignup && (
+                {isJoin && (
                   <div className="login-field">
                     <label htmlFor="login-fullname">Full name</label>
                     <input
@@ -215,7 +215,7 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
                       id="login-password"
                       name="password"
                       type={isPasswordShown ? 'text' : 'password'}
-                      autoComplete={isSignup ? 'new-password' : 'current-password'}
+                      autoComplete={isJoin ? 'new-password' : 'current-password'}
                       value={fields.password}
                       onChange={handleChange}
                       aria-invalid={!!errors.password}
@@ -234,7 +234,7 @@ export function LoginModal({ mode: initialMode = 'login', initialErrorMsg = '', 
                   <p id="login-password-error" className="login-field-error">
                     {errors.password}
                   </p>
-                  {!isSignup && (
+                  {!isJoin && (
                     <button type="button" className="login-forgot" disabled>
                       Forgot password?
                     </button>

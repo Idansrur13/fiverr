@@ -211,7 +211,7 @@ describe('LoginModal', () => {
   })
 
   it('validates the email and password length', async () => {
-    const { user } = renderModal('signup')
+    const { user } = renderModal('join')
     await openEmailStep(user, 'Continue with email')
     await user.type(screen.getByLabelText('Full name'), '   ')
     await fillLogin(user, { email: 'maya@test', password: 'short' })
@@ -254,7 +254,7 @@ describe('LoginModal', () => {
       data: { user: authUser, session: { access_token: 'token' } },
       error: null,
     })
-    const { onClose, user } = renderModal('signup')
+    const { onClose, user } = renderModal('join')
     await openEmailStep(user, 'Continue with email')
 
     await user.type(screen.getByLabelText('Full name'), 'Maya Cohen')

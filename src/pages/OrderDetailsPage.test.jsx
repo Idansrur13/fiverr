@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { orderService } from '../services/order.service'
+import { reviewService } from '../services/review.service'
 import { userService } from '../services/user.service'
 import { OrderDetailsPage } from './OrderDetailsPage'
 
@@ -46,11 +48,14 @@ describe('OrderDetailsPage', () => {
   it('loads the order by the id in the url', async () => {
     renderOrderDetails('/orders/order-123')
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
     expect(orderService.getById).toHaveBeenCalledWith('order-123')
     expect(screen.getByText('Order #order-123')).toBeInTheDocument()
     expect(screen.getByText('Seller: Seller Name')).toBeInTheDocument()
     expect(screen.getByText('Nov 25, 2026')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
   })
 
   it('renders the price breakdown with service fee and total', async () => {
@@ -70,11 +75,78 @@ describe('OrderDetailsPage', () => {
     expect(screen.getByRole('link', { name: 'Order again' })).toHaveAttribute('href', '/gig/gig-1')
   })
 
+  it('shows the review form only to the buyer after the order is completed', async () => {
+    orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
+    renderOrderDetails()
+
+    expect(await screen.findByRole('heading', { name: 'Write a review' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Your review')).toBeInTheDocument()
+  })
+
+  it('does not show the review form to the seller', async () => {
+    vi.spyOn(userService, 'getLoggedinUser').mockReturnValue({
+      id: 'seller-1',
+      fullname: 'Seller Name',
+    })
+    orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
+    renderOrderDetails()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
+  })
+
+  it('shows an existing review instead of the form', async () => {
+    orderService.getById.mockResolvedValue({
+      ...order,
+      status: 'COMPLETED',
+      review: {
+        id: 'review-1',
+        rating: 5,
+        txt: 'Excellent work from start to finish.',
+        createdAt: '2026-11-25T12:00:00.000Z',
+        by: { fullname: 'Buyer' },
+      },
+    })
+    renderOrderDetails()
+
+    expect(await screen.findByText('Excellent work from start to finish.')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
+  })
+
+  it('updates the order view after a review is submitted', async () => {
+    const userEventInstance = userEvent.setup()
+    const review = {
+      id: 'review-2',
+      rating: 5,
+      txt: 'Excellent work from start to finish.',
+      createdAt: '2026-11-25T12:00:00.000Z',
+      by: { fullname: 'Buyer' },
+    }
+    orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
+    vi.spyOn(reviewService, 'add').mockResolvedValue(review)
+    renderOrderDetails()
+
+    await screen.findByRole('heading', { name: 'Write a review' })
+    await userEventInstance.click(screen.getByRole('button', { name: 'Rate 5 out of 5 stars' }))
+    await userEventInstance.type(screen.getByLabelText('Your review'), review.txt)
+    await userEventInstance.click(screen.getByRole('button', { name: 'Submit review' }))
+
+    expect(await screen.findByRole('heading', { name: 'Your review' })).toBeInTheDocument()
+    expect(screen.getByText(review.txt)).toBeInTheDocument()
+  })
+
   it('loads the order and shows payment confirmation when payment was confirmed', async () => {
     renderOrderDetails('/orders/order-123', { paymentConfirmed: true })
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Your order has been placed successfully.')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Your order has been placed successfully.')).toHaveAttribute(
+      'role',
+      'status',
+    )
     expect(orderService.getById).toHaveBeenCalledWith('order-123')
   })
 
@@ -96,7 +168,10 @@ describe('OrderDetailsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Local logo gig' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Your order has been placed successfully.')
+    expect(screen.getByText('Your order has been placed successfully.')).toHaveAttribute(
+      'role',
+      'status',
+    )
     expect(screen.getByText('Seller: Seller Name')).toBeInTheDocument()
     expect(screen.getAllByText('$52.75')).toHaveLength(2)
     localStorage.removeItem('orderDB')
@@ -150,7 +225,24 @@ describe('OrderDetailsPage', () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()
 
-    expect(await screen.findByRole('heading', { name: 'Logo design' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Order again' })).not.toBeInTheDocument()
+  })
+
+  it('hides the countdown for a delivered order', async () => {
+    orderService.getById.mockResolvedValue({
+      ...order,
+      status: 'DELIVERED',
+      deliveredAt: '2026-11-24T12:00:00.000Z',
+    })
+    renderOrderDetails()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+    expect(screen.queryByText('Late')).not.toBeInTheDocument()
   })
 })

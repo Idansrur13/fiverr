@@ -69,7 +69,7 @@ describe('UserMenu', () => {
     expect(onOpenLogin).toHaveBeenLastCalledWith('login')
 
     await user.click(screen.getByRole('button', { name: 'Join' }))
-    expect(onOpenLogin).toHaveBeenLastCalledWith('signup')
+    expect(onOpenLogin).toHaveBeenLastCalledWith('join')
   })
 
   it('shows the user avatar when logged in', () => {

@@ -2,6 +2,18 @@ export const ORDER_INCLUDE = {
   buyer: { select: { id: true, fullname: true, imgUrl: true } },
   seller: { select: { id: true, fullname: true, imgUrl: true } },
   gig: { select: { id: true, title: true, images: true } },
+  review: {
+    include: {
+      reviewer: {
+        select: {
+          id: true,
+          fullname: true,
+          imgUrl: true,
+          country: true,
+        },
+      },
+    },
+  },
   package: {
     select: {
       id: true,
@@ -29,9 +41,24 @@ export function toOrderResponse(order) {
       title: order.gig.title,
       imgUrl: order.gig.images[0] || '',
     },
+    review: order.review ? toReviewResponse(order.review) : null,
     package: {
       ...order.package,
       price: Number(order.package.price),
     },
+  }
+}
+
+function toReviewResponse(review) {
+  return {
+    id: review.id,
+    orderId: review.orderId,
+    gigId: review.gigId,
+    reviewerId: review.reviewerId,
+    by: review.reviewer,
+    rating: review.rating,
+    text: review.text,
+    txt: review.text,
+    createdAt: review.createdAt,
   }
 }

@@ -286,6 +286,7 @@ docker compose down
 - תיקיית `prisma/migrations` נכנסת ל-Git יחד עם השינוי
 - **אסור לערוך migration קיים** – רק להוסיף חדש
 - **אסור לשנות טבלאות ידנית בדשבורד של Supabase**
+- **כל טבלה חדשה מקבלת `ENABLE ROW LEVEL SECURITY` באותה migration.** יוצרים את ה-migration עם `npx prisma migrate dev --create-only --name <change_name>`, מוסיפים בסוף ה-`migration.sql` שורה `ALTER TABLE "<Table>" ENABLE ROW LEVEL SECURITY;` לכל טבלה חדשה, ורק אז מריצים `npx prisma migrate dev`. הטסט `tests/api/rls.test.js` נכשל אם שכחתם. ההסבר ב-[SETUP.md](docs/SETUP.md#row-level-security)
 - migration אחד לכל PR, ומודיעים בקבוצה כשנכנס שינוי schema
 - אחרי `git pull` עם migration חדש מריצים `npx prisma migrate dev`
 - Prisma client אחד משותף ב-`api/_lib/prisma.js` – לא יוצרים `new PrismaClient()` בכל קובץ

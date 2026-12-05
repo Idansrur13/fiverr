@@ -21,6 +21,7 @@ export const gigService = {
   getPriceRanges,
   querySellerGigs,
   getSellerGig,
+  setSellerGigStatus,
   queryCategories,
   getById,
   save,
@@ -95,6 +96,10 @@ function querySellerGigs({ status } = {}) {
 
 function getSellerGig(gigId) {
   return httpService.get(`seller/gigs/${gigId}`)
+}
+
+function setSellerGigStatus(gigId, status) {
+  return httpService.patch(`seller/gigs/${gigId}`, { status })
 }
 
 function queryCategories() {

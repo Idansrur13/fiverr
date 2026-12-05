@@ -30,11 +30,19 @@ describe('SellerBadge', () => {
     expect(link).toHaveTextContent('(1 review)')
   })
 
-  it('shows the diamonds only for a top rated seller', () => {
+  it('shows the diamonds of each level', () => {
     const { rerender } = render(<SellerBadge level="TOP_RATED" rating={5} />)
     expect(screen.getByText('◆◆◆')).toBeInTheDocument()
 
     rerender(<SellerBadge level="LEVEL_2" rating={5} />)
-    expect(screen.queryByText('◆◆◆')).not.toBeInTheDocument()
+    expect(screen.getByText('◆◆◇')).toBeInTheDocument()
+
+    rerender(<SellerBadge level="LEVEL_1" rating={5} />)
+    expect(screen.getByText('◆◇◇')).toBeInTheDocument()
+
+    // A new seller has no diamonds
+    rerender(<SellerBadge level="NEW" rating={5} />)
+    expect(screen.getByText('New Seller')).toBeInTheDocument()
+    expect(screen.queryByText(/[◆◇]/)).not.toBeInTheDocument()
   })
 })

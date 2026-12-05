@@ -1,6 +1,7 @@
 import { storageService } from './storage.service'
 import { reviewService } from './review.service'
 import { getSupabase, isSupabaseConfigured } from './supabase.service'
+import { httpService } from './http.service'
 
 const DEMO_USER = {
   id: 'u100',
@@ -21,6 +22,13 @@ const LEVEL_LABELS = {
   TOP_RATED: 'Top Rated',
 }
 
+// The diamonds fiverr.com shows after a level (filled ◆ / empty ◇)
+const LEVEL_DIAMONDS = {
+  LEVEL_1: '◆◇◇',
+  LEVEL_2: '◆◆◇',
+  TOP_RATED: '◆◆◆',
+}
+
 let loggedinUser = null
 
 export const userService = {
@@ -31,10 +39,12 @@ export const userService = {
   signup,
   logout,
   getSessionUser,
+  getMe,
   onAuthChange,
   getAccessToken,
   getById,
   getLevelLabel,
+  getLevelDiamonds,
 }
 
 function getLoggedinUser() {
@@ -102,6 +112,10 @@ async function getSessionUser() {
   return _setLoggedinUser(data.session?.user)
 }
 
+function getMe() {
+  return httpService.get('users/me')
+}
+
 function onAuthChange(onChange) {
   if (!isSupabaseConfigured()) return () => {}
   let subscription = null
@@ -147,6 +161,10 @@ function _toUser({ id, email, user_metadata: metadata = {} }) {
 
 function getLevelLabel(level) {
   return LEVEL_LABELS[level] || ''
+}
+
+function getLevelDiamonds(level) {
+  return LEVEL_DIAMONDS[level] || ''
 }
 
 // A seller's public profile in the same shape as GET /api/users/[id]. Until the frontend

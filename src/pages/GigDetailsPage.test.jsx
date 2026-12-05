@@ -1,12 +1,15 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { GigDetailsPage } from './GigDetailsPage'
 import { gigService } from '../services/gig.service'
+import { reviewService } from '../services/review.service'
 import gigs from '../data/gigs.json'
 import { store } from '../store/store'
 import { SET_GIG } from '../store/gig.reducer'
+import { userService } from '../services/user.service'
 
 vi.mock('../services/gig.service', () => ({
   gigService: {
@@ -18,10 +21,47 @@ vi.mock('../services/gig.service', () => ({
       maxPrice: '',
       daysToMake: '',
     })),
+    query: vi.fn(),
   },
 }))
 
 const gig = gigs.find((item) => item.id === 'g101')
+const relatedGig = gigs.find((item) => item.id !== gig.id && item.category === gig.category)
+const sellerRelatedGig = gigs.find((item) => item.id !== gig.id && item.owner.id === gig.owner.id)
+let intersectionObservers
+let scrollIntoViewDescriptor
+const packages = [
+  {
+    id: 'basic',
+    tier: 'BASIC',
+    title: 'Starter logo',
+    price: 40,
+    description: 'One logo concept',
+    revisions: 1,
+    daysToMake: 2,
+    features: ['Logo concept'],
+  },
+  {
+    id: 'standard',
+    tier: 'STANDARD',
+    title: 'Brand logo',
+    price: 90,
+    description: 'Three logo concepts',
+    revisions: 3,
+    daysToMake: 4,
+    features: ['Logo concept', 'Source files'],
+  },
+  {
+    id: 'premium',
+    tier: 'PREMIUM',
+    title: 'Full brand',
+    price: 150,
+    description: 'Full brand identity',
+    revisions: 5,
+    daysToMake: 6,
+    features: ['Logo concept', 'Source files', 'Brand guide'],
+  },
+]
 
 function renderWithRoute(gigId = 'g101') {
   return render(
@@ -36,9 +76,36 @@ function renderWithRoute(gigId = 'g101') {
 }
 
 describe('GigDetailsPage', () => {
+  afterEach(() => {
+    if (scrollIntoViewDescriptor) {
+      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', scrollIntoViewDescriptor)
+      return
+    }
+    delete HTMLElement.prototype.scrollIntoView
+  })
+
   beforeEach(() => {
+    vi.restoreAllMocks()
+    scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollIntoView',
+    )
     vi.clearAllMocks()
+    intersectionObservers = []
+    globalThis.IntersectionObserver = class {
+      constructor(callback) {
+        this.callback = callback
+        intersectionObservers.push(this)
+      }
+
+      observe() {}
+
+      disconnect() {}
+    }
     store.dispatch({ type: SET_GIG, gig: null })
+    gigService.query.mockResolvedValue([])
+    vi.spyOn(userService, 'getById').mockResolvedValue({ gigs: [] })
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   })
 
   it('shows a loader while the gig is loading', () => {
@@ -111,12 +178,84 @@ describe('GigDetailsPage', () => {
     gigService.getById.mockResolvedValue(gig)
     const { container } = renderWithRoute('g101')
 
-    expect(await screen.findByText('$45')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Continue/ })).toBeInTheDocument()
     const sidebar = container.querySelector('.gig-details-sidebar')
     const orderCard = sidebar.querySelector('.order-card')
 
     expect(orderCard).toBeInTheDocument()
     expect(orderCard.tagName).toBe('DIV')
     expect(sidebar.querySelector('aside')).toBeNull()
+  })
+
+  it('renders reviews loaded from the reviews API', async () => {
+    const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
+    const apiReview = {
+      id: 'api-review-1',
+      rating: 4,
+      txt: 'A new review saved through the API.',
+      createdAt: '2026-12-01T12:00:00.000Z',
+      by: { fullname: 'API Reviewer', country: 'Canada' },
+    }
+    gigService.getById.mockResolvedValue({ ...gig, id: gigId, reviews: [] })
+    vi.spyOn(reviewService, 'getByGig').mockResolvedValue([apiReview])
+
+    renderWithRoute(gigId)
+
+    expect(await screen.findByText(apiReview.txt)).toBeInTheDocument()
+    expect(reviewService.getByGig).toHaveBeenCalledWith(gigId)
+  })
+
+  it('scrolls to the top when navigating to another gig', async () => {
+    gigService.getById.mockImplementation((id) =>
+      Promise.resolve(gigs.find((item) => item.id === id)),
+    )
+    gigService.query.mockResolvedValue([relatedGig])
+    userService.getById.mockResolvedValue({ gigs: [sellerRelatedGig] })
+    renderWithRoute('g101')
+    expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
+
+    const sellerCarousel = await screen.findByRole('region', {
+      name: `More services by ${gig.owner.fullname}`,
+    })
+    act(() => {
+      intersectionObservers.forEach((observer) => observer.callback([{ isIntersecting: true }]))
+    })
+    expect(userService.getById).toHaveBeenCalledWith(gig.owner.id)
+    await userEvent.click(
+      await within(sellerCarousel).findByRole('link', { name: sellerRelatedGig.title }),
+    )
+
+    expect(await screen.findByRole('heading', { name: sellerRelatedGig.title })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' })
+    })
+  })
+
+  it('hides Compare packages for a gig with one package', async () => {
+    gigService.getById.mockResolvedValue({ ...gig, packages: [packages[0]] })
+    renderWithRoute('g101')
+
+    expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Compare packages' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tablist', { name: 'Packages' })).not.toBeInTheDocument()
+  })
+
+  it('selects the package in the order card from the table', async () => {
+    const scrollIntoView = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    })
+    gigService.getById.mockResolvedValue({ ...gig, packages })
+    renderWithRoute('g101')
+
+    expect(await screen.findByRole('heading', { name: 'Compare packages' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Select Premium' }))
+
+    expect(await screen.findByRole('tab', { name: 'Premium' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
   })
 })

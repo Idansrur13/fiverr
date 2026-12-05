@@ -9,7 +9,7 @@
 
 .order-details-header {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-lg);
 }
@@ -32,12 +32,6 @@
 .order-details-due {
   margin-top: var(--space-sm);
   color: var(--clr-text-light);
-}
-
-.order-details-due {
-  display: grid;
-  gap: var(--space-xs);
-  text-align: end;
 }
 
 .order-details-message,
@@ -142,7 +136,7 @@
 
 .order-details-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
   align-items: start;
   gap: var(--space-lg);
 }
@@ -158,6 +152,11 @@
   background-color: var(--clr-bg);
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-sm);
+}
+
+.order-details-main {
+  display: grid;
+  gap: var(--space-lg);
 }
 
 .order-details-card > h2,
@@ -233,6 +232,10 @@
   gap: var(--space-md);
 }
 
+.order-details-summary dl > div {
+  align-items: flex-start;
+}
+
 .order-details-summary dt {
   color: var(--clr-text-light);
 }
@@ -240,6 +243,8 @@
 .order-details-summary dd {
   margin: 0;
   font-weight: 600;
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
 .order-details-summary-total {
@@ -270,6 +275,126 @@
   cursor: not-allowed;
 }
 
+.order-activity {
+  min-width: 0;
+  padding: var(--space-lg);
+  background-color: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+}
+
+.order-activity > h2 {
+  margin-bottom: var(--space-lg);
+  font-size: var(--fs-md);
+}
+
+.order-activity-list {
+  display: grid;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-activity-event {
+  display: flex;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.order-activity-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--clr-text-dark);
+  background-color: var(--clr-bg-light);
+  border-radius: 50%;
+}
+
+.order-activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-activity-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.order-activity-heading h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.order-activity-heading time,
+.order-activity-empty {
+  color: var(--clr-text-light);
+  font-size: var(--fs-sm);
+}
+
+.order-activity-content p {
+  margin-top: var(--space-sm);
+  color: var(--clr-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.delivery-countdown {
+  margin: 0 var(--space-lg) var(--space-lg);
+  padding: var(--space-md);
+  background-color: var(--clr-bg-light);
+  border-radius: var(--radius-sm);
+}
+
+.delivery-countdown > p {
+  margin-bottom: var(--space-sm);
+  font-weight: 600;
+}
+
+.delivery-countdown dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.delivery-countdown dl > div {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.delivery-countdown dt {
+  color: var(--clr-text-light);
+  font-size: var(--fs-xs);
+}
+
+.delivery-countdown dd {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.delivery-countdown.is-late {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--clr-error);
+}
+
+.delivery-countdown.is-late strong {
+  font-size: var(--fs-md);
+}
+
+.delivery-countdown.is-late span {
+  font-size: var(--fs-sm);
+}
+
 @media (max-width: 800px) {
   .order-details-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -277,6 +402,20 @@
 
   .order-details-summary {
     position: static;
+  }
+
+  .order-details-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .order-details-summary {
+    order: -1;
+    width: 100%;
+  }
+
+  .order-details-main {
+    width: 100%;
   }
 }
 
@@ -293,10 +432,6 @@
 
   .order-details-header h1 {
     font-size: var(--fs-lg);
-  }
-
-  .order-details-due {
-    text-align: start;
   }
 
   .order-timeline {

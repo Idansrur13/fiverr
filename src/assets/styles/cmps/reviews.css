@@ -34,6 +34,7 @@
   margin: 0;
   color: var(--clr-text);
   font-size: 16px;
+  line-height: 22px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -106,7 +107,7 @@
 
 .review-stats-count {
   color: var(--clr-text-light);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-md);
   text-align: right;
 }
 
@@ -120,6 +121,8 @@
 .review-stats-breakdown h4 {
   color: var(--clr-text);
   font-size: var(--fs-md);
+  line-height: 1.4;
+  font-weight: 600;
 }
 
 .review-stats-breakdown-row {
@@ -192,7 +195,8 @@
 .review-preview-country,
 .review-preview-rating time {
   color: var(--clr-text-light);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
+  line-height: 18px;
 }
 
 .review-preview-country {
@@ -227,7 +231,6 @@
 .review-preview-text {
   margin: var(--space-md) 0 0;
   color: var(--clr-text);
-  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
