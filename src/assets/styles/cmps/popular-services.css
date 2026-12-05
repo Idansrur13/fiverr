@@ -8,28 +8,6 @@
   color: var(--clr-text);
 }
 
-.popular-services-carousel {
-  position: relative;
-}
-
-/* No visible scrollbar: arrows on desktop, a finger on touch screens */
-.popular-services-list {
-  display: flex;
-  gap: var(--space-md);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.popular-services-list::-webkit-scrollbar {
-  display: none;
-}
-
-.popular-services-list li {
-  flex-shrink: 0;
-  scroll-snap-align: start;
-}
-
 .popular-service {
   display: flex;
   flex-direction: column;
@@ -63,40 +41,6 @@
 
 .popular-service:hover .popular-service-img {
   opacity: 0.9;
-}
-
-/* Round white arrows on the edges of the list, vertically centered */
-.popular-services-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background-color: var(--clr-bg);
-  box-shadow: var(--shadow-service-card);
-  color: var(--clr-text-dark);
-  transform: translateY(-50%);
-}
-
-/* Half outside the list, but never past the side gutter (no page scroll on narrow screens) */
-.popular-services-arrow.prev {
-  left: 0;
-  translate: max(-50%, -1 * var(--layout-gutter)) 0;
-}
-
-.popular-services-arrow.next {
-  right: 0;
-  translate: min(50%, var(--layout-gutter)) 0;
-}
-
-/* Touch screens scroll with a finger, so no arrows */
-@media (hover: none) {
-  .popular-services-arrow {
-    display: none;
-  }
 }
 
 @media (min-width: 900px) {

@@ -17,6 +17,7 @@ import { ReviewStats } from '../cmps/ReviewStats'
 import { ComparePackages } from '../cmps/ComparePackages'
 import { RelatedGigs } from '../cmps/RelatedGigs'
 import { reviewService } from '../services/review.service'
+import { recentlyViewedService } from '../services/recently-viewed.service'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -31,6 +32,7 @@ export function GigDetailsPage() {
   const { gigId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const gig = useSelector((state) => state.gigModule.gig)
+  const userId = useSelector((state) => state.userModule.user?.id)
   const [loadedGigId, setLoadedGigId] = useState(null)
   const [serverReviewState, setServerReviewState] = useState({
     gigId: null,
@@ -79,6 +81,11 @@ export function GigDetailsPage() {
       isCancelled = true
     }
   }, [gigId])
+
+  // A gig a logged in user opens goes to the home page's "Recently viewed" (#148)
+  useEffect(() => {
+    if (userId && gig?.id === gigId) recentlyViewedService.add(userId, gig)
+  }, [userId, gig, gigId])
 
   if (loadedGigId !== gigId) return <div className="loader">Loading...</div>
   if (gig?.id !== gigId) return <div className="error-msg">Gig not found</div>
