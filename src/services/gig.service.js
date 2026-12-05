@@ -18,6 +18,7 @@ const MAX_REVISIONS = 100
 export const gigService = {
   query,
   queryPage,
+  getSuggestions,
   querySellerGigs,
   getSellerGig,
   setSellerGigStatus,
@@ -112,6 +113,11 @@ function save(gig) {
 
 function remove(gigId) {
   return httpService.delete(`gigs/${gigId}`)
+}
+
+// What the search box suggests while typing (GET /api/gigs/suggestions)
+function getSuggestions(txt) {
+  return httpService.get('gigs/suggestions', { txt })
 }
 
 function getDefaultFilter() {

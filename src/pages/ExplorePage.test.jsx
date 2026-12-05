@@ -205,7 +205,7 @@ describe('ExplorePage', () => {
     // Start on a gig page, so Explore mounts fresh after the search, like in Idan's report
     renderPage('/gig/g101', { withHeader: true })
 
-    await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
+    await user.type(screen.getByRole('combobox'), 'logo{Enter}')
 
     expect(getUrlSearch()).toBe('?txt=logo')
     expect(
