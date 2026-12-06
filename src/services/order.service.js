@@ -26,11 +26,10 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const userOrders = orders.filter(
-    (order) =>
-      (resolvedRole === 'seller'
-        ? (order.sellerId || order.seller?.id) === userId
-        : (order.buyerId || order.buyer?.id) === userId),
+  const userOrders = orders.filter((order) =>
+    resolvedRole === 'seller'
+      ? (order.sellerId || order.seller?.id) === userId
+      : (order.buyerId || order.buyer?.id) === userId,
   )
   const counts = getOrderCounts(userOrders)
   const filteredOrders = userOrders.filter((order) => {

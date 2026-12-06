@@ -280,12 +280,9 @@ describe('OrderDetailsPage', () => {
     await userEventInstance.type(textarea, message)
     await userEventInstance.click(screen.getByRole('button', { name: 'Send revision request' }))
 
-    expect(orderService.updateStatus).toHaveBeenCalledWith(
-      'order-123',
-      'IN_PROGRESS',
-      'buyer',
-      { message },
-    )
+    expect(orderService.updateStatus).toHaveBeenCalledWith('order-123', 'IN_PROGRESS', 'buyer', {
+      message,
+    })
   })
 
   it('shows a revision message in the seller activity', async () => {

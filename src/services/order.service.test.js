@@ -253,8 +253,8 @@ describe('orderService', () => {
       status: 'DELIVERED',
     })
 
-    await expect(
-      orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'buyer'),
-    ).rejects.toThrow('A message is required when requesting a revision')
+    await expect(orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'buyer')).rejects.toThrow(
+      'A message is required when requesting a revision',
+    )
   })
 })
