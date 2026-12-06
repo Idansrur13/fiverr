@@ -15,6 +15,7 @@ import { useMediaQuery } from '../customHooks/useMediaQuery'
 
 const SHOW_SEARCH_SCROLL_Y = 150
 const COMPACT_SEARCH_QUERY = '(max-width: 899px)'
+const CATEGORY_BAR_PATHS = ['/', '/explore']
 
 export function AppHeader() {
   const { pathname } = useLocation()
@@ -22,6 +23,7 @@ export function AppHeader() {
   const isHomePage = pathname === '/'
   const isScrolledPast = useScrollPast(SHOW_SEARCH_SCROLL_Y)
   const isSearchShown = !isHomePage || isScrolledPast
+  const isCategoryBarShown = CATEGORY_BAR_PATHS.includes(pathname)
   const isCompactSearch = useMediaQuery(COMPACT_SEARCH_QUERY)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuBtnRef = useRef(null)
@@ -45,6 +47,7 @@ export function AppHeader() {
     'app-header full main-layout',
     isHomePage && 'home-header',
     isHomePage && isScrolledPast && 'scrolled',
+    isCategoryBarShown && 'with-categories',
   ]
     .filter(Boolean)
     .join(' ')
@@ -98,7 +101,7 @@ export function AppHeader() {
           <UserMenu onOpenLogin={openLoginModal} />
         </nav>
       </div>
-      <CategoryBar />
+      {isCategoryBarShown && <CategoryBar />}
       {isMenuOpen && (
         <MobileMenu onClose={closeMenu} isLoggedIn={isLoggedIn} onOpenLogin={openLoginModal} />
       )}
