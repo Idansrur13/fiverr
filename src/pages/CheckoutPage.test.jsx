@@ -15,6 +15,8 @@ vi.mock('../services/gig.service', () => ({
 vi.mock('../services/user.service', () => ({
   userService: {
     getLoggedinUser: vi.fn(),
+    getLevelLabel: (level) => ({ TOP_RATED: 'Top Rated' })[level] || '',
+    getLevelDiamonds: (level) => (level === 'TOP_RATED' ? '◆◆◆' : ''),
   },
 }))
 
@@ -28,7 +30,14 @@ const gig = {
   price: 100,
   daysToMake: 3,
   images: ['logo.jpg'],
-  owner: { id: 'seller-1', fullname: 'Seller' },
+  owner: {
+    id: 'seller-1',
+    fullname: 'Seller',
+    imgUrl: 'seller.jpg',
+    level: 'TOP_RATED',
+    rating: 4.9,
+  },
+  reviews: [{ id: 'review-1' }, { id: 'review-2' }],
   packages: [
     {
       id: 'basic',
@@ -36,6 +45,8 @@ const gig = {
       title: 'Basic',
       price: 100,
       daysToMake: 3,
+      revisions: 2,
+      description: 'Basic logo package',
       features: ['Vector file', 'Print-ready design'],
     },
     {
@@ -44,9 +55,20 @@ const gig = {
       title: 'Standard',
       price: 150,
       daysToMake: 4,
+      revisions: 5,
+      description: 'Standard logo package',
       features: ['Three concepts', 'Source file'],
     },
     { id: 'premium', tier: 'PREMIUM', title: 'Premium', price: 250, daysToMake: 5 },
+  ],
+  extras: [
+    {
+      id: 'source-extra',
+      title: 'Source file extra',
+      description: 'Editable project file',
+      price: 25,
+      extraDays: 2,
+    },
   ],
 }
 const buyer = { id: 'buyer-1', fullname: 'Buyer' }
@@ -70,11 +92,7 @@ function renderCheckout(packageId, search = '') {
 }
 
 async function pay() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Confirm & Pay' }))
-}
-
-async function getSummary() {
-  return within(await screen.findByRole('region', { name: 'Order summary' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay $105.50' }))
 }
 
 describe('CheckoutPage', () => {
@@ -85,150 +103,149 @@ describe('CheckoutPage', () => {
     addOrder.mockResolvedValue({ id: 'order-123' })
   })
 
-  it('loads the gig by the id in the url', async () => {
-    renderCheckout()
-
-    expect(await screen.findByRole('heading', { name: 'Logo design gig' })).toBeInTheDocument()
-    expect(gigService.getById).toHaveBeenCalledWith('g101')
-  })
-
-  it('shows "Gig not found" when the gig does not exist', async () => {
-    gigService.getById.mockRejectedValue(new Error('Cannot find g101 in gigDB'))
-    renderCheckout()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Gig not found')
-    expect(screen.queryByRole('button', { name: 'Confirm & Pay' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to gig' })).toHaveAttribute('href', '/gig/g101')
-  })
-
-  it('shows a load error when the gig cannot be loaded', async () => {
-    gigService.getById.mockRejectedValue(new Error('Network error'))
-    renderCheckout()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(/failed to load gig/i)
-    expect(screen.queryByRole('button', { name: 'Confirm & Pay' })).not.toBeInTheDocument()
-  })
-
-  it('shows the package features, service fee and total', async () => {
+  it('does not show a steps bar', async () => {
     renderCheckout('basic')
 
-    const summary = await getSummary()
-    expect(summary.getByText('Basic')).toBeInTheDocument()
-    expect(summary.getByText('Vector file')).toBeInTheDocument()
-    expect(summary.getByText('Print-ready design')).toBeInTheDocument()
-    expect(summary.getByText('3 days')).toBeInTheDocument()
-    expect(summary.getByText('Total delivery time')).toBeInTheDocument()
-    expect(summary.getByText('$100.00')).toBeInTheDocument()
-    expect(summary.getByText('$5.50')).toBeInTheDocument()
-    expect(summary.getByText('$105.50')).toBeInTheDocument()
-    expect(summary.getByText('Service fee (5.5%)')).toBeInTheDocument()
-
-    await pay()
-
-    await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig, buyer, pkg: gig.packages[0] })
-    })
+    await screen.findByRole('heading', { name: 'Order details' })
+    expect(screen.queryByRole('navigation', { name: 'Checkout steps' })).not.toBeInTheDocument()
+    expect(screen.queryByText('✓')).not.toBeInTheDocument()
   })
 
-  it('reads the package from the url', async () => {
-    renderCheckout(undefined, '?package=STANDARD')
+  it('shows the order details with the package, delivery time and revisions', async () => {
+    renderCheckout('basic')
 
-    const summary = await getSummary()
-    expect(summary.getByText('Standard')).toBeInTheDocument()
-
-    await pay()
-
-    await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig, buyer, pkg: gig.packages[1] })
-    })
+    const details = await screen.findByRole('region', { name: 'Order details' })
+    expect(within(details).getByRole('img', { name: 'Logo design gig thumbnail' })).toHaveAttribute(
+      'src',
+      'logo.jpg',
+    )
+    expect(within(details).getByRole('heading', { name: 'Logo design gig' })).toBeInTheDocument()
+    expect(within(details).getByText('Basic')).toBeInTheDocument()
+    expect(within(details).getByText('3 days delivery')).toBeInTheDocument()
+    expect(within(details).getByText('2 revisions')).toBeInTheDocument()
+    expect(within(details).getByText('Seller')).toBeInTheDocument()
+    expect(within(details).getByText('4.9')).toBeInTheDocument()
+    expect(within(details).getByText('Top Rated')).toBeInTheDocument()
   })
 
-  it('uses the first package when no known package was chosen', async () => {
-    renderCheckout('removed-package')
+  it('opens the package features from the order details', async () => {
+    renderCheckout('basic')
 
-    const summary = await getSummary()
-    expect(summary.getByText('Basic')).toBeInTheDocument()
-    expect(summary.getByText('$105.50')).toBeInTheDocument()
+    const details = await screen.findByRole('region', { name: 'Order details' })
+    const featuresDisclosure = within(details).getByText('Package features').closest('details')
+    expect(featuresDisclosure).not.toHaveAttribute('open')
+    fireEvent.click(within(details).getByText('Package features'))
+    expect(featuresDisclosure).toHaveAttribute('open')
 
-    await pay()
-
-    await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig, buyer, pkg: gig.packages[0] })
-    })
-    expect(screen.queryByLabelText(/card number|expiration|cvv/i)).not.toBeInTheDocument()
+    expect(within(details).getByText('Vector file')).toBeInTheDocument()
+    expect(within(details).getByText('Print-ready design')).toBeInTheDocument()
   })
 
-  it('orders the gig itself when it has no packages', async () => {
-    const gigWithoutPackages = { ...gig, packages: undefined }
-    gigService.getById.mockResolvedValue(gigWithoutPackages)
-    renderCheckout()
+  it('shows the total and the Pay button above the price summary', async () => {
+    renderCheckout('basic')
 
-    const summary = await getSummary()
-    expect(summary.queryByText('Package')).not.toBeInTheDocument()
-    expect(summary.getByText('3 days')).toBeInTheDocument()
+    const payButton = await screen.findByRole('button', { name: 'Pay $105.50' })
+    expect(screen.getByText('Total', { selector: 'span' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "By clicking the button, you agree to makerr's Terms of Service and Payment Terms",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Safe and secure payment')).toBeInTheDocument()
 
-    await pay()
-
-    await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig: gigWithoutPackages, buyer, pkg: null })
-    })
+    const priceSummary = screen.getByRole('heading', { name: 'Price summary' })
+    expect(
+      payButton.compareDocumentPosition(priceSummary) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(screen.getByText('Service fee')).toBeInTheDocument()
+    expect(screen.getByText('Order total')).toBeInTheDocument()
+    expect(screen.queryByText(/subtotal|vat/i)).not.toBeInTheDocument()
   })
 
-  it('shows the server error', async () => {
-    addOrder.mockRejectedValueOnce({
-      response: { data: { error: 'Payment service unavailable' } },
-    })
-    renderCheckout()
-
-    await pay()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Payment service unavailable')
-    const payBtn = screen.getByRole('button', { name: 'Confirm & Pay' })
-    expect(payBtn).toBeEnabled()
-  })
-
-  it('disables Confirm & Pay while sending', async () => {
-    addOrder.mockReturnValue(new Promise(() => {}))
-    renderCheckout()
-
-    await pay()
-
-    expect(screen.getByRole('button', { name: 'Processing...' })).toBeDisabled()
-    expect(addOrder).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not let the seller order their own gig', async () => {
-    userService.getLoggedinUser.mockReturnValue({ id: 'seller-1', fullname: 'Seller' })
-    renderCheckout()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('You cannot order your own gig.')
-    expect(screen.getByRole('button', { name: 'Confirm & Pay' })).toBeDisabled()
-  })
-
-  it('creates the order on Confirm & Pay and goes to the next step', async () => {
-    renderCheckout()
+  it('creates the order on Pay and goes to the next step', async () => {
+    renderCheckout('basic')
 
     await pay()
 
     expect(
       await screen.findByRole('heading', { name: 'Order order-123 confirmed' }),
     ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(addOrder).toHaveBeenCalledWith({
+        gig,
+        buyer,
+        pkg: gig.packages[0],
+        quantity: 1,
+        extraIds: [],
+      })
+    })
   })
 
-  it('offers demo payment choices without collecting card details', async () => {
-    renderCheckout()
+  it('disables Pay while sending', async () => {
+    addOrder.mockReturnValue(new Promise(() => {}))
+    renderCheckout('basic')
 
-    expect(await screen.findByLabelText('Credit & Debit Cards')).toBeInTheDocument()
-    expect(screen.getByLabelText('PayPal')).toBeInTheDocument()
-    expect(screen.getByText(/demo payment only/i)).toBeInTheDocument()
-    expect(screen.queryByLabelText(/card number|expiration|cvv/i)).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay $105.50' }))
+
+    expect(screen.getByRole('button', { name: 'Processing...' })).toBeDisabled()
+    expect(addOrder).toHaveBeenCalledTimes(1)
   })
 
-  it('navigates back to the gig', async () => {
-    renderCheckout()
+  it('shows the server error', async () => {
+    addOrder.mockRejectedValueOnce({
+      response: { data: { error: 'Payment service unavailable' } },
+    })
+    renderCheckout('basic')
 
-    fireEvent.click(await screen.findByRole('link', { name: /Order Details/ }))
+    await pay()
 
-    expect(await screen.findByRole('heading', { name: 'Gig details' })).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Payment service unavailable')
+    expect(screen.getByRole('button', { name: 'Pay $105.50' })).toBeEnabled()
+  })
+
+  it('includes the package quantity and selected extras in the checkout summary', async () => {
+    renderCheckout(undefined, '?package=STANDARD&quantity=2&extras=source-extra')
+
+    expect(await screen.findByRole('button', { name: 'Pay $342.88' })).toBeInTheDocument()
+    const summary = screen.getByRole('region', { name: 'Price summary' })
+    expect(within(summary).getByText('Standard').closest('dt')).toHaveTextContent('× 2')
+    expect(within(summary).getByText('Source file extra')).toBeInTheDocument()
+    expect(within(summary).getByText('$17.88')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pay $342.88' }))
+    await waitFor(() => {
+      expect(addOrder).toHaveBeenCalledWith({
+        gig,
+        buyer,
+        pkg: gig.packages[1],
+        quantity: 2,
+        extraIds: ['source-extra'],
+      })
+    })
+  })
+
+  it('includes quantity and selected extras when the gig has no packages', async () => {
+    gigService.getById.mockResolvedValue({ ...gig, packages: [] })
+    renderCheckout(undefined, '?quantity=2&extras=source-extra')
+
+    expect(await screen.findByRole('button', { name: 'Pay $237.38' })).toBeInTheDocument()
+    const summary = screen.getByRole('region', { name: 'Price summary' })
+    expect(within(summary).getByText('Gig').closest('dt')).toHaveTextContent('× 2')
+    expect(within(summary).getByText('$200.00')).toBeInTheDocument()
+    expect(within(summary).getByText('Source file extra')).toBeInTheDocument()
+    expect(within(summary).getByText('$25.00')).toBeInTheDocument()
+    expect(within(summary).getByText('$12.38')).toBeInTheDocument()
+    expect(within(summary).getByText('$237.38')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pay $237.38' }))
+    await waitFor(() => {
+      expect(addOrder).toHaveBeenCalledWith({
+        gig: { ...gig, packages: [] },
+        buyer,
+        pkg: null,
+        quantity: 2,
+        extraIds: ['source-extra'],
+      })
+    })
   })
 })

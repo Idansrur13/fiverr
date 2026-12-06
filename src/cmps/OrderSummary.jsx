@@ -1,54 +1,45 @@
-import { SERVICE_FEE_RATE } from '../../shared/pricing.service'
-
-const SERVICE_FEE_LABEL = new Intl.NumberFormat('en-US', {
-  style: 'percent',
-  maximumFractionDigits: 2,
-}).format(SERVICE_FEE_RATE)
-
-export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
-  const { daysToMake } = pkg || gig
-  const image = gig.images?.[0]
-  const features = Array.isArray(pkg?.features) ? pkg.features : []
+export function OrderSummary({
+  gig,
+  pkg = null,
+  quantity = 1,
+  extras = [],
+  serviceFee,
+  total,
+  daysToMake,
+}) {
+  const packageTitle = pkg?.title || pkg?.tier || 'Gig'
+  const packagePrice = Number(pkg?.price ?? gig.price) * quantity
 
   return (
     <section className="order-summary" aria-labelledby="order-summary-title">
-      <h2 id="order-summary-title">Order summary</h2>
-      <div className="order-summary-gig">
-        {image && (
-          <img src={image} alt={`${gig.title} thumbnail`} className="order-summary-image" />
-        )}
-        <h3>{gig.title}</h3>
-      </div>
-      {pkg && (
-        <div className="order-summary-package">
-          <h3>{pkg.title || pkg.tier}</h3>
-          {features.length > 0 && (
-            <ul aria-label="Package features">
-              {features.map((feature) => (
-                <li key={feature}>
-                  <span aria-hidden="true">✓</span>
-                  {feature}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <h2 className="order-summary-title" id="order-summary-title">
+        Price summary
+      </h2>
       <dl className="order-summary-totals">
         <div>
-          <dt>Total delivery time</dt>
-          <dd>{daysToMake === 1 ? '1 day' : `${daysToMake} days`}</dd>
+          <dt>
+            {packageTitle}
+            {quantity > 1 && <span> × {quantity}</span>}
+            {daysToMake !== undefined && (
+              <small>
+                {daysToMake} {daysToMake === 1 ? 'day' : 'days'} delivery
+              </small>
+            )}
+          </dt>
+          <dd>${packagePrice.toFixed(2)}</dd>
         </div>
+        {extras.map((extra) => (
+          <div key={extra.id}>
+            <dt>{extra.title}</dt>
+            <dd>${Number(extra.price).toFixed(2)}</dd>
+          </div>
+        ))}
         <div>
-          <dt>Price</dt>
-          <dd>${price.toFixed(2)}</dd>
-        </div>
-        <div>
-          <dt>Service fee ({SERVICE_FEE_LABEL})</dt>
+          <dt>Service fee</dt>
           <dd>${serviceFee.toFixed(2)}</dd>
         </div>
         <div className="order-summary-total">
-          <dt>Total</dt>
+          <dt>Order total</dt>
           <dd>${total.toFixed(2)}</dd>
         </div>
       </dl>
