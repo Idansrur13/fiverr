@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { GigList } from '../cmps/GigList'
+import { GigListSkeleton } from '../cmps/GigListSkeleton'
 import { GigFilter } from '../cmps/GigFilter'
 import { SortBy } from '../cmps/SortBy'
 import { Pagination } from '../cmps/Pagination'
@@ -15,31 +16,31 @@ export function ExplorePage() {
   const { total, page, pageCount } = useSelector((storeState) => storeState.gigModule.pageInfo)
   const pageRef = useRef(null)
   const stickyMarkerRef = useRef(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [hasError, setHasError] = useState(false)
+  // The store's isLoading is true while a page loads (loadGigsPage); before the first
+  // request it's false, so the page also waits for the first answer (hasLoaded)
+  const isLoading = useSelector((storeState) => storeState.gigModule.isLoading)
+  const [loadState, setLoadState] = useState({ hasLoaded: false, hasError: false })
+  // "Try again" loads the same filter once more
+  const [retryCount, setRetryCount] = useState(0)
   const [priceRanges, setPriceRanges] = useState(null)
+  const [filterOptions, setFilterOptions] = useState(null)
   const [isFilterStuck, setIsFilterStuck] = useState(false)
 
   useEffect(() => {
     let ignore = false
 
-    async function onLoadGigs() {
-      setIsLoading(true)
-      setHasError(false)
-      try {
-        await loadGigsPage(filterBy)
-      } catch {
-        if (!ignore) setHasError(true)
-      } finally {
-        if (!ignore) setIsLoading(false)
-      }
-    }
+    loadGigsPage(filterBy)
+      .then(() => {
+        if (!ignore) setLoadState({ hasLoaded: true, hasError: false })
+      })
+      .catch(() => {
+        if (!ignore) setLoadState({ hasLoaded: true, hasError: true })
+      })
 
-    onLoadGigs()
     return () => {
       ignore = true
     }
-  }, [filterBy])
+  }, [filterBy, retryCount])
 
   // The Budget ranges come from the same results without the price limits, so they depend
   // only on the search, the category and the delivery time (not on the page, the sort or
@@ -59,6 +60,22 @@ export function ExplorePage() {
       ignore = true
     }
   }, [txt, category, daysToMake])
+
+  // The Seller details panel's languages and countries, for the same search and category
+  useEffect(() => {
+    let ignore = false
+    gigService
+      .getFilterOptions({ txt, category })
+      .then((options) => {
+        if (!ignore) setFilterOptions(options)
+      })
+      .catch(() => {
+        if (!ignore) setFilterOptions(null)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [txt, category])
 
   // The filter row sticks under the header. A 1px marker right above it leaves the
   // visible area (under the header) exactly when the row gets stuck, so it gets a shadow.
@@ -97,13 +114,34 @@ export function ExplorePage() {
       <h1 className={filterBy.txt ? 'explore-page-search-title' : ''}>{getTitle(filterBy)}</h1>
       <div className="explore-page-sticky-marker" ref={stickyMarkerRef} aria-hidden="true" />
       <div className={`explore-page-filters ${isFilterStuck ? 'stuck' : ''}`}>
-        <GigFilter filterBy={filterBy} priceRanges={priceRanges} onSetFilter={setFilterParams} />
+        <GigFilter
+          filterBy={filterBy}
+          priceRanges={priceRanges}
+          filterOptions={filterOptions}
+          onSetFilter={setFilterParams}
+        />
       </div>
-      {isLoading && <p className="explore-page-status">Loading…</p>}
-      {!isLoading && hasError && (
-        <p className="explore-page-status error">Couldn't load services. Please try again.</p>
+      {(isLoading || !loadState.hasLoaded) && <GigListSkeleton />}
+      {!isLoading && loadState.hasError && (
+        <div className="explore-page-error" role="alert">
+          <p>Couldn't load services. Please check your connection and try again.</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)}>
+            Try again
+          </button>
+        </div>
       )}
-      {!isLoading && !hasError && (
+      {!isLoading && loadState.hasLoaded && !loadState.hasError && total === 0 && (
+        <div className="explore-page-empty">
+          <h2>No services found for your search</h2>
+          <p>Try a different search, or remove some of the filters.</p>
+          {hasFilters(filterBy) && (
+            <button type="button" onClick={() => setFilterParams(CLEARED_FILTERS)}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
+      {!isLoading && loadState.hasLoaded && !loadState.hasError && total > 0 && (
         <>
           <div className="explore-page-results-row">
             <p className="explore-page-count">
@@ -117,6 +155,21 @@ export function ExplorePage() {
       )}
     </section>
   )
+}
+
+// "Clear filters" on the empty state: every filter goes, the search text stays
+const CLEARED_FILTERS = {
+  category: '',
+  minPrice: '',
+  maxPrice: '',
+  daysToMake: '',
+  level: '',
+  language: '',
+  country: '',
+}
+
+function hasFilters(filterBy) {
+  return Object.keys(CLEARED_FILTERS).some((key) => filterBy[key])
 }
 
 // Like fiverr.com: "Results for logo", with only the search word bold and no quotes

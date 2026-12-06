@@ -10,9 +10,56 @@ import { useFilterSearchParams } from '../customHooks/useFilterSearchParams'
 import { store } from '../store/store'
 import { setFilterBy } from '../store/gig.actions'
 import { gigService } from '../services/gig.service'
+import { httpService } from '../services/http.service'
 import demoGigs from '../data/gigs.json'
 
 const PAGE_SIZE = 12
+
+// GET /api/gigs and GET /api/gigs/price-ranges, answered from the demo data the way the
+// server does it (the server's own filter, sort and paging are tested in tests/api).
+// Each test can replace it with its own answers.
+async function fakeGigsApi(endpoint, params = {}) {
+  if (endpoint === 'gigs/price-ranges') {
+    const gigs = await gigService.query(params)
+    const prices = [...new Set(gigs.map((gig) => Math.round(gig.price)))].sort((a, b) => a - b)
+    if (prices.length < 3) return null
+    const thirdIdx = Math.floor(prices.length / 3)
+    return { lowMax: prices[thirdIdx], highMin: prices[thirdIdx * 2] }
+  }
+  if (endpoint === 'gigs/filter-options') {
+    return {
+      languages: [{ value: 'English', count: 10 }],
+      countries: [{ value: 'Israel', count: 4 }],
+    }
+  }
+  if (endpoint !== 'gigs') throw new Error(`Unexpected GET ${endpoint}`)
+
+  const sorters = {
+    newest: (a, b) => b.createdAt - a.createdAt,
+    'best-selling': (a, b) => b.reviews.length - a.reviews.length || b.createdAt - a.createdAt,
+  }
+  const gigs = [...(await gigService.query(params))].sort(sorters[params.sortBy] ?? (() => 0))
+  const total = gigs.length
+  const pageCount = Math.ceil(total / PAGE_SIZE)
+  const page = Math.min(Math.max(+params.page || 1, 1), Math.max(pageCount, 1))
+  const start = (page - 1) * PAGE_SIZE
+  return { gigs: gigs.slice(start, start + PAGE_SIZE), total, page, pageCount }
+}
+
+function mockGigsApi(fakeGet = fakeGigsApi) {
+  return vi.spyOn(httpService, 'get').mockImplementation(fakeGet)
+}
+
+// A promise the test resolves or rejects when it wants
+function deferred() {
+  let resolve
+  let reject
+  const promise = new Promise((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
 
 // Changes that the "Change filter" button sends through the hook, set per test
 let filterChanges = {}
@@ -71,6 +118,7 @@ describe('ExplorePage', () => {
     localStorage.clear()
     setFilterBy(gigService.getDefaultFilter())
     filterChanges = {}
+    mockGigsApi()
   })
 
   afterEach(() => {
@@ -274,6 +322,95 @@ describe('ExplorePage', () => {
     await screen.findAllByRole('article')
 
     expect(getPriceRanges).toHaveBeenCalledTimes(callsAfterLoad)
+  })
+
+  it('reads the seller details filter from the url', async () => {
+    const getSpy = mockGigsApi()
+    renderPage('/explore?level=TOP_RATED,LEVEL_2&language=English')
+    await screen.findAllByRole('article')
+
+    expect(getFilterBy()).toMatchObject({ level: 'TOP_RATED,LEVEL_2', language: 'English' })
+    // The panel's button shows how many choices are on
+    expect(screen.getByRole('button', { name: 'Seller details (3)' })).toBeInTheDocument()
+    expect(getSpy).toHaveBeenCalledWith('gigs', {
+      level: 'TOP_RATED,LEVEL_2',
+      language: 'English',
+    })
+  })
+
+  it('shows skeleton cards while loading', async () => {
+    const response = deferred()
+    mockGigsApi((endpoint, params) =>
+      endpoint === 'gigs' ? response.promise : fakeGigsApi(endpoint, params),
+    )
+    renderPage()
+
+    expect(screen.getByRole('list', { name: 'Loading services' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    )
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+
+    await act(async () => response.resolve(await fakeGigsApi('gigs', {})))
+    expect(await screen.findAllByRole('article')).toHaveLength(PAGE_SIZE)
+    expect(screen.queryByRole('list', { name: 'Loading services' })).not.toBeInTheDocument()
+  })
+
+  it('shows an error with Try again when loading fails', async () => {
+    const user = userEvent.setup()
+    let fails = true
+    mockGigsApi((endpoint, params) =>
+      endpoint === 'gigs' && fails
+        ? Promise.reject(new Error('Network Error'))
+        : fakeGigsApi(endpoint, params),
+    )
+    renderPage()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load services")
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+
+    fails = false
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findAllByRole('article')).toHaveLength(PAGE_SIZE)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows the empty state when there are no results', async () => {
+    const user = userEvent.setup()
+    renderPage('/explore?txt=nothing&category=music-audio&maxPrice=5')
+
+    expect(
+      await screen.findByRole('heading', { name: 'No services found for your search' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+
+    // Clear filters keeps the search text and drops every filter
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(getUrlSearch()).toBe('?txt=nothing')
+  })
+
+  it('ignores a response that arrives after a newer one', async () => {
+    const user = userEvent.setup()
+    const slowFirst = deferred()
+    let calls = 0
+    mockGigsApi((endpoint, params) => {
+      if (endpoint !== 'gigs') return fakeGigsApi(endpoint, params)
+      calls += 1
+      // The first page (all gigs) answers last
+      return calls <= 2 ? slowFirst.promise : fakeGigsApi(endpoint, params)
+    })
+    renderPage()
+
+    filterChanges = { category: 'music-audio' }
+    await user.click(screen.getByRole('button', { name: 'Change filter' }))
+    const musicGigs = demoGigs.filter((gig) => gig.category === 'music-audio')
+    expect(await screen.findAllByRole('article')).toHaveLength(musicGigs.length)
+
+    // The old answer (every gig) arrives now, and must not replace the music gigs
+    await act(async () => slowFirst.resolve(await fakeGigsApi('gigs', {})))
+    expect(screen.getAllByRole('article')).toHaveLength(musicGigs.length)
+    expect(store.getState().gigModule.pageInfo.total).toBe(musicGigs.length)
   })
 
   it('moves to another page from the pagination, without page 1 in the url', async () => {

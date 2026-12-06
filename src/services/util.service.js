@@ -3,6 +3,7 @@ import { gigService } from './gig.service'
 const FILTER_KEYS = Object.keys(gigService.getDefaultFilter())
 
 export const utilService = {
+  splitList,
   getFilterFromSearchParams,
   getFilterQuery,
   getExploreUrl,
@@ -29,4 +30,12 @@ function getFilterQuery(filter) {
 function getExploreUrl(filter = {}) {
   const query = getFilterQuery(filter)
   return query ? `/explore?${query}` : '/explore'
+}
+
+// A comma separated URL value as a list: "TOP_RATED, LEVEL_2" → ['TOP_RATED', 'LEVEL_2']
+function splitList(value) {
+  return String(value ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
 }
