@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ReviewList } from './ReviewList'
 
@@ -106,5 +106,62 @@ describe('ReviewList', () => {
     )
 
     expect(screen.getByText('2 months ago')).toBeInTheDocument()
+  })
+
+  it('filters the reviews by the search text', () => {
+    render(<ReviewList reviews={reviews} />)
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search reviews' }), {
+      target: { value: 'reviewer 7' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(screen.getByText('Review text 7')).toBeInTheDocument()
+    expect(screen.queryByText('Review text 1')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('shows a message when no review matches the search', () => {
+    render(<ReviewList reviews={reviews} />)
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search reviews' }), {
+      target: { value: 'nothing like this' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(screen.getByText('No reviews match your search.')).toBeInTheDocument()
+  })
+
+  it('sorts the reviews by the most recent first', () => {
+    render(<ReviewList reviews={reviews} />)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort By' }), {
+      target: { value: 'recent' },
+    })
+
+    const texts = screen.getAllByText(/^Review text/).map((element) => element.textContent)
+    expect(texts).toEqual([
+      'Review text 7',
+      'Review text 6',
+      'Review text 5',
+      'Review text 4',
+      'Review text 3',
+    ])
+  })
+
+  it('marks a review as helpful and lets the vote be undone', () => {
+    render(<ReviewList reviews={[reviews[0]]} />)
+    const helpful = screen.getByRole('group', { name: 'Was this review helpful?' })
+    const yesBtn = within(helpful).getByRole('button', { name: 'Yes' })
+
+    fireEvent.click(yesBtn)
+    expect(yesBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(within(helpful).getByRole('button', { name: 'No' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+
+    fireEvent.click(yesBtn)
+    expect(yesBtn).toHaveAttribute('aria-pressed', 'false')
   })
 })
