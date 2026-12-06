@@ -1,6 +1,7 @@
 .order-card {
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-sm);
+  min-width: 0;
+  border: 1px solid #dadbdd;
+  border-radius: var(--radius-md);
   background-color: var(--clr-bg);
   overflow: hidden;
 }
@@ -22,20 +23,27 @@
 }
 
 .order-card-continue-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
   width: calc(100% - 2 * var(--space-lg));
+  height: 42px;
   margin: 0 var(--space-lg) var(--space-lg);
   padding: 12px var(--space-lg);
-  background-color: var(--clr-text-dark);
+  background-color: #000;
   color: var(--clr-bg);
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 18px;
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
+}
+
+.order-card-continue-btn svg {
+  position: absolute;
+  right: var(--space-lg);
 }
 
 .order-card-continue-btn:hover:not(:disabled) {

@@ -54,6 +54,17 @@ describe('PackageSelector', () => {
     expect(screen.getByText('$90')).toBeInTheDocument()
     expect(screen.getByText('3-day delivery')).toBeInTheDocument()
     expect(screen.getByText('3 revisions')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "What's Included" })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it("opens What's Included for the selected package", () => {
+    render(<PackageSelector packages={PACKAGES} selectedIdx={1} onSelect={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: "What's Included" }))
+
     expect(screen.getByText('3 logo concepts')).toBeInTheDocument()
   })
 
