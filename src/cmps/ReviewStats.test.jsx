@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { ReviewStats } from './ReviewStats'
 
 const reviews = [{ rating: 5 }, { rating: 5 }, { rating: 4 }, { rating: 3 }]
@@ -59,5 +59,23 @@ describe('ReviewStats', () => {
     render(<ReviewStats reviews={[{ rating: 5 }]} />)
 
     expect(screen.getByRole('heading', { name: '1 review for this Gig' })).toBeInTheDocument()
+  })
+
+  it('filters by rating on a stars row click', () => {
+    const onRatingChange = vi.fn()
+    const { rerender } = render(<ReviewStats reviews={reviews} onRatingChange={onRatingChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /4 Stars/ }))
+    expect(onRatingChange).toHaveBeenCalledWith(4)
+
+    rerender(
+      <ReviewStats
+        reviews={reviews}
+        selectedRating={4}
+        onRatingChange={onRatingChange}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /4 Stars/ }))
+    expect(onRatingChange).toHaveBeenLastCalledWith(null)
   })
 })

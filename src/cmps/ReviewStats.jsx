@@ -8,8 +8,14 @@ const RATING_BREAKDOWN_FIELDS = [
   ['value', 'Value of delivery'],
 ]
 
-export function ReviewStats({ reviews = [] }) {
-  const { avg, total, counts } = reviewService.getStats(reviews)
+export function ReviewStats({
+  reviews = [],
+  total: totalOverride,
+  selectedRating = null,
+  onRatingChange,
+}) {
+  const { avg, total: reviewTotal, counts } = reviewService.getStats(reviews)
+  const total = totalOverride ?? reviewTotal
   const breakdown = getRatingBreakdown(reviews)
   const filledStars = Math.min(5, Math.max(0, Math.round(avg)))
 
@@ -40,7 +46,13 @@ export function ReviewStats({ reviews = [] }) {
             const percentage = total ? (count / total) * 100 : 0
 
             return (
-              <div className="review-stats-row" key={rating}>
+              <button
+                className={`review-stats-row${selectedRating === rating ? ' is-active' : ''}`}
+                key={rating}
+                type="button"
+                aria-pressed={selectedRating === rating}
+                onClick={() => onRatingChange?.(selectedRating === rating ? null : rating)}
+              >
                 <span className={`review-stats-label${count ? '' : ' is-empty'}`}>
                   {rating} {rating === 1 ? 'Star' : 'Stars'}
                 </span>
@@ -55,7 +67,7 @@ export function ReviewStats({ reviews = [] }) {
                   <span className="review-stats-bar" style={{ width: `${percentage}%` }} />
                 </div>
                 <span className="review-stats-count">({count.toLocaleString('en-US')})</span>
-              </div>
+              </button>
             )
           })}
         </div>

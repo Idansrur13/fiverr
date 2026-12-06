@@ -202,7 +202,11 @@ describe('GigDetailsPage', () => {
     renderWithRoute(gigId)
 
     expect(await screen.findByText(apiReview.txt)).toBeInTheDocument()
-    expect(reviewService.getByGig).toHaveBeenCalledWith(gigId)
+    expect(reviewService.getByGig).toHaveBeenCalledWith(gigId, {
+      sort: 'relevant',
+      rating: null,
+      page: 1,
+    })
   })
 
   it('scrolls to the top when navigating to another gig', async () => {

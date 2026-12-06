@@ -34,8 +34,12 @@ async function add({ orderId, rating, text }) {
   return review
 }
 
-function getByGig(gigId) {
-  return httpService.get('reviews', { gigId })
+function getByGig(gigId, { sort = 'relevant', rating, page = 1 } = {}) {
+  return httpService.get(`gigs/${gigId}/reviews`, {
+    sort,
+    ...(rating == null ? {} : { rating }),
+    page,
+  })
 }
 
 function getStats(reviews = []) {
