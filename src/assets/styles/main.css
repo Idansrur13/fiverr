@@ -35,6 +35,7 @@
 
 @import './pages/home-page.css';
 @import './pages/explore-page.css';
+@import './cmps/seller-service-card.css';
 @import './pages/seller-profile-page.css';
 @import './pages/wishlist-page.css';
 @import './pages/not-found-page.css';
