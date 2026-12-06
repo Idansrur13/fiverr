@@ -9,6 +9,7 @@
 
 /*Components**/
 @import './cmps/app-header.css';
+@import './cmps/header-icon-button.css';
 @import './cmps/search-bar.css';
 @import './cmps/category-bar.css';
 @import './cmps/home-hero.css';
