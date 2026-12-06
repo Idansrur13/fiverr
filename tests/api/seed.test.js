@@ -22,6 +22,18 @@ async function countRows() {
 }
 
 describe('buildSeedData', () => {
+  it('creates all package tiers for demo gigs without package definitions', () => {
+    const demoGig = { ...demoGigs[0], packages: undefined }
+    const { packages } = buildSeedData([demoGig])
+
+    expect(packages).toHaveLength(3)
+    expect(packages.map(({ tier }) => tier)).toEqual(['BASIC', 'STANDARD', 'PREMIUM'])
+    packages.forEach((pkg) => {
+      expect(pkg.gigId).toBe(toUuid(demoGig.id))
+      expect(pkg.features.length).toBeGreaterThan(0)
+    })
+  })
+
   it('keeps a seller as a seller when they also review another gig', () => {
     const sellerGig = demoGigs[0]
     const otherGig = demoGigs.find((gig) => gig.owner.id !== sellerGig.owner.id)

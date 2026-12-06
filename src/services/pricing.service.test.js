@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { calcOrderTotal, roundToCents } from '../../shared/pricing.service'
+import {
+  calcOrderTotal,
+  MAX_ORDER_QUANTITY,
+  roundToCents,
+} from '../../shared/pricing.service'
 
 describe('pricingService', () => {
   it('calcOrderTotal adds a 5.5% service fee', () => {
@@ -20,6 +24,18 @@ describe('pricingService', () => {
     expect(
       calcOrderTotal({ price: 80, daysToMake: 5 }, 1, [{ price: 10, extraDays: 2 }]),
     ).toMatchObject({ price: 90, daysToMake: 7 })
+  })
+
+  it('does not add a delivery time of zero to numeric package pricing', () => {
+    expect(calcOrderTotal(100)).not.toHaveProperty('daysToMake')
+  })
+
+  it('limits quantities to the supported maximum', () => {
+    expect(MAX_ORDER_QUANTITY).toBe(100)
+    expect(calcOrderTotal({ price: 10, daysToMake: 2 }, 101)).toMatchObject({
+      price: 1000,
+      daysToMake: 2,
+    })
   })
 
   it('calcOrderTotal rounds to 2 decimal places', () => {

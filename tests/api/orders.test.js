@@ -163,6 +163,22 @@ describe('/api/orders', () => {
     )
   })
 
+  it('rejects quantities above the supported maximum', async () => {
+    const res = await callApi(ordersHandler, {
+      method: 'POST',
+      body: {
+        gigId: GIG_ID,
+        packageId: PACKAGE_ID,
+        quantity: 101,
+      },
+    })
+
+    expect(res.statusCode).toBe(400)
+    expect(res.body).toEqual({
+      error: 'quantity must be a positive integer no greater than 100',
+    })
+  })
+
   it('rejects an extra from another gig', async () => {
     const foreignExtra = demoGigs.find((gig) => gig.id === 'g102').extras[0]
     const res = await callApi(ordersHandler, {

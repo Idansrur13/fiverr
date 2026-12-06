@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { CheckoutSteps } from '../cmps/CheckoutSteps'
 import { OrderSummary } from '../cmps/OrderSummary'
 import { gigService } from '../services/gig.service'
-import { calcOrderTotal } from '../../shared/pricing.service'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service'
 import { findPackage } from '../services/package.service'
 import { userService } from '../services/user.service'
 import { addOrder } from '../store/order.actions'
@@ -25,7 +25,9 @@ export function CheckoutPage() {
     findPackage(packages, searchParams.get('package')) || findPackage(packages, state?.packageId)
   const selectedPkg = requestedPkg || packages[0] || null
   const parsedQuantity = Number.parseInt(searchParams.get('quantity') || '1', 10)
-  const quantity = Number.isSafeInteger(parsedQuantity) ? Math.max(1, parsedQuantity) : 1
+  const quantity = Number.isSafeInteger(parsedQuantity)
+    ? Math.min(MAX_ORDER_QUANTITY, Math.max(1, parsedQuantity))
+    : 1
   const extraIds = (searchParams.get('extras') || '')
     .split(',')
     .filter(Boolean)

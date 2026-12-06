@@ -74,8 +74,6 @@ model Gig {
   category    Category  @relation(fields: [categoryId], references: [id])
   title       String
   description String
-  price       Decimal   @default(0) @db.Decimal(10, 2)
-  daysToMake  Int       @default(1)
   images      String[]
   tags        String[]
   status      GigStatus @default(DRAFT)
@@ -127,8 +125,8 @@ model Order {
   seller      User        @relation("SellerOrders", fields: [sellerId], references: [id])
   gigId       String      @db.Uuid
   gig         Gig         @relation(fields: [gigId], references: [id])
-  packageId   String?     @db.Uuid
-  package     Package?    @relation(fields: [packageId], references: [id])
+  packageId   String      @db.Uuid
+  package     Package     @relation(fields: [packageId], references: [id])
   quantity    Int         @default(1)
   extras      Json        @default("[]")
   price       Decimal     @db.Decimal(10, 2)
