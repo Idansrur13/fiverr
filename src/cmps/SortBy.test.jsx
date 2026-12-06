@@ -7,36 +7,88 @@ import { gigService } from '../services/gig.service'
 function renderSortBy(filterChanges = {}) {
   const onSetFilter = vi.fn()
   render(
-    <SortBy
-      filterBy={{ ...gigService.getDefaultFilter(), ...filterChanges }}
-      onSetFilter={onSetFilter}
-    />,
+    <>
+      <p>Outside the sort</p>
+      <SortBy
+        filterBy={{ ...gigService.getDefaultFilter(), ...filterChanges }}
+        onSetFilter={onSetFilter}
+      />
+    </>,
   )
   return onSetFilter
 }
 
 describe('SortBy', () => {
-  it('sets filterBy.sortBy on change', async () => {
+  it('opens the sort options from the Relevance button', async () => {
     const user = userEvent.setup()
-    const onSetFilter = renderSortBy()
-    const select = screen.getByRole('combobox', { name: 'Sort by:' })
+    renderSortBy()
+    const button = screen.getByRole('button', { name: 'Relevance' })
 
-    expect(select).toHaveValue('recommended')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
 
-    await user.selectOptions(select, 'Newest arrivals')
-    expect(onSetFilter).toHaveBeenLastCalledWith({ sortBy: 'newest' })
+    await user.click(button)
 
-    await user.selectOptions(select, 'Best selling')
-    expect(onSetFilter).toHaveBeenLastCalledWith({ sortBy: 'best-selling' })
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    const options = screen.getAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Relevance',
+      'Best selling',
+      'Newest arrivals',
+    ])
+    expect(screen.getByRole('option', { name: 'Relevance' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    // The focus moves to the chosen option
+    expect(screen.getByRole('option', { name: 'Relevance' })).toHaveFocus()
   })
 
-  it('sends recommended as an empty value, so it stays out of the url', async () => {
+  it('changes the sort on option click', async () => {
     const user = userEvent.setup()
-    const onSetFilter = renderSortBy({ sortBy: 'newest' })
-    const select = screen.getByRole('combobox', { name: 'Sort by:' })
+    const onSetFilter = renderSortBy()
 
-    expect(select).toHaveValue('newest')
-    await user.selectOptions(select, 'Recommended')
+    await user.click(screen.getByRole('button', { name: 'Relevance' }))
+    await user.click(screen.getByRole('option', { name: 'Newest arrivals' }))
+
+    expect(onSetFilter).toHaveBeenLastCalledWith({ sortBy: 'newest' })
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Relevance' })).toHaveFocus()
+  })
+
+  it('shows the current sort and sends Relevance as an empty value', async () => {
+    const user = userEvent.setup()
+    const onSetFilter = renderSortBy({ sortBy: 'best-selling' })
+
+    await user.click(screen.getByRole('button', { name: 'Best selling' }))
+    await user.click(screen.getByRole('option', { name: 'Relevance' }))
+
+    // '' keeps the default out of the URL
     expect(onSetFilter).toHaveBeenLastCalledWith({ sortBy: '' })
+  })
+
+  it('chooses with the keyboard and closes on Escape', async () => {
+    const user = userEvent.setup()
+    const onSetFilter = renderSortBy()
+
+    await user.click(screen.getByRole('button', { name: 'Relevance' }))
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(onSetFilter).toHaveBeenLastCalledWith({ sortBy: 'best-selling' })
+
+    await user.click(screen.getByRole('button', { name: 'Relevance' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Relevance' })).toHaveFocus()
+  })
+
+  it('closes on an outside click without changing the sort', async () => {
+    const user = userEvent.setup()
+    const onSetFilter = renderSortBy()
+
+    await user.click(screen.getByRole('button', { name: 'Relevance' }))
+    await user.click(screen.getByText('Outside the sort'))
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(onSetFilter).not.toHaveBeenCalled()
   })
 })

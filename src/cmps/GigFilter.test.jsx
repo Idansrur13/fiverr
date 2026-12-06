@@ -11,6 +11,7 @@ function renderFilter(filterChanges = {}) {
       <p>Outside the filter</p>
       <GigFilter
         filterBy={{ ...gigService.getDefaultFilter(), ...filterChanges }}
+        priceRanges={{ lowMax: 60, highMin: 150 }}
         onSetFilter={onSetFilter}
       />
     </>,
@@ -44,11 +45,21 @@ describe('GigFilter', () => {
     const { onSetFilter } = renderFilter()
 
     await user.click(screen.getByRole('button', { name: 'Budget' }))
-    await user.type(screen.getByLabelText('Min.'), '50')
+    await user.click(screen.getByRole('radio', { name: /Value/ }))
     await user.click(screen.getByText('Outside the filter'))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(onSetFilter).not.toHaveBeenCalled()
+  })
+
+  it('shows the panel without a title inside', async () => {
+    const user = userEvent.setup()
+    renderFilter()
+
+    await user.click(screen.getByRole('button', { name: 'Delivery time' }))
+
+    expect(screen.getByRole('dialog', { name: 'Delivery time' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Delivery time' })).not.toBeInTheDocument()
   })
 
   it('closes the panel on Escape', async () => {
@@ -75,7 +86,7 @@ describe('GigFilter', () => {
     renderFilter()
 
     await user.click(screen.getByRole('button', { name: 'Budget' }))
-    expect(screen.getByLabelText('Min.')).toHaveFocus()
+    expect(screen.getByRole('radio', { name: /Value/ })).toHaveFocus()
 
     await user.keyboard('{Escape}')
     expect(screen.getByRole('button', { name: 'Budget' })).toHaveFocus()

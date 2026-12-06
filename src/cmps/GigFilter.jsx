@@ -10,7 +10,7 @@ const PANELS = [
 
 const MOBILE_QUERY = '(max-width: 600px)'
 
-export function GigFilter({ filterBy, onSetFilter }) {
+export function GigFilter({ filterBy, priceRanges = null, onSetFilter }) {
   const [openPanelId, setOpenPanelId] = useState(null)
   const filterRef = useRef(null)
   const panelRef = useRef(null)
@@ -91,9 +91,10 @@ export function GigFilter({ filterBy, onSetFilter }) {
                   onMouseDown={() => closePanel({ returnFocus: false })}
                 />
                 <div className="filter-panel" role="dialog" aria-label={label} ref={panelRef}>
-                  <h3 className="filter-panel-title">{label}</h3>
+                  {/* No title inside the panel, like fiverr.com: the dialog is named by aria-label */}
                   <PanelCmp
                     filterBy={filterBy}
+                    priceRanges={priceRanges}
                     onSetFilter={onSetFilter}
                     onClose={() => closePanel()}
                   />

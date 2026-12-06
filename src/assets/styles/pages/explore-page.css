@@ -1,24 +1,65 @@
+/* fiverr.com's search page (#93) */
+/* A category page title (and "Explore") */
 .explore-page h1 {
-  margin-block-end: var(--space-sm);
+  margin-block-end: var(--space-lg);
+  font-size: var(--fs-xl);
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--clr-text-dark);
 }
 
-/* Filters on the left, sort on the right. The filter row keeps its own bottom margin. */
-.explore-page-toolbar {
+/* "Results for <b>logo</b>": lighter, and only the search word is bold */
+.explore-page h1.explore-page-search-title {
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.explore-page h1 b {
+  font-weight: 700;
+}
+
+/* A 1px marker: when it goes under the header, the filter row below it is stuck */
+.explore-page-sticky-marker {
+  height: 1px;
+}
+
+.explore-page-filters {
+  position: sticky;
+  top: var(--app-header-height, 0px);
+  z-index: 10;
+  margin-inline: calc(-1 * var(--layout-gutter));
+  padding: var(--space-md) var(--layout-gutter);
+  background-color: var(--clr-bg);
+  transition: box-shadow 0.2s;
+}
+
+.explore-page-filters.stuck {
+  box-shadow: var(--shadow-card);
+}
+
+/* The sticky row is its own stacking context. While a panel is open, the row goes above the
+   header, so on mobile the dark backdrop covers the header too and it can't be clicked. */
+.explore-page-filters:has(.filter-panel) {
+  z-index: 21;
+}
+
+.explore-page-results-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 0 var(--space-md);
-}
-
-.explore-page-toolbar .sort-by {
-  margin-block-end: var(--space-md);
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin-block: var(--space-sm) var(--space-lg);
 }
 
 .explore-page-count,
 .explore-page-status {
-  margin-block-end: var(--space-lg);
+  font-size: var(--fs-md);
   color: var(--clr-text-light);
+}
+
+.explore-page-status {
+  margin-block: var(--space-md) var(--space-lg);
 }
 
 .explore-page-status.error {
