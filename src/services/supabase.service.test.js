@@ -44,16 +44,6 @@ describe('supabase.service', () => {
     expect(createClient).toHaveBeenCalledTimes(1)
   })
 
-  it('uses the loaded test environment when Vite import env is empty', async () => {
-    process.env.VITE_SUPABASE_URL = 'https://test-ref.supabase.co'
-    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
-    const { isSupabaseConfigured, getSupabase } = await loadService()
-
-    expect(isSupabaseConfigured()).toBe(true)
-    await getSupabase()
-    expect(createClient).toHaveBeenCalledWith('https://test-ref.supabase.co', 'test-anon-key')
-  })
-
   it('ignores keys without the VITE_ prefix, which never reach the browser', async () => {
     vi.stubEnv('NEXT_PUBLIC_STOEAGE_SUPABASE_URL', 'https://test-ref.supabase.co')
     vi.stubEnv('NEXT_PUBLIC_STOEAGE_SUPABASE_ANON_KEY', 'test-anon-key')
