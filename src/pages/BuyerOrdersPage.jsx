@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import { OrderList } from '../cmps/OrderList'
 import { userService } from '../services/user.service'
 import { loadOrders } from '../store/order.actions'
@@ -11,6 +12,13 @@ const STATUS_TABS = [
   { status: 'CANCELLED', label: 'Cancelled' },
   { status: 'ALL', label: 'All' },
 ]
+
+function getInitialTab(tabParam) {
+  const tab = STATUS_TABS.find(
+    (item) => item.status.toLowerCase() === tabParam?.toLowerCase(),
+  )
+  return tab?.status || 'ACTIVE'
+}
 
 function getOrderUserId(order, role) {
   return order[`${role}Id`] || order[role]?.id
@@ -24,7 +32,9 @@ function getTimestamp(value) {
 export function BuyerOrdersPage() {
   const loggedinUser = userService.getLoggedinUser()
   const orders = useSelector((state) => state.orderModule.orders)
-  const [selectedStatus, setSelectedStatus] = useState('ACTIVE')
+  const counts = useSelector((state) => state.orderModule.counts)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedStatus = getInitialTab(searchParams.get('tab'))
   const [loadState, setLoadState] = useState({
     userId: null,
     isLoading: true,
@@ -65,6 +75,20 @@ export function BuyerOrdersPage() {
   const selectedTab = STATUS_TABS.find((tab) => tab.status === selectedStatus)
 
   function getOrdersCount(status) {
+    if (
+      status === 'ACTIVE' &&
+      Number.isFinite(counts?.PENDING) &&
+      Number.isFinite(counts?.IN_PROGRESS)
+    ) {
+      return counts.PENDING + counts.IN_PROGRESS
+    }
+    if (status === 'ALL' && counts) {
+      return ['PENDING', 'IN_PROGRESS', 'DELIVERED', 'COMPLETED', 'CANCELLED'].reduce(
+        (total, key) => total + (counts[key] || 0),
+        0,
+      )
+    }
+    if (Number.isFinite(counts?.[status])) return counts[status]
     if (status === 'ACTIVE') {
       return buyerOrders.filter((order) => ['PENDING', 'IN_PROGRESS'].includes(order.status)).length
     }
@@ -89,7 +113,13 @@ export function BuyerOrdersPage() {
             className="status-tab"
             aria-selected={status === selectedStatus}
             aria-controls="buyer-orders-panel"
-            onClick={() => setSelectedStatus(status)}
+            onClick={() => {
+              setSearchParams((current) => {
+                const next = new URLSearchParams(current)
+                next.set('tab', status.toLowerCase())
+                return next
+              })
+            }}
           >
             {label} <span className="tab-count">{getOrdersCount(status)}</span>
           </button>

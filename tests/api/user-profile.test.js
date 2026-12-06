@@ -62,7 +62,9 @@ describe('GET /api/users/[id]', () => {
         'languages',
         'level',
         'rating',
+        'reviews',
         'reviewsCount',
+        'username',
       ].sort(),
     )
     expect(res.body).toMatchObject({
@@ -70,6 +72,11 @@ describe('GET /api/users/[id]', () => {
       fullname: demoOwner.fullname,
       imgUrl: demoOwner.imgUrl,
       level: demoOwner.level,
+      about: demoOwner.about,
+      country: demoOwner.country,
+      languages: demoOwner.languages,
+      // The seed uses the demo id as the username
+      username: SELLER_ID,
       reviewsCount: sellerReviews.length,
     })
     expect(res.body.rating).toBeCloseTo(avgRating)
@@ -86,6 +93,18 @@ describe('GET /api/users/[id]', () => {
       expect(gig).toHaveProperty('price')
       expect(gig).toHaveProperty('reviews')
     })
+  })
+
+  it('returns the reviews on all the seller gigs, newest first', async () => {
+    const res = await getProfile(toUuid(SELLER_ID))
+    const sellerReviews = sellerGigs.flatMap((gig) => gig.reviews)
+    const { reviews } = res.body
+
+    expect(reviews).toHaveLength(sellerReviews.length)
+    const dates = reviews.map((review) => new Date(review.createdAt).getTime())
+    expect(dates).toEqual([...dates].sort((a, b) => b - a))
+    expect(Object.keys(reviews[0]).sort()).toEqual(['by', 'createdAt', 'id', 'rating', 'txt'])
+    expect(Object.keys(reviews[0].by).sort()).toEqual(['country', 'fullname', 'id', 'imgUrl'])
   })
 
   it('returns 404 for an unknown user', async () => {

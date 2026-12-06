@@ -32,7 +32,7 @@ const PACKAGES = [
   },
 ]
 
-const baseGig = gigs.find((gig) => gig.id === 'g101')
+const baseGig = { ...gigs.find((gig) => gig.id === 'g101'), packages: undefined }
 const gigWithPackages = { ...baseGig, packages: PACKAGES }
 
 function CheckoutStub() {

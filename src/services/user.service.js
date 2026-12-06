@@ -1,6 +1,7 @@
 import { storageService } from './storage.service'
 import { reviewService } from './review.service'
 import { getSupabase, isSupabaseConfigured } from './supabase.service'
+import { httpService } from './http.service'
 
 const DEMO_USER = {
   id: 'u100',
@@ -38,6 +39,7 @@ export const userService = {
   signup,
   logout,
   getSessionUser,
+  getMe,
   onAuthChange,
   getAccessToken,
   getById,
@@ -110,6 +112,10 @@ async function getSessionUser() {
   return _setLoggedinUser(data.session?.user)
 }
 
+function getMe() {
+  return httpService.get('users/me')
+}
+
 function onAuthChange(onChange) {
   if (!isSupabaseConfigured()) return () => {}
   let subscription = null
@@ -175,10 +181,15 @@ async function getById(userId) {
   }
 
   const { id, fullname, imgUrl, level, about, country, languages, createdAt } = sellerGigs[0].owner
-  const { avg, total } = reviewService.getStats(sellerGigs.flatMap((gig) => gig.reviews ?? []))
+  const reviews = sellerGigs
+    .flatMap((gig) => gig.reviews ?? [])
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+  const { avg, total } = reviewService.getStats(reviews)
 
   return {
     id,
+    // The seed uses the demo id as the username, so it matches the API
+    username: id,
     fullname,
     imgUrl,
     level,
@@ -189,5 +200,6 @@ async function getById(userId) {
     rating: total ? avg : null,
     reviewsCount: total,
     gigs: sellerGigs.filter((gig) => gig.status === 'ACTIVE'),
+    reviews,
   }
 }

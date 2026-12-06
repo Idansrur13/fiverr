@@ -325,6 +325,18 @@ docker compose down
 
 ---
 
+## Row Level Security
+
+כל טבלה ב-schema `public` של Supabase חשופה גם דרך ה-Data API (`https://<project-ref>.supabase.co/rest/v1/<Table>`), והמפתח `anon` נמצא בקוד של הפרונט, כך שכל אחד יכול לשלוח איתו בקשות. בלי RLS, מי שמעתיק את המפתח מה-DevTools יכול לקרוא ולשנות את הטבלאות בלי לעבור דרך ה-API שלנו.
+
+לכן RLS דלוק על כל הטבלאות של האפליקציה, **בלי policies**. כשאין policy, ‏`anon` ו-`authenticated` לא רואים שורה אחת ולא יכולים לכתוב. הפרונט לא קורא לטבלאות ישירות: כל הנתונים עוברים דרך ה-API ב-`api/`, שמתחבר עם Prisma כבעלים של הטבלאות, ובעלים של טבלה לא מוגבל ב-RLS. כך ה-API, ה-seed וה-migrations ממשיכים לעבוד כרגיל.
+
+- טבלה חדשה מקבלת `ENABLE ROW LEVEL SECURITY` באותה migration (ההוראות ב-[CONTRIBUTING.md](../CONTRIBUTING.md#prisma-ו-database))
+- אם פעם נרצה שהפרונט יקרא טבלה ישירות (למשל Realtime על טבלה), מוסיפים policy מפורשת לאותה טבלה ב-migration, ולא מכבים את RLS
+- בדיקה: `GET https://<project-ref>.supabase.co/rest/v1/User?select=id&limit=1` עם `apikey: <anon key>` מחזיר רשימה ריקה או שגיאה, וב-Supabase, ‏**Advisors** → **Security Advisor** אין אזהרת `RLS disabled in public`
+
+---
+
 ## התחברות עם Google
 
 ההתחברות עם Google עוברת דרך Supabase Auth, ולכן אין משתני סביבה חדשים בקוד. מגדירים פעם אחת בכל פרויקט Supabase:

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { reviewService } from './review.service'
 
 describe('reviewService', () => {
@@ -19,6 +19,71 @@ describe('reviewService', () => {
       avg: 0,
       total: 0,
       counts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+    })
+  })
+
+  describe('add', () => {
+    const buyer = { id: 'u100', fullname: 'Guest Buyer', imgUrl: 'buyer.png' }
+    const completedOrder = {
+      id: 'order-1',
+      gigId: 'gig-1',
+      gig: { id: 'gig-1', title: 'Logo design' },
+      buyer,
+      buyerId: buyer.id,
+      status: 'COMPLETED',
+    }
+    const oldReview = { id: 'r1', rating: 4, txt: 'Good work overall.' }
+
+    function seed(order) {
+      localStorage.setItem('orderDB', JSON.stringify([order]))
+      localStorage.setItem('gigDB', JSON.stringify([{ id: 'gig-1', reviews: [oldReview] }]))
+    }
+
+    function load(key) {
+      return JSON.parse(localStorage.getItem(key))
+    }
+
+    beforeEach(() => {
+      localStorage.clear()
+    })
+
+    it('saves the review on the gig and on the order', async () => {
+      seed(completedOrder)
+
+      const review = await reviewService.add({
+        orderId: 'order-1',
+        rating: 5,
+        text: 'Excellent work from start to finish.',
+      })
+
+      expect(review).toMatchObject({
+        orderId: 'order-1',
+        gigId: 'gig-1',
+        reviewerId: 'u100',
+        by: { id: 'u100', fullname: 'Guest Buyer', imgUrl: 'buyer.png' },
+        rating: 5,
+        txt: 'Excellent work from start to finish.',
+      })
+      expect(load('gigDB')[0].reviews).toEqual([review, oldReview])
+      expect(load('orderDB')[0].review).toEqual(review)
+    })
+
+    it('rejects an order that is not completed', async () => {
+      seed({ ...completedOrder, status: 'DELIVERED' })
+
+      await expect(
+        reviewService.add({ orderId: 'order-1', rating: 5, text: 'Excellent work overall.' }),
+      ).rejects.toThrow('Only completed orders can be reviewed')
+      expect(load('gigDB')[0].reviews).toEqual([oldReview])
+    })
+
+    it('rejects an order that was already reviewed', async () => {
+      seed({ ...completedOrder, review: oldReview })
+
+      await expect(
+        reviewService.add({ orderId: 'order-1', rating: 5, text: 'Excellent work overall.' }),
+      ).rejects.toThrow('This order has already been reviewed')
+      expect(load('gigDB')[0].reviews).toEqual([oldReview])
     })
   })
 })

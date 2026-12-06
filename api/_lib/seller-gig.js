@@ -13,6 +13,7 @@ export const SELLER_GIG_INCLUDE = {
       features: true,
     },
   },
+  orders: { where: { status: 'CANCELLED' }, select: { id: true } },
   _count: { select: { orders: true } },
 }
 
@@ -32,6 +33,7 @@ export function toSellerGig(gig) {
     daysToMake: basicPackage?.daysToMake ?? null,
     packages,
     ordersCount: gig._count.orders,
+    cancelledCount: gig.orders?.length ?? 0,
     createdAt: gig.createdAt,
     updatedAt: gig.updatedAt,
   }

@@ -5,8 +5,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { combineReducers, legacy_createStore as createStore } from 'redux'
 import { ProtectedRoute } from './ProtectedRoute'
+import { AppLoginModal } from './AppLoginModal'
 import { store } from '../store/store'
-import { LOGOUT, SET_USER, userReducer } from '../store/user.reducer'
+import { CLOSE_LOGIN_MODAL, LOGOUT, SET_USER, userReducer } from '../store/user.reducer'
 
 const { auth } = vi.hoisted(() => ({
   auth: {
@@ -33,6 +34,7 @@ function renderProtectedPage() {
         <ProtectedRoute>
           <h1>My Orders</h1>
         </ProtectedRoute>
+        <AppLoginModal />
       </MemoryRouter>
     </Provider>,
   )
@@ -43,6 +45,7 @@ describe('ProtectedRoute', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     store.dispatch({ type: LOGOUT })
+    store.dispatch({ type: CLOSE_LOGIN_MODAL })
   })
 
   it('renders the page for a logged in user', () => {
@@ -89,6 +92,23 @@ describe('ProtectedRoute', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getByRole('dialog', { name: 'Sign in to your account' })).toBeInTheDocument()
+  })
+
+  it('closes the login modal when leaving the page', () => {
+    const { unmount } = render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <ProtectedRoute>
+            <h1>My Orders</h1>
+          </ProtectedRoute>
+        </MemoryRouter>
+      </Provider>,
+    )
+    expect(store.getState().userModule.loginModalMode).toBe('login')
+
+    unmount()
+
+    expect(store.getState().userModule.loginModalMode).toBeNull()
   })
 
   it('waits for the saved session before deciding', () => {

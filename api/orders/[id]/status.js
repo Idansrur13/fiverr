@@ -32,10 +32,15 @@ export default createHandler({
     }
 
     const isRevision = order.status === 'DELIVERED' && nextStatus === 'IN_PROGRESS'
-    if (isRevision && order.revisionsUsed >= order.package.revisions) {
+    const revisionMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : ''
+    if (isRevision && !revisionMessage) {
+      throw new HttpError(400, 'A message is required when requesting a revision')
+    }
+    if (isRevision && order.revisionsUsed >= Number(order.package.revisions)) {
       throw new HttpError(400, 'No revisions remaining')
     }
 
+    const updatedAt = new Date()
     const result = await prisma.order.updateMany({
       where: {
         id: orderId,
@@ -45,7 +50,17 @@ export default createHandler({
       },
       data: {
         status: nextStatus,
+        updatedAt,
+        ...(nextStatus === 'IN_PROGRESS' ? { startedAt: updatedAt } : {}),
+        ...(nextStatus === 'COMPLETED' ? { completedAt: updatedAt } : {}),
+        ...(nextStatus === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
         ...(isRevision ? { revisionsUsed: { increment: 1 } } : {}),
+        ...(isRevision
+          ? {
+              revisionMessage,
+              revisionRequestedAt: updatedAt,
+            }
+          : {}),
       },
     })
     if (result.count === 0) throw new HttpError(409, 'Order status changed by another request')

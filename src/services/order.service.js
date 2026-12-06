@@ -1,4 +1,9 @@
-import { getNextStatuses, isValidStatusTransition } from '../../shared/order-status.js'
+import {
+  getNextStatuses,
+  getOrderCounts,
+  isLateOrder,
+  isValidStatusTransition,
+} from '../../shared/order-status.js'
 import { calcOrderTotal } from '../../shared/pricing.service.js'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
@@ -21,15 +26,23 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const filteredOrders = orders.filter(
+  const userOrders = orders.filter(
     (order) =>
       (resolvedRole === 'seller'
         ? (order.sellerId || order.seller?.id) === userId
-        : (order.buyerId || order.buyer?.id) === userId) &&
-      (!status || order.status === status),
+        : (order.buyerId || order.buyer?.id) === userId),
   )
+  const counts = getOrderCounts(userOrders)
+  const filteredOrders = userOrders.filter((order) => {
+    if (!status) return true
+    return status === 'LATE' ? isLateOrder(order) : order.status === status
+  })
 
-  return filteredOrders.sort((a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt))
+  const sortedOrders = filteredOrders.sort(
+    (a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt),
+  )
+  Object.defineProperty(sortedOrders, 'counts', { value: counts })
+  return sortedOrders
 }
 
 async function add({ gig, buyer, pkg = null }) {
@@ -71,26 +84,37 @@ function getById(orderId) {
   }))
 }
 
-async function updateStatus(orderId, status, role) {
+async function updateStatus(orderId, status, role, { message } = {}) {
   const order = await getById(orderId)
   const resolvedRole = role || getOrderRole(order)
   if (!isValidStatusTransition(order.status, status, resolvedRole)) {
     throw new Error(`Cannot change order status from ${order.status} to ${status}`)
   }
 
-  if (
-    order.status === 'DELIVERED' &&
-    status === 'IN_PROGRESS' &&
-    order.revisionsUsed >= Number(order.package?.revisions || 0)
-  ) {
+  const isRevision = order.status === 'DELIVERED' && status === 'IN_PROGRESS'
+  if (isRevision && order.revisionsUsed >= Number(order.package?.revisions || 0)) {
     throw new Error('No revisions remaining')
   }
+  const revisionRequest = typeof message === 'string' ? message.trim() : ''
+  if (isRevision && !revisionRequest) {
+    throw new Error('A message is required when requesting a revision')
+  }
 
+  const updatedAt = Date.now()
   const updatedOrder = await storageService.put(STORAGE_KEY, {
     ...order,
     status,
-    ...(status === 'IN_PROGRESS' && order.status === 'DELIVERED'
-      ? { revisionsUsed: order.revisionsUsed + 1 }
+    updatedAt,
+    ...(status === 'IN_PROGRESS' ? { startedAt: updatedAt } : {}),
+    ...(status === 'DELIVERED' ? { deliveredAt: updatedAt } : {}),
+    ...(status === 'COMPLETED' ? { completedAt: updatedAt } : {}),
+    ...(status === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
+    ...(isRevision
+      ? {
+          revisionsUsed: order.revisionsUsed + 1,
+          revisionMessage: revisionRequest,
+          revisionRequestedAt: updatedAt,
+        }
       : {}),
   })
   return updatedOrder

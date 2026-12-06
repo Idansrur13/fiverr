@@ -70,6 +70,45 @@ describe('orderService', () => {
     ])
   })
 
+  it('returns status counts and filters late orders without changing the array result', async () => {
+    const lateOrder = await storageService.post('orderDB', {
+      id: 'late-order',
+      buyer,
+      seller,
+      status: 'PENDING',
+      dueAt: Date.now() - 60_000,
+    })
+    await storageService.post('orderDB', {
+      id: 'future-order',
+      buyer,
+      seller,
+      status: 'PENDING',
+      dueAt: Date.now() + 60_000,
+    })
+    await storageService.post('orderDB', {
+      id: 'delivered-order',
+      buyer,
+      seller,
+      status: 'DELIVERED',
+      dueAt: Date.now() - 60_000,
+    })
+
+    const orders = await orderService.query({ buyerId: buyer.id })
+    const lateOrders = await orderService.query({ buyerId: buyer.id, status: 'LATE' })
+
+    expect(Array.isArray(orders)).toBe(true)
+    expect(orders.counts).toEqual({
+      PENDING: 2,
+      IN_PROGRESS: 0,
+      DELIVERED: 1,
+      COMPLETED: 0,
+      CANCELLED: 0,
+      LATE: 1,
+    })
+    expect(lateOrders.map((order) => order.id)).toEqual([lateOrder.id])
+    expect(lateOrders.counts).toEqual(orders.counts)
+  })
+
   it('creates an order in local storage using local gig and package ids', async () => {
     const order = await orderService.add({ gig, buyer, pkg })
     const storedOrders = await storageService.query('orderDB')
@@ -127,7 +166,27 @@ describe('orderService', () => {
     const storedOrder = await storageService.get('orderDB', savedOrder.id)
 
     expect(updatedOrder).toMatchObject({ id: savedOrder.id, status: 'COMPLETED' })
+    expect(updatedOrder.completedAt).toBeGreaterThan(0)
+    expect(updatedOrder.updatedAt).toBe(updatedOrder.completedAt)
     expect(storedOrder).toEqual(updatedOrder)
+  })
+
+  it('records the start time when an order moves to in progress', async () => {
+    const savedOrder = await storageService.post('orderDB', { status: 'PENDING' })
+
+    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'seller')
+
+    expect(updatedOrder.startedAt).toBeGreaterThan(0)
+    expect(updatedOrder.updatedAt).toBe(updatedOrder.startedAt)
+  })
+
+  it('records the cancellation time when an order is cancelled', async () => {
+    const savedOrder = await storageService.post('orderDB', { status: 'PENDING' })
+
+    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'CANCELLED', 'seller')
+
+    expect(updatedOrder.cancelledAt).toBeGreaterThan(0)
+    expect(updatedOrder.updatedAt).toBe(updatedOrder.cancelledAt)
   })
 
   it('rejects an invalid status transition without changing local storage', async () => {
@@ -173,8 +232,29 @@ describe('orderService', () => {
       status: 'DELIVERED',
     })
 
-    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'buyer')
+    const updatedOrder = await orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'buyer', {
+      message: 'Please adjust the layout and colors.',
+    })
 
-    expect(updatedOrder).toMatchObject({ status: 'IN_PROGRESS', revisionsUsed: 1 })
+    expect(updatedOrder).toMatchObject({
+      status: 'IN_PROGRESS',
+      revisionsUsed: 1,
+      revisionMessage: 'Please adjust the layout and colors.',
+    })
+    expect(updatedOrder.revisionRequestedAt).toBeGreaterThan(0)
+  })
+
+  it('requires a message when requesting a revision', async () => {
+    const savedOrder = await storageService.post('orderDB', {
+      buyer,
+      buyerId: buyer.id,
+      package: { revisions: 2 },
+      revisionsUsed: 0,
+      status: 'DELIVERED',
+    })
+
+    await expect(
+      orderService.updateStatus(savedOrder.id, 'IN_PROGRESS', 'buyer'),
+    ).rejects.toThrow('A message is required when requesting a revision')
   })
 })

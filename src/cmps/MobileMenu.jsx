@@ -76,7 +76,7 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
         </button>
         {!isLoggedIn && (
           <div className="mobile-menu-auth">
-            <button type="button" className="btn-join" onClick={() => openLogin('signup')}>
+            <button type="button" className="btn-join" onClick={() => openLogin('join')}>
               Join makerr
             </button>
             <button
@@ -111,6 +111,17 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
                   <Link to="/wishlist" onClick={() => onClose()}>
                     Wishlist
                   </Link>
+                </li>
+                {/* On mobile the header's icons row is hidden, so its links are here */}
+                <li>
+                  <Link to="/inbox" onClick={() => onClose()}>
+                    Messages
+                  </Link>
+                </li>
+                {/* Like the bell's panel on desktop; Soli fills it with order updates in #156 */}
+                <li className="mobile-menu-notifications">
+                  <span>Notifications</span>
+                  <span className="mobile-menu-note">No notifications yet</span>
                 </li>
               </>
             )}

@@ -1,12 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
-
-const STATUS_LABELS = {
-  PENDING: 'Pending',
-  IN_PROGRESS: 'In progress',
-  DELIVERED: 'Delivered',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-}
+import { isLateOrder } from '../../shared/order-status.js'
+import { OrderStatusBadge } from './OrderStatusBadge'
 
 function formatDate(value) {
   const date = new Date(value)
@@ -56,9 +50,8 @@ export function OrderList({ orders }) {
             <tr>
               <th scope="col">Gig</th>
               <th scope="col">Seller</th>
-              <th scope="col">Order date</th>
-              <th scope="col">Due date</th>
-              <th scope="col">Amount</th>
+              <th scope="col">Due on</th>
+              <th scope="col">Total</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
@@ -78,13 +71,17 @@ export function OrderList({ orders }) {
                   </div>
                 </td>
                 <td data-label="Seller">{order.seller?.fullname || 'Seller'}</td>
-                <td data-label="Order date">{formatDate(order.createdAt)}</td>
-                <td data-label="Due date">{formatDate(order.dueAt)}</td>
-                <td data-label="Amount">{formatPrice(order.total ?? order.price)}</td>
+                <td
+                  data-label="Due on"
+                  className={
+                    isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
+                  }
+                >
+                  {formatDate(order.dueAt)}
+                </td>
+                <td data-label="Total">{formatPrice(order.total ?? order.price)}</td>
                 <td data-label="Status">
-                  <span className="buyer-order-status" data-status={order.status}>
-                    {STATUS_LABELS[order.status] || order.status}
-                  </span>
+                  <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
                 </td>
               </tr>
             ))}
@@ -111,22 +108,22 @@ export function OrderList({ orders }) {
                 <dd>{order.seller?.fullname || 'Seller'}</dd>
               </div>
               <div>
-                <dt>Order date</dt>
-                <dd>{formatDate(order.createdAt)}</dd>
+                <dt>Due on</dt>
+                <dd
+                  className={
+                    isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
+                  }
+                >
+                  {formatDate(order.dueAt)}
+                </dd>
               </div>
               <div>
-                <dt>Due date</dt>
-                <dd>{formatDate(order.dueAt)}</dd>
-              </div>
-              <div>
-                <dt>Amount</dt>
+                <dt>Total</dt>
                 <dd>{formatPrice(order.total ?? order.price)}</dd>
               </div>
             </dl>
             <div className="buyer-order-card-footer">
-              <span className="buyer-order-status" data-status={order.status}>
-                {STATUS_LABELS[order.status] || order.status}
-              </span>
+              <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
               {order.status === 'COMPLETED' && <OrderAgainLink gigId={order.gig?.id} />}
             </div>
           </article>

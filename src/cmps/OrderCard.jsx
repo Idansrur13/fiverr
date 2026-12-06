@@ -4,7 +4,7 @@ import { userService } from '../services/user.service'
 import { findPackage } from '../services/package.service'
 import { PackageSelector } from './PackageSelector'
 
-export function OrderCard({ gig }) {
+export function OrderCard({ gig, selectedPackageTier, onPackageSelect, cardRef }) {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -13,13 +13,19 @@ export function OrderCard({ gig }) {
   const buyer = userService.getLoggedinUser()
   const isOwnGig = buyer.id === gig.owner?.id
   const packages = gig.packages || []
-  const selectedPkg = findPackage(packages, searchParams.get('package')) || packages[0] || null
+  const selectedPkg =
+    findPackage(packages, selectedPackageTier || searchParams.get('package')) || packages[0] || null
   const shownPackages = packages.length
     ? packages
     : [{ price: gig.price, daysToMake: gig.daysToMake }]
   const selectedIdx = selectedPkg ? packages.indexOf(selectedPkg) : 0
 
   function onSelectPackage(idx) {
+    if (onPackageSelect) {
+      onPackageSelect(packages[idx].tier)
+      return
+    }
+
     const nextParams = new URLSearchParams(searchParams)
     nextParams.set('package', packages[idx].tier)
     setSearchParams(nextParams, { replace: true })
@@ -31,7 +37,7 @@ export function OrderCard({ gig }) {
   }
 
   return (
-    <div className="order-card">
+    <div className="order-card" ref={cardRef}>
       <PackageSelector
         packages={shownPackages}
         selectedIdx={selectedIdx}

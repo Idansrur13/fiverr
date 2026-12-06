@@ -1,7 +1,7 @@
 import { requireAppUser } from '../_lib/auth.js'
 import { createHandler, HttpError } from '../_lib/http.js'
 import { ORDER_INCLUDE, toOrderResponse } from '../_lib/order-response.js'
-import { ORDER_STATUSES } from '../../shared/order-status.js'
+import { ORDER_STATUSES, getOrderCounts, isLateOrder } from '../../shared/order-status.js'
 import { prisma } from '../_lib/prisma.js'
 import { calcOrderTotal } from '../../shared/pricing.service.js'
 
@@ -51,19 +51,21 @@ export default createHandler({
     const role = getSingleQueryValue(req.query.role) || 'buyer'
     const status = getSingleQueryValue(req.query.status)
     if (!['buyer', 'seller'].includes(role)) throw new HttpError(400, 'Invalid order role')
-    if (status && !ORDER_STATUSES.includes(status)) throw new HttpError(400, 'Invalid order status')
-
-    const where = {
-      [role === 'buyer' ? 'buyerId' : 'sellerId']: user.id,
-      ...(status ? { status } : {}),
+    if (status && status !== 'LATE' && !ORDER_STATUSES.includes(status)) {
+      throw new HttpError(400, 'Invalid order status')
     }
-    const orders = await prisma.order.findMany({
-      where,
+
+    const allOrders = await prisma.order.findMany({
+      where: { [role === 'buyer' ? 'buyerId' : 'sellerId']: user.id },
       include: ORDER_INCLUDE,
       orderBy: { createdAt: 'desc' },
     })
+    const counts = getOrderCounts(allOrders)
+    const orders = allOrders.filter((order) =>
+      status === 'LATE' ? isLateOrder(order) : !status || order.status === status,
+    )
 
-    return res.status(200).json(orders.map(toOrderResponse))
+    return res.status(200).json({ orders: orders.map(toOrderResponse), counts })
   },
 })
 

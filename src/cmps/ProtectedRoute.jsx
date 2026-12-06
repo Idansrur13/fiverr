@@ -1,13 +1,18 @@
-import { useCallback, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { LoginModal } from './LoginModal'
+import { closeLoginModal, openLoginModal } from '../store/user.actions'
 
 export function ProtectedRoute({ children }) {
   const user = useSelector((storeState) => storeState.userModule.user)
   const isAuthChecked = useSelector((storeState) => storeState.userModule.isAuthChecked)
-  const [isLoginOpen, setIsLoginOpen] = useState(true)
-  const closeLogin = useCallback(() => setIsLoginOpen(false), [])
+  const isLoggedIn = Boolean(user)
+
+  useEffect(() => {
+    if (!isAuthChecked || isLoggedIn) return
+    openLoginModal('login')
+    return () => closeLoginModal()
+  }, [isAuthChecked, isLoggedIn])
 
   if (user) return children
 
@@ -23,13 +28,12 @@ export function ProtectedRoute({ children }) {
         <button
           type="button"
           className="protected-route-sign-in"
-          onClick={() => setIsLoginOpen(true)}
+          onClick={() => openLoginModal('login')}
         >
           Sign in
         </button>
         <Link to="/">Back to home</Link>
       </div>
-      {isLoginOpen && <LoginModal mode="login" onClose={closeLogin} />}
     </section>
   )
 }

@@ -8,6 +8,7 @@ const SERVICE_FEE_LABEL = new Intl.NumberFormat('en-US', {
 export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
   const { daysToMake } = pkg || gig
   const image = gig.images?.[0]
+  const features = Array.isArray(pkg?.features) ? pkg.features : []
 
   return (
     <section className="order-summary" aria-labelledby="order-summary-title">
@@ -18,15 +19,24 @@ export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
         )}
         <h3>{gig.title}</h3>
       </div>
+      {pkg && (
+        <div className="order-summary-package">
+          <h3>{pkg.title || pkg.tier}</h3>
+          {features.length > 0 && (
+            <ul aria-label="Package features">
+              {features.map((feature) => (
+                <li key={feature}>
+                  <span aria-hidden="true">✓</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <dl className="order-summary-totals">
-        {pkg && (
-          <div>
-            <dt>Package</dt>
-            <dd>{pkg.title || pkg.tier}</dd>
-          </div>
-        )}
         <div>
-          <dt>Delivery</dt>
+          <dt>Total delivery time</dt>
           <dd>{daysToMake === 1 ? '1 day' : `${daysToMake} days`}</dd>
         </div>
         <div>

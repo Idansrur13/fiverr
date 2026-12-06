@@ -150,12 +150,30 @@ describe('/api/orders/:id/deliveries', () => {
     const res = await callApi(updateStatusHandler, {
       method: 'PATCH',
       query: { id: order.id },
-      body: { status: 'IN_PROGRESS' },
+      body: {
+        status: 'IN_PROGRESS',
+        message: 'Please adjust the layout and colors.',
+      },
     })
 
     expect(res.statusCode).toBe(200)
     expect(res.body.status).toBe('IN_PROGRESS')
     expect(res.body.revisionsUsed).toBe(1)
+    expect(res.body.revisionMessage).toBe('Please adjust the layout and colors.')
+    expect(res.body.revisionRequestedAt).toBeTruthy()
+  })
+
+  it('requires a message when the buyer requests a revision', async () => {
+    const order = await createOrder({ status: 'DELIVERED' })
+
+    const res = await callApi(updateStatusHandler, {
+      method: 'PATCH',
+      query: { id: order.id },
+      body: { status: 'IN_PROGRESS' },
+    })
+
+    expect(res.statusCode).toBe(400)
+    expect(res.body.error).toBe('A message is required when requesting a revision')
   })
 
   it('rejects a revision when none are left', async () => {
@@ -168,7 +186,10 @@ describe('/api/orders/:id/deliveries', () => {
     const res = await callApi(updateStatusHandler, {
       method: 'PATCH',
       query: { id: order.id },
-      body: { status: 'IN_PROGRESS' },
+      body: {
+        status: 'IN_PROGRESS',
+        message: 'Please adjust the layout and colors.',
+      },
     })
 
     expect(res.statusCode).toBe(400)

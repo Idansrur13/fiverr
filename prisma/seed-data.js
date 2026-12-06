@@ -62,6 +62,9 @@ function toSeller(owner) {
     imgUrl: owner.imgUrl,
     isSeller: true,
     level: owner.level,
+    about: owner.about ?? null,
+    country: owner.country ?? null,
+    languages: owner.languages ?? [],
   }
 }
 

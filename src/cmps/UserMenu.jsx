@@ -52,7 +52,7 @@ export function UserMenu({ onOpenLogin }) {
         <button type="button" className="nav-sign-in" onClick={() => onOpenLogin('login')}>
           Sign in
         </button>
-        <button type="button" className="btn-join" onClick={() => onOpenLogin('signup')}>
+        <button type="button" className="btn-join" onClick={() => onOpenLogin('join')}>
           Join
         </button>
       </>
@@ -93,11 +93,6 @@ export function UserMenu({ onOpenLogin }) {
             <li>
               <Link to="/orders" onClick={() => setIsOpen(false)}>
                 Orders
-              </Link>
-            </li>
-            <li>
-              <Link to="/wishlist" onClick={() => setIsOpen(false)}>
-                Wishlist
               </Link>
             </li>
             <li>
