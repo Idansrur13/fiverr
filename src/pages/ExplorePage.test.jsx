@@ -219,14 +219,14 @@ describe('ExplorePage', () => {
     renderPage()
     await screen.findAllByRole('article')
 
-    // The ranges come from the demo prices; Value ends a dollar below Mid-range
+    // The ranges come from the demo prices; Value ends a cent below Mid-range
     const { lowMax } = await gigService.getPriceRanges()
     await user.click(screen.getByRole('button', { name: 'Budget' }))
     await user.click(screen.getByRole('radio', { name: `Value Under $${lowMax}` }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    expect(getUrlSearch()).toBe(`?maxPrice=${lowMax - 1}`)
-    const expectedGigs = demoGigs.filter((gig) => gig.price <= lowMax - 1)
+    expect(getUrlSearch()).toBe(`?maxPrice=${(lowMax * 100 - 1) / 100}`)
+    const expectedGigs = demoGigs.filter((gig) => gig.price < lowMax)
     expect(await screen.findByText(`${expectedGigs.length} services available`)).toBeInTheDocument()
   })
 

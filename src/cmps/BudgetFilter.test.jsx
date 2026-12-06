@@ -39,8 +39,8 @@ describe('BudgetFilter', () => {
     await user.click(screen.getByRole('radio', { name: /Value/ }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    // A dollar below Mid-range, so a $60 gig is only in Mid-range
-    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '59' })
+    // A cent below Mid-range, so a $60 gig is only in Mid-range
+    expect(onSetFilter).toHaveBeenCalledWith({ minPrice: '', maxPrice: '59.99' })
     expect(onClose).toHaveBeenCalled()
   })
 
@@ -50,7 +50,27 @@ describe('BudgetFilter', () => {
 
     await user.click(screen.getByRole('radio', { name: /Mid-range/ }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
-    expect(onSetFilter).toHaveBeenLastCalledWith({ minPrice: '60', maxPrice: '149' })
+    expect(onSetFilter).toHaveBeenLastCalledWith({ minPrice: '60', maxPrice: '149.99' })
+  })
+
+  it('puts a price with cents in exactly one range', async () => {
+    const user = userEvent.setup()
+    const { onSetFilter } = renderBudget()
+    const appliedRanges = []
+    for (const name of [/Value/, /Mid-range/, /High-end/]) {
+      await user.click(screen.getByRole('radio', { name }))
+      await user.click(screen.getByRole('button', { name: 'Apply' }))
+      appliedRanges.push(onSetFilter.mock.lastCall[0])
+    }
+    const prices = [59.5, 59.99, 60, 149.5, 149.99, 150]
+
+    prices.forEach((price) => {
+      const matches = appliedRanges.filter(
+        ({ minPrice, maxPrice }) =>
+          (!minPrice || price >= +minPrice) && (!maxPrice || price <= +maxPrice),
+      )
+      expect(matches, `$${price}`).toHaveLength(1)
+    })
   })
 
   it('applies a custom Up to budget', async () => {
@@ -70,7 +90,7 @@ describe('BudgetFilter', () => {
   })
 
   it('opens with the budget from the URL selected', () => {
-    renderBudget({ minPrice: '60', maxPrice: '149' })
+    renderBudget({ minPrice: '60', maxPrice: '149.99' })
     expect(screen.getByRole('radio', { name: /Mid-range/ })).toBeChecked()
   })
 
