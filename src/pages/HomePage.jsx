@@ -13,10 +13,11 @@ const MAY_LIKE_COUNT = 8
 
 export function HomePage() {
   const user = useSelector((storeState) => storeState.userModule.user)
+  const isAuthChecked = useSelector((storeState) => storeState.userModule.isAuthChecked)
 
   return (
     <section className="home-page full main-layout">
-      {user ? <LoggedInTop user={user} /> : <HomeHero />}
+      {isAuthChecked && (user ? <LoggedInTop user={user} /> : <HomeHero />)}
       <CategoryCards />
       <PopularServices />
     </section>

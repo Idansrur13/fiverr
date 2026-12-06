@@ -2,9 +2,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
+import { combineReducers, legacy_createStore as createStore } from 'redux'
 import { HomePage } from './HomePage'
 import { store } from '../store/store'
-import { LOGOUT, SET_USER } from '../store/user.reducer'
+import { LOGOUT, SET_USER, userReducer } from '../store/user.reducer'
+import { gigReducer } from '../store/gig.reducer'
+import { orderReducer } from '../store/order.reducer'
+import { wishlistReducer } from '../store/wishlist.reducer'
 import { httpService } from '../services/http.service'
 import { recentlyViewedService } from '../services/recently-viewed.service'
 import demoGigs from '../data/gigs.json'
@@ -19,9 +23,9 @@ function mockGigsApi() {
   })
 }
 
-function renderHome() {
+function renderHome(appStore = store) {
   render(
-    <Provider store={store}>
+    <Provider store={appStore}>
       <MemoryRouter>
         <HomePage />
       </MemoryRouter>
@@ -63,12 +67,31 @@ describe('HomePage', () => {
   })
 
   it('shows the guest hero when logged out', () => {
+    act(() => {
+      store.dispatch({ type: LOGOUT })
+    })
     renderHome()
 
     expect(
       screen.getByRole('heading', { level: 1, name: /will take it from here/ }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Welcome back/)).not.toBeInTheDocument()
+  })
+
+  it('shows neither the hero nor Welcome back before the login check ends', () => {
+    const uncheckedStore = createStore(
+      combineReducers({
+        gigModule: gigReducer,
+        orderModule: orderReducer,
+        userModule: userReducer,
+        wishlistModule: wishlistReducer,
+      }),
+    )
+    renderHome(uncheckedStore)
+
+    expect(screen.queryByText(/will take it from here/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Welcome back/)).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Popular services' })).toBeInTheDocument()
   })
 
   it('hides Recently viewed when there are no views', async () => {
