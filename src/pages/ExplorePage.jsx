@@ -23,6 +23,7 @@ export function ExplorePage() {
   // "Try again" loads the same filter once more
   const [retryCount, setRetryCount] = useState(0)
   const [priceRanges, setPriceRanges] = useState(null)
+  const [filterOptions, setFilterOptions] = useState(null)
   const [isFilterStuck, setIsFilterStuck] = useState(false)
 
   useEffect(() => {
@@ -59,6 +60,22 @@ export function ExplorePage() {
       ignore = true
     }
   }, [txt, category, daysToMake])
+
+  // The Seller details panel's languages and countries, for the same search and category
+  useEffect(() => {
+    let ignore = false
+    gigService
+      .getFilterOptions({ txt, category })
+      .then((options) => {
+        if (!ignore) setFilterOptions(options)
+      })
+      .catch(() => {
+        if (!ignore) setFilterOptions(null)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [txt, category])
 
   // The filter row sticks under the header. A 1px marker right above it leaves the
   // visible area (under the header) exactly when the row gets stuck, so it gets a shadow.
@@ -97,7 +114,12 @@ export function ExplorePage() {
       <h1 className={filterBy.txt ? 'explore-page-search-title' : ''}>{getTitle(filterBy)}</h1>
       <div className="explore-page-sticky-marker" ref={stickyMarkerRef} aria-hidden="true" />
       <div className={`explore-page-filters ${isFilterStuck ? 'stuck' : ''}`}>
-        <GigFilter filterBy={filterBy} priceRanges={priceRanges} onSetFilter={setFilterParams} />
+        <GigFilter
+          filterBy={filterBy}
+          priceRanges={priceRanges}
+          filterOptions={filterOptions}
+          onSetFilter={setFilterParams}
+        />
       </div>
       {(isLoading || !loadState.hasLoaded) && <GigListSkeleton />}
       {!isLoading && loadState.hasError && (
@@ -136,7 +158,15 @@ export function ExplorePage() {
 }
 
 // "Clear filters" on the empty state: every filter goes, the search text stays
-const CLEARED_FILTERS = { category: '', minPrice: '', maxPrice: '', daysToMake: '' }
+const CLEARED_FILTERS = {
+  category: '',
+  minPrice: '',
+  maxPrice: '',
+  daysToMake: '',
+  level: '',
+  language: '',
+  country: '',
+}
 
 function hasFilters(filterBy) {
   return Object.keys(CLEARED_FILTERS).some((key) => filterBy[key])

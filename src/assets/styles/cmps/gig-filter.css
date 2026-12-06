@@ -214,3 +214,39 @@
     border-radius: calc(var(--radius-md) * 2) calc(var(--radius-md) * 2) 0 0;
   }
 }
+
+/* Seller details (#144): checkboxes, the section titles and "+ N more" */
+.filter-radio input[type='checkbox'] {
+  border-radius: var(--radius-sm);
+}
+
+.filter-radio input[type='checkbox']::before {
+  border-radius: 2px;
+}
+
+.filter-panel-options legend {
+  margin-block-end: var(--space-sm);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.seller-details-filter {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+
+/* A long panel scrolls, and Clear all / Apply stay at its bottom */
+.seller-details-filter .filter-panel-actions {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--clr-bg);
+}
+
+.filter-panel-more {
+  align-self: flex-start;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  text-decoration: underline;
+}
