@@ -3,15 +3,12 @@ export function OrderSummary({
   pkg = null,
   quantity = 1,
   extras = [],
-  price,
   serviceFee,
   total,
   daysToMake,
 }) {
   const packageTitle = pkg?.title || pkg?.tier || 'Gig'
-  const packagePrice = pkg
-    ? Number(pkg.price) * quantity
-    : Number(price ?? gig.price) - extras.reduce((sum, extra) => sum + Number(extra.price), 0)
+  const packagePrice = Number(pkg?.price ?? gig.price) * quantity
 
   return (
     <section className="order-summary" aria-labelledby="order-summary-title">

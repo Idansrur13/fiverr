@@ -5,12 +5,13 @@ import { OrderSummary } from './OrderSummary'
 const gig = {
   title: 'Logo design',
   images: ['logo.jpg'],
+  price: 100,
   daysToMake: 3,
 }
 
 describe('OrderSummary', () => {
   it('renders the price summary without subtotal or VAT rows', () => {
-    render(<OrderSummary gig={gig} price={100} serviceFee={5.5} total={105.5} />)
+    render(<OrderSummary gig={gig} serviceFee={5.5} total={105.5} />)
 
     expect(screen.getByRole('heading', { name: 'Price summary' })).toBeInTheDocument()
     expect(screen.getByText('$100.00')).toBeInTheDocument()
@@ -22,7 +23,7 @@ describe('OrderSummary', () => {
   })
 
   it('uses the gig as the order line when there is no package', () => {
-    render(<OrderSummary gig={gig} price={100} serviceFee={5.5} total={105.5} />)
+    render(<OrderSummary gig={gig} serviceFee={5.5} total={105.5} />)
 
     expect(screen.getByText('Gig')).toBeInTheDocument()
   })

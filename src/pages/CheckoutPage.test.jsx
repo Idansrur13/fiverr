@@ -223,4 +223,29 @@ describe('CheckoutPage', () => {
       })
     })
   })
+
+  it('includes quantity and selected extras when the gig has no packages', async () => {
+    gigService.getById.mockResolvedValue({ ...gig, packages: [] })
+    renderCheckout(undefined, '?quantity=2&extras=source-extra')
+
+    expect(await screen.findByRole('button', { name: 'Pay $237.38' })).toBeInTheDocument()
+    const summary = screen.getByRole('region', { name: 'Price summary' })
+    expect(within(summary).getByText('Gig').closest('dt')).toHaveTextContent('× 2')
+    expect(within(summary).getByText('$200.00')).toBeInTheDocument()
+    expect(within(summary).getByText('Source file extra')).toBeInTheDocument()
+    expect(within(summary).getByText('$25.00')).toBeInTheDocument()
+    expect(within(summary).getByText('$12.38')).toBeInTheDocument()
+    expect(within(summary).getByText('$237.38')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pay $237.38' }))
+    await waitFor(() => {
+      expect(addOrder).toHaveBeenCalledWith({
+        gig: { ...gig, packages: [] },
+        buyer,
+        pkg: null,
+        quantity: 2,
+        extraIds: ['source-extra'],
+      })
+    })
+  })
 })
