@@ -3,7 +3,7 @@ import { Heart } from 'lucide-react'
 import { toggleWishlist } from '../store/wishlist.actions'
 import { openLoginModal } from '../store/user.actions'
 
-export function WishlistButton({ gigId }) {
+export function WishlistButton({ gigId, className = '' }) {
   const isSaved = useSelector((storeState) => storeState.wishlistModule.gigIds.includes(gigId))
   const isLoggedIn = useSelector((storeState) => Boolean(storeState.userModule.user))
 
@@ -23,7 +23,7 @@ export function WishlistButton({ gigId }) {
   return (
     <button
       type="button"
-      className={`wishlist-button ${isSaved ? 'saved' : ''}`}
+      className={['wishlist-button', className, isSaved && 'saved'].filter(Boolean).join(' ')}
       aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
       aria-pressed={isSaved}
       onClick={onToggle}

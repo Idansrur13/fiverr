@@ -64,6 +64,21 @@ describe('AppHeader', () => {
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
 
+  it('shows the category row only on the home and explore pages', () => {
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toHaveClass('with-categories')
+  })
+
+  it.each(['/gig/g101', '/orders', '/user/u101', '/seller/dashboard'])(
+    'hides the category row on %s',
+    (path) => {
+      renderHeaderAt(path)
+      expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument()
+      expect(screen.getByRole('banner')).not.toHaveClass('with-categories')
+    },
+  )
+
   it('hides the search bar on the home page', () => {
     renderHeaderAt('/')
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
