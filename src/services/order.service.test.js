@@ -155,12 +155,15 @@ describe('orderService', () => {
     expect(order.dueAt - order.createdAt).toBe(4 * 24 * 60 * 60 * 1000)
   })
 
+<<<<<<< HEAD
   it('rejects quantities above the supported maximum', async () => {
     await expect(orderService.add({ gig, buyer, pkg, quantity: 101 })).rejects.toThrow(
       'quantity must be a positive integer no greater than 100',
     )
   })
 
+=======
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
   it('creates an order using the gig price when the gig has no package', async () => {
     const order = await orderService.add({ gig, buyer })
 

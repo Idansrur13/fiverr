@@ -26,6 +26,7 @@ describe('pricingService', () => {
     ).toMatchObject({ price: 90, daysToMake: 7 })
   })
 
+<<<<<<< HEAD
   it('does not add a delivery time of zero to numeric package pricing', () => {
     expect(calcOrderTotal(100)).not.toHaveProperty('daysToMake')
   })
@@ -38,6 +39,8 @@ describe('pricingService', () => {
     })
   })
 
+=======
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
   it('calcOrderTotal rounds to 2 decimal places', () => {
     expect(calcOrderTotal(19.99)).toEqual({ price: 19.99, serviceFee: 1.1, total: 21.09 })
   })

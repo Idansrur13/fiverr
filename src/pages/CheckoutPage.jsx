@@ -25,9 +25,13 @@ export function CheckoutPage() {
     findPackage(packages, searchParams.get('package')) || findPackage(packages, state?.packageId)
   const selectedPkg = requestedPkg || packages[0] || null
   const parsedQuantity = Number.parseInt(searchParams.get('quantity') || '1', 10)
+<<<<<<< HEAD
   const quantity = Number.isSafeInteger(parsedQuantity)
     ? Math.min(MAX_ORDER_QUANTITY, Math.max(1, parsedQuantity))
     : 1
+=======
+  const quantity = Number.isSafeInteger(parsedQuantity) ? Math.max(1, parsedQuantity) : 1
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
   const extraIds = (searchParams.get('extras') || '')
     .split(',')
     .filter(Boolean)

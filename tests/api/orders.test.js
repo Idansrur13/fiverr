@@ -163,6 +163,7 @@ describe('/api/orders', () => {
     )
   })
 
+<<<<<<< HEAD
   it('rejects quantities above the supported maximum', async () => {
     const res = await callApi(ordersHandler, {
       method: 'POST',
@@ -179,6 +180,8 @@ describe('/api/orders', () => {
     })
   })
 
+=======
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
   it('rejects an extra from another gig', async () => {
     const foreignExtra = demoGigs.find((gig) => gig.id === 'g102').extras[0]
     const res = await callApi(ordersHandler, {
