@@ -9,18 +9,31 @@ const demoReviews = demoGigs.flatMap((gig) => gig.reviews)
 const sellerIds = [...new Set(demoGigs.map((gig) => gig.owner.id))]
 
 async function countRows() {
-  const [users, gigs, packages, orders, reviews, categories] = await Promise.all([
+  const [users, gigs, packages, extras, orders, reviews, categories] = await Promise.all([
     prisma.user.count(),
     prisma.gig.count(),
     prisma.package.count(),
+    prisma.gigExtra.count(),
     prisma.order.count(),
     prisma.review.count(),
     prisma.category.count(),
   ])
-  return { users, gigs, packages, orders, reviews, categories }
+  return { users, gigs, packages, extras, orders, reviews, categories }
 }
 
 describe('buildSeedData', () => {
+  it('creates all package tiers for demo gigs without package definitions', () => {
+    const demoGig = { ...demoGigs[0], packages: undefined }
+    const { packages } = buildSeedData([demoGig])
+
+    expect(packages).toHaveLength(3)
+    expect(packages.map(({ tier }) => tier)).toEqual(['BASIC', 'STANDARD', 'PREMIUM'])
+    packages.forEach((pkg) => {
+      expect(pkg.gigId).toBe(toUuid(demoGig.id))
+      expect(pkg.features.length).toBeGreaterThan(0)
+    })
+  })
+
   it('keeps a seller as a seller when they also review another gig', () => {
     const sellerGig = demoGigs[0]
     const otherGig = demoGigs.find((gig) => gig.owner.id !== sellerGig.owner.id)
@@ -88,6 +101,22 @@ describe('prisma seed', () => {
         PREMIUM: demoGig.price * 3,
       })
       gig.packages.forEach((pkg) => expect(pkg.features.length).toBeGreaterThan(0))
+    })
+  })
+
+  it('creates demo extras linked to their gigs', async () => {
+    const extras = await prisma.gigExtra.findMany({ include: { gig: true } })
+    const expectedExtras = demoGigs.flatMap((gig) => gig.extras || [])
+
+    expect(extras).toHaveLength(expectedExtras.length)
+    expectedExtras.forEach((expected) => {
+      const saved = extras.find(({ id }) => id === toUuid(expected.id))
+      expect(saved).toMatchObject({
+        gigId: toUuid(expected.id.split('-extra-')[0]),
+        title: expected.title,
+        extraDays: expected.extraDays,
+      })
+      expect(Number(saved.price)).toBe(expected.price)
     })
   })
 

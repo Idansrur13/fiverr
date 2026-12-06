@@ -5,8 +5,16 @@ const SERVICE_FEE_LABEL = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 }).format(SERVICE_FEE_RATE)
 
-export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
-  const { daysToMake } = pkg || gig
+export function OrderSummary({
+  gig,
+  pkg = null,
+  quantity = 1,
+  extras = [],
+  price,
+  serviceFee,
+  total,
+  daysToMake = (pkg || gig).daysToMake,
+}) {
   const image = gig.images?.[0]
   const features = Array.isArray(pkg?.features) ? pkg.features : []
 
@@ -32,6 +40,21 @@ export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
               ))}
             </ul>
           )}
+          <div className="order-summary-selection">
+            <p>Quantity: {quantity}</p>
+            {extras.length > 0 && (
+              <ul aria-label="Selected extras">
+                {extras.map((extra) => (
+                  <li key={extra.id}>
+                    <span>
+                      {extra.title} (+{extra.extraDays} {extra.extraDays === 1 ? 'day' : 'days'})
+                    </span>
+                    <strong>${Number(extra.price).toFixed(2)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
       <dl className="order-summary-totals">

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { CheckoutSteps } from '../cmps/CheckoutSteps'
 import { OrderSummary } from '../cmps/OrderSummary'
 import { gigService } from '../services/gig.service'
-import { calcOrderTotal } from '../../shared/pricing.service'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service'
 import { findPackage } from '../services/package.service'
 import { userService } from '../services/user.service'
 import { addOrder } from '../store/order.actions'
@@ -24,6 +24,18 @@ export function CheckoutPage() {
   const requestedPkg =
     findPackage(packages, searchParams.get('package')) || findPackage(packages, state?.packageId)
   const selectedPkg = requestedPkg || packages[0] || null
+  const parsedQuantity = Number.parseInt(searchParams.get('quantity') || '1', 10)
+<<<<<<< HEAD
+  const quantity = Number.isSafeInteger(parsedQuantity)
+    ? Math.min(MAX_ORDER_QUANTITY, Math.max(1, parsedQuantity))
+    : 1
+=======
+  const quantity = Number.isSafeInteger(parsedQuantity) ? Math.max(1, parsedQuantity) : 1
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
+  const extraIds = (searchParams.get('extras') || '')
+    .split(',')
+    .filter(Boolean)
+  const selectedExtras = (gig?.extras || []).filter((extra) => extraIds.includes(extra.id))
 
   useEffect(() => {
     let isCancelled = false
@@ -81,7 +93,7 @@ export function CheckoutPage() {
       </section>
     )
 
-  const totals = calcOrderTotal((selectedPkg || gig).price)
+  const totals = calcOrderTotal(selectedPkg || gig, quantity, selectedExtras)
   const buyer = userService.getLoggedinUser()
   const isLoggedIn = Boolean(buyer?.id)
   const isOwnGig = isLoggedIn && buyer.id === gig.owner?.id
@@ -93,7 +105,7 @@ export function CheckoutPage() {
     setIsSubmitting(true)
     setSubmitError(null)
     try {
-      const order = await addOrder({ gig, buyer, pkg: selectedPkg })
+      const order = await addOrder({ gig, buyer, pkg: selectedPkg, quantity, extraIds })
       navigate(`/orders/${order.id}`, { state: { paymentConfirmed: true } })
     } catch (error) {
       setSubmitError(
@@ -105,9 +117,7 @@ export function CheckoutPage() {
     }
   }
 
-  const packageQuery = selectedPkg
-    ? `?package=${encodeURIComponent(selectedPkg.tier || selectedPkg.id)}`
-    : ''
+  const packageQuery = searchParams.toString() ? `?${searchParams.toString()}` : ''
 
   return (
     <section className="checkout-page">
@@ -174,7 +184,13 @@ export function CheckoutPage() {
           </div>
         </form>
 
-        <OrderSummary gig={gig} pkg={selectedPkg} {...totals} />
+        <OrderSummary
+          gig={gig}
+          pkg={selectedPkg}
+          quantity={quantity}
+          extras={selectedExtras}
+          {...totals}
+        />
       </div>
     </section>
   )

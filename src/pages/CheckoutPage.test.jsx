@@ -48,6 +48,15 @@ const gig = {
     },
     { id: 'premium', tier: 'PREMIUM', title: 'Premium', price: 250, daysToMake: 5 },
   ],
+  extras: [
+    {
+      id: 'source-extra',
+      title: 'Source file',
+      description: 'Editable project file',
+      price: 25,
+      extraDays: 2,
+    },
+  ],
 }
 const buyer = { id: 'buyer-1', fullname: 'Buyer' }
 
@@ -126,7 +135,13 @@ describe('CheckoutPage', () => {
     await pay()
 
     await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig, buyer, pkg: gig.packages[0] })
+      expect(addOrder).toHaveBeenCalledWith({
+        gig,
+        buyer,
+        pkg: gig.packages[0],
+        quantity: 1,
+        extraIds: [],
+      })
     })
   })
 
@@ -139,7 +154,37 @@ describe('CheckoutPage', () => {
     await pay()
 
     await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig, buyer, pkg: gig.packages[1] })
+      expect(addOrder).toHaveBeenCalledWith({
+        gig,
+        buyer,
+        pkg: gig.packages[1],
+        quantity: 1,
+        extraIds: [],
+      })
+    })
+  })
+
+  it('reads the quantity and extras from the url', async () => {
+    renderCheckout(undefined, '?package=STANDARD&quantity=2&extras=source-extra')
+
+    const summary = await getSummary()
+    expect(summary.getByText('Quantity: 2')).toBeInTheDocument()
+    expect(
+      within(summary.getByRole('list', { name: 'Selected extras' })).getByText(/Source file/),
+    ).toBeInTheDocument()
+    expect(summary.getByText('6 days')).toBeInTheDocument()
+    expect(summary.getByText('$325.00')).toBeInTheDocument()
+
+    await pay()
+
+    await waitFor(() => {
+      expect(addOrder).toHaveBeenCalledWith({
+        gig,
+        buyer,
+        pkg: gig.packages[1],
+        quantity: 2,
+        extraIds: ['source-extra'],
+      })
     })
   })
 
@@ -153,7 +198,13 @@ describe('CheckoutPage', () => {
     await pay()
 
     await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig, buyer, pkg: gig.packages[0] })
+      expect(addOrder).toHaveBeenCalledWith({
+        gig,
+        buyer,
+        pkg: gig.packages[0],
+        quantity: 1,
+        extraIds: [],
+      })
     })
     expect(screen.queryByLabelText(/card number|expiration|cvv/i)).not.toBeInTheDocument()
   })
@@ -170,7 +221,13 @@ describe('CheckoutPage', () => {
     await pay()
 
     await waitFor(() => {
-      expect(addOrder).toHaveBeenCalledWith({ gig: gigWithoutPackages, buyer, pkg: null })
+      expect(addOrder).toHaveBeenCalledWith({
+        gig: gigWithoutPackages,
+        buyer,
+        pkg: null,
+        quantity: 1,
+        extraIds: [],
+      })
     })
   })
 

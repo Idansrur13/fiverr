@@ -175,6 +175,39 @@
   font-weight: 700;
 }
 
+.order-summary-selection {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--clr-border);
+  color: var(--clr-text);
+  font-size: var(--fs-sm);
+}
+
+.order-summary-selection p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.order-summary-selection ul {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-summary-selection li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.order-summary-selection li strong {
+  color: var(--clr-text-dark);
+  white-space: nowrap;
+}
+
 .order-summary-totals {
   display: grid;
   gap: var(--space-md);

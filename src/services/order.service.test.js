@@ -130,6 +130,40 @@ describe('orderService', () => {
     expect(storedOrders).toContainEqual(order)
   })
 
+  it('creates an order with quantity and selected extra snapshots', async () => {
+    const extra = {
+      id: 'extra-1',
+      title: 'Source file',
+      price: 15,
+      extraDays: 2,
+    }
+    const order = await orderService.add({
+      gig: { ...gig, extras: [extra] },
+      buyer,
+      pkg,
+      quantity: 2,
+      extraIds: [extra.id],
+    })
+
+    expect(order).toMatchObject({
+      quantity: 2,
+      extras: [extra],
+      price: 215,
+      serviceFee: 11.83,
+      total: 226.83,
+    })
+    expect(order.dueAt - order.createdAt).toBe(4 * 24 * 60 * 60 * 1000)
+  })
+
+<<<<<<< HEAD
+  it('rejects quantities above the supported maximum', async () => {
+    await expect(orderService.add({ gig, buyer, pkg, quantity: 101 })).rejects.toThrow(
+      'quantity must be a positive integer no greater than 100',
+    )
+  })
+
+=======
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
   it('creates an order using the gig price when the gig has no package', async () => {
     const order = await orderService.add({ gig, buyer })
 

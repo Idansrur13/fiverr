@@ -4,7 +4,7 @@ import {
   isLateOrder,
   isValidStatusTransition,
 } from '../../shared/order-status.js'
-import { calcOrderTotal } from '../../shared/pricing.service.js'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service.js'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
 
@@ -44,11 +44,27 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   return sortedOrders
 }
 
-async function add({ gig, buyer, pkg = null }) {
+async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
   const now = Date.now()
-  const orderPrice = Number((pkg || gig).price)
-  const totals = calcOrderTotal(orderPrice)
-  const daysToMake = Number((pkg || gig).daysToMake)
+<<<<<<< HEAD
+  if (
+    !Number.isSafeInteger(Number(quantity)) ||
+    Number(quantity) < 1 ||
+    Number(quantity) > MAX_ORDER_QUANTITY
+  ) {
+    throw new Error(`quantity must be a positive integer no greater than ${MAX_ORDER_QUANTITY}`)
+  }
+  const safeQuantity = Math.floor(Number(quantity))
+  const selectedExtras = (gig.extras || [])
+    .filter((extra) => extraIds.includes(extra.id))
+    .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
+  const totals = calcOrderTotal(pkg || gig, safeQuantity, selectedExtras)
+=======
+  const selectedExtras = (gig.extras || [])
+    .filter((extra) => extraIds.includes(extra.id))
+    .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
+  const totals = calcOrderTotal(pkg || gig, quantity, selectedExtras)
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
   const order = {
     buyer,
     buyerId: buyer.id,
@@ -62,10 +78,16 @@ async function add({ gig, buyer, pkg = null }) {
     gigId: gig.id,
     package: pkg,
     packageId: pkg?.id,
+<<<<<<< HEAD
+    quantity: safeQuantity,
+=======
+    quantity: Math.max(1, Math.floor(Number(quantity) || 1)),
+>>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
+    extras: selectedExtras,
     ...totals,
     status: 'PENDING',
     createdAt: now,
-    dueAt: now + daysToMake * 24 * 60 * 60 * 1000,
+    dueAt: now + totals.daysToMake * 24 * 60 * 60 * 1000,
   }
 
   return storageService.post(STORAGE_KEY, order)
