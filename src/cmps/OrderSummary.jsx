@@ -12,7 +12,9 @@ export function OrderSummary({
 
   return (
     <section className="order-summary" aria-labelledby="order-summary-title">
-      <h2 id="order-summary-title">Price summary</h2>
+      <h2 className="order-summary-title" id="order-summary-title">
+        Price summary
+      </h2>
       <dl className="order-summary-totals">
         <div>
           <dt>

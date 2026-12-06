@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ChevronDown, ShieldCheck } from 'lucide-react'
+import { ChevronDown, ShieldCheck, Star } from 'lucide-react'
 import { OrderSummary } from '../cmps/OrderSummary'
+import { LevelBadge } from '../cmps/LevelBadge'
 import { SellerBadge } from '../cmps/SellerBadge'
 import { gigService } from '../services/gig.service'
 import { calcOrderTotal } from '../../shared/pricing.service'
@@ -124,104 +125,185 @@ export function CheckoutPage() {
   return (
     <section className="checkout-page">
       <header className="checkout-page-header">
-        <h1>Checkout</h1>
+        <h1 className="checkout-page-title visually-hidden">Checkout</h1>
       </header>
 
       <form className="checkout-layout" onSubmit={handleSubmit}>
         <div className="checkout-left-column">
           <section
-            className="checkout-order-details"
+            className="checkout-order-section"
             aria-labelledby="checkout-order-details-title"
           >
-            <h2 id="checkout-order-details-title">Order details</h2>
-            <div className="checkout-gig">
-              {gig.images?.[0] && (
-                <img
-                  src={gig.images[0]}
-                  alt={`${gig.title} thumbnail`}
-                  className="checkout-gig-image"
-                />
-              )}
-              <h3>{gig.title}</h3>
-            </div>
-            <div className="checkout-package-meta">
-              <span>{selectedPkg?.title || selectedPkg?.tier || 'Gig'}</span>
-              <span>
-                {deliveryDays} {deliveryDays === 1 ? 'day' : 'days'} delivery
-              </span>
-              {selectedPkg?.revisions !== undefined && (
-                <span>
-                  {selectedPkg.revisions} {selectedPkg.revisions === 1 ? 'revision' : 'revisions'}
-                </span>
-              )}
-            </div>
-            {selectedPkg?.features?.length > 0 && (
-              <details className="checkout-package-features">
-                <summary>
-                  Package features
-                  <ChevronDown size={18} aria-hidden="true" />
-                </summary>
-                <ul>
-                  {selectedPkg.features.map((feature) => (
-                    <li key={feature}>{feature}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            {gig.owner && (
-              <div className="checkout-seller">
-                {gig.owner.imgUrl && <img src={gig.owner.imgUrl} alt="" />}
-                <div>
-                  <strong>{gig.owner.fullname}</strong>
-                  <SellerBadge
-                    level={gig.owner.level}
-                    rating={sellerRating}
-                    reviewsCount={sellerReviewCount}
-                    showReviews={false}
-                  />
+            <h2 className="checkout-section-title" id="checkout-order-details-title">
+              Order details
+            </h2>
+            <div className="checkout-order-details">
+              {selectedPkg?.features?.length > 0 ? (
+                <details className="checkout-package-features">
+                  <summary>
+                    <span className="checkout-gig">
+                      {gig.images?.[0] && (
+                        <img
+                          src={gig.images[0]}
+                          alt={`${gig.title} thumbnail`}
+                          className="checkout-gig-image"
+                        />
+                      )}
+                      <span className="checkout-gig-info">
+                        <span className="checkout-gig-title" role="heading" aria-level="3">
+                          {gig.title}
+                        </span>
+                        <span className="checkout-package-meta">
+                          <span>{selectedPkg?.title || selectedPkg?.tier || 'Gig'}</span>
+                          <span>
+                            {deliveryDays} {deliveryDays === 1 ? 'day' : 'days'} delivery
+                          </span>
+                          {selectedPkg?.revisions !== undefined && (
+                            <span>
+                              {selectedPkg.revisions}{' '}
+                              {selectedPkg.revisions === 1 ? 'revision' : 'revisions'}
+                            </span>
+                          )}
+                        </span>
+                        {gig.owner && (
+                          <span className="checkout-seller">
+                            {gig.owner.imgUrl && <img src={gig.owner.imgUrl} alt="" />}
+                            <span className="checkout-seller-name">{gig.owner.fullname}</span>
+                            {sellerRating != null && (
+                              <span className="checkout-seller-rating">
+                                <span aria-hidden="true">·</span>
+                                <Star size={13} fill="currentColor" aria-hidden="true" />
+                                <span>{sellerRating.toFixed(1)}</span>
+                                <span aria-hidden="true">·</span>
+                              </span>
+                            )}
+                            <LevelBadge level={gig.owner.level} />
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    <span className="checkout-features-toggle">
+                      <span className="visually-hidden">Package features</span>
+                      <ChevronDown size={18} aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <ul>
+                    {selectedPkg.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <div className="checkout-gig">
+                  {gig.images?.[0] && (
+                    <img
+                      src={gig.images[0]}
+                      alt={`${gig.title} thumbnail`}
+                      className="checkout-gig-image"
+                    />
+                  )}
+                  <div className="checkout-gig-info">
+                    <h3>{gig.title}</h3>
+                    <div className="checkout-package-meta">
+                      <span>{selectedPkg?.title || selectedPkg?.tier || 'Gig'}</span>
+                      <span>
+                        {deliveryDays} {deliveryDays === 1 ? 'day' : 'days'} delivery
+                      </span>
+                      {selectedPkg?.revisions !== undefined && (
+                        <span>
+                          {selectedPkg.revisions}{' '}
+                          {selectedPkg.revisions === 1 ? 'revision' : 'revisions'}
+                        </span>
+                      )}
+                    </div>
+                    {gig.owner && (
+                      <div className="checkout-seller">
+                        {gig.owner.imgUrl && <img src={gig.owner.imgUrl} alt="" />}
+                        <div>
+                          <strong>{gig.owner.fullname}</strong>
+                          <SellerBadge
+                            level={gig.owner.level}
+                            rating={sellerRating}
+                            reviewsCount={sellerReviewCount}
+                            showReviews={false}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </section>
 
-          <section className="checkout-payment-methods" aria-labelledby="checkout-payment-title">
-            <h2 id="checkout-payment-title">Payment methods</h2>
-            <p className="checkout-demo-note">
-              Demo payment only. No real payment details are requested or stored.
-            </p>
-            <fieldset className="checkout-payment-options">
-              <legend>Choose a payment method</legend>
-              <label>
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="paypal"
-                  checked={paymentMethod === 'paypal'}
-                  onChange={() => setPaymentMethod('paypal')}
-                />
-                <span>PayPal</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="cards"
-                  checked={paymentMethod === 'cards'}
-                  onChange={() => setPaymentMethod('cards')}
-                />
-                <span>Credit &amp; Debit Cards</span>
-              </label>
-            </fieldset>
-            {!isLoggedIn && (
-              <p className="checkout-error" role="alert">
-                Please log in to place an order.
+          <section className="checkout-payment-section" aria-labelledby="checkout-payment-title">
+            <h2 className="checkout-section-title" id="checkout-payment-title">
+              Payment methods
+            </h2>
+            <div className="checkout-payment-methods">
+              <p className="checkout-demo-note">
+                Demo only. Payment details aren&apos;t requested or stored.
               </p>
-            )}
-            {isOwnGig && (
-              <p className="checkout-error" role="alert">
-                You cannot order your own gig.
-              </p>
-            )}
+              <fieldset className="checkout-payment-options">
+                <legend className="visually-hidden">Choose a payment method</legend>
+                <label>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="paypal"
+                    checked={paymentMethod === 'paypal'}
+                    onChange={() => setPaymentMethod('paypal')}
+                  />
+                  <span>PayPal</span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cards"
+                    checked={paymentMethod === 'cards'}
+                    onChange={() => setPaymentMethod('cards')}
+                  />
+                  <span>Credit &amp; Debit Cards</span>
+                </label>
+              </fieldset>
+              {paymentMethod === 'cards' && (
+                <fieldset className="checkout-card-fields">
+                  <legend className="visually-hidden">Example card details</legend>
+                  <label>
+                    Card number
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="1234 5678 9012 3456"
+                      readOnly
+                    />
+                  </label>
+                  <label>
+                    Expiration date
+                    <input type="text" placeholder="MM / YY" readOnly />
+                  </label>
+                  <label>
+                    Security code
+                    <input type="text" inputMode="numeric" placeholder="CVV" readOnly />
+                  </label>
+                  <label>
+                    Cardholder&apos;s name
+                    <input type="text" placeholder="Name on card" readOnly />
+                  </label>
+                </fieldset>
+              )}
+              {!isLoggedIn && (
+                <p className="checkout-error" role="alert">
+                  Please log in to place an order.
+                </p>
+              )}
+              {isOwnGig && (
+                <p className="checkout-error" role="alert">
+                  You cannot order your own gig.
+                </p>
+              )}
+            </div>
           </section>
         </div>
 
@@ -252,17 +334,17 @@ export function CheckoutPage() {
               <ShieldCheck size={18} aria-hidden="true" />
               <span>Safe and secure payment</span>
             </p>
+            <hr className="checkout-summary-divider" />
+            <OrderSummary
+              gig={gig}
+              pkg={selectedPkg}
+              quantity={quantity}
+              extras={selectedExtras}
+              serviceFee={totals.serviceFee}
+              total={totals.total}
+              daysToMake={deliveryDays}
+            />
           </section>
-
-          <OrderSummary
-            gig={gig}
-            pkg={selectedPkg}
-            quantity={quantity}
-            extras={selectedExtras}
-            serviceFee={totals.serviceFee}
-            total={totals.total}
-            daysToMake={deliveryDays}
-          />
         </aside>
       </form>
     </section>
