@@ -1,6 +1,6 @@
 import { createHandler, HttpError } from '../_lib/http.js'
 import { prisma } from '../_lib/prisma.js'
-import { requireAppUser } from '../_lib/auth.js'
+import { getBearerToken, requireAppUser, requireUser } from '../_lib/auth.js'
 import { SELLER_GIG_INCLUDE, toSellerGig } from '../_lib/seller-gig.js'
 import { validateGig } from '../_lib/validate-gig.js'
 
@@ -38,16 +38,13 @@ const PUBLIC_GIG_INCLUDE = {
 }
 
 export default createHandler({
-  // GET /api/gigs/[id] – an ACTIVE gig for the public gig page (no login needed)
   async GET(req, res) {
     const gigId = String(req.query.id ?? '')
     if (!UUID_REGEX.test(gigId)) throw new HttpError(404, 'Gig not found')
 
-    const gig = await prisma.gig.findFirst({
-      where: { id: gigId, status: 'ACTIVE' },
-      include: PUBLIC_GIG_INCLUDE,
-    })
-    if (!gig) throw new HttpError(404, 'Gig not found')
+    const gig = await prisma.gig.findUnique({ where: { id: gigId }, include: PUBLIC_GIG_INCLUDE })
+    const isVisible = gig && (gig.status === 'ACTIVE' || (await isGigOwner(req, gig.owner.id)))
+    if (!isVisible) throw new HttpError(404, 'Gig not found')
 
     return res.status(200).json(toPublicGig(gig))
   },
@@ -99,6 +96,17 @@ export default createHandler({
     return res.status(200).json({ id: gigId })
   },
 })
+
+async function isGigOwner(req, ownerId) {
+  if (!getBearerToken(req)) return false
+  try {
+    const authUser = await requireUser(req)
+    return authUser.id === ownerId
+  } catch (err) {
+    if (err instanceof HttpError) return false
+    throw err
+  }
+}
 
 async function requireOwnGig(req) {
   const user = await requireAppUser(req)
