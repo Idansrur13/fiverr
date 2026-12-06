@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { userService } from './user.service'
 import { httpService } from './http.service'
-import demoGigs from '../data/gigs.json'
 
 const { auth } = vi.hoisted(() => ({
   auth: {
@@ -30,6 +29,10 @@ describe('userService', () => {
     localStorage.clear()
   })
 
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('getLevelLabel returns one label per level, and nothing for an unknown level', () => {
     expect(userService.getLevelLabel('NEW')).toBe('New Seller')
     expect(userService.getLevelLabel('LEVEL_1')).toBe('Level 1')
@@ -38,42 +41,25 @@ describe('userService', () => {
     expect(userService.getLevelLabel('SOMETHING_ELSE')).toBe('')
   })
 
-  it('getById returns the seller, the rating over all their reviews and their gigs', async () => {
-    const sellerGigs = demoGigs.filter((gig) => gig.owner.id === 'u101')
-    const reviews = sellerGigs.flatMap((gig) => gig.reviews)
+  it('loads the public profile from GET /api/users/:id', async () => {
+    const profile = { id: 'u101', username: 'u101', fullname: 'Maya Cohen', gigs: [], reviews: [] }
+    const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue(profile)
 
-    const seller = await userService.getById('u101')
-
-    expect(seller).toMatchObject({
-      id: 'u101',
-      fullname: sellerGigs[0].owner.fullname,
-      level: sellerGigs[0].owner.level,
-      reviewsCount: reviews.length,
-      username: 'u101',
-      about: sellerGigs[0].owner.about,
-      country: sellerGigs[0].owner.country,
-      languages: sellerGigs[0].owner.languages,
-    })
-    expect(seller.gigs.map((gig) => gig.id).sort()).toEqual(sellerGigs.map((gig) => gig.id).sort())
-    // Every review on the seller's gigs, newest first
-    expect(seller.reviews).toHaveLength(reviews.length)
-    const dates = seller.reviews.map((review) => review.createdAt)
-    expect(dates).toEqual([...dates].sort((a, b) => b - a))
+    expect(await userService.getById('u101')).toEqual(profile)
+    expect(getSpy).toHaveBeenCalledWith('users/u101')
   })
 
-  it('getById leaves out gigs that are not active', async () => {
-    const sellerGigs = demoGigs.filter((gig) => gig.owner.id === 'u101')
-    const pausedGig = { ...sellerGigs[0], id: 'paused-gig', status: 'PAUSED' }
-    localStorage.setItem('gigDB', JSON.stringify([...demoGigs, pausedGig]))
+  it('throws a 404 error for an unknown user', async () => {
+    vi.spyOn(httpService, 'get').mockRejectedValue({ response: { status: 404 } })
 
-    const seller = await userService.getById('u101')
-
-    expect(seller.gigs.map((gig) => gig.id)).not.toContain('paused-gig')
-    expect(seller.gigs).toHaveLength(sellerGigs.length)
-  })
-
-  it('getById rejects with status 404 for an unknown user', async () => {
     await expect(userService.getById('no-such-user')).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('keeps any other error as it is', async () => {
+    const networkError = new Error('Network Error')
+    vi.spyOn(httpService, 'get').mockRejectedValue(networkError)
+
+    await expect(userService.getById('u101')).rejects.toBe(networkError)
   })
 })
 

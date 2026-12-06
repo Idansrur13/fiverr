@@ -112,8 +112,17 @@ describe('GET /api/users/[id]', () => {
     expect(unknownRes.statusCode).toBe(404)
     expect(unknownRes.body).toEqual({ error: 'User not found' })
 
-    // Not a UUID at all (e.g. a demo id) is a 404 too, not a server error
-    const notUuidRes = await getProfile('u101')
-    expect(notUuidRes.statusCode).toBe(404)
+    // Neither a UUID nor a username is a 404 too, not a server error
+    const unknownUsernameRes = await getProfile('no-such-username')
+    expect(unknownUsernameRes.statusCode).toBe(404)
+  })
+
+  it('finds the seller by username too', async () => {
+    const byId = await getProfile(toUuid(SELLER_ID))
+    // The seed uses the demo id as the username
+    const byUsername = await getProfile(SELLER_ID)
+
+    expect(byUsername.statusCode).toBe(200)
+    expect(byUsername.body).toEqual(byId.body)
   })
 })
