@@ -11,21 +11,15 @@ import { GigGallery } from '../cmps/GigGallery'
 import { SellerOverview } from '../cmps/SellerOverview'
 import { AboutSeller } from '../cmps/AboutSeller'
 import { OrderCard } from '../cmps/OrderCard'
-import { WishlistButton } from '../cmps/WishlistButton'
+import { GigSaveShare } from '../cmps/GigSaveShare'
 import { ReviewList } from '../cmps/ReviewList'
 import { ReviewStats } from '../cmps/ReviewStats'
 import { ComparePackages } from '../cmps/ComparePackages'
 import { RelatedGigs } from '../cmps/RelatedGigs'
 import { reviewService } from '../services/review.service'
+import { categoryService } from '../services/category.service'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function formatCategoryName(slug) {
-  return slug
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-}
 
 export function GigDetailsPage() {
   const { gigId } = useParams()
@@ -114,27 +108,35 @@ export function GigDetailsPage() {
   return (
     <section className="gig-details-page">
       <div className="gig-details-main">
-        {category && (
-          <nav className="gig-breadcrumbs" aria-label="Breadcrumb">
-            <Link to="/" aria-label="Home">
-              <Home size={16} />
-            </Link>
-            <span className="separator"> / </span>
-            <Link to={`/explore?category=${category}`}>{formatCategoryName(category)}</Link>
-          </nav>
-        )}
-
-        <div className="gig-details-title-row">
-          <h1>{title}</h1>
-          <WishlistButton gigId={gig.id} />
+        <div className="gig-details-top">
+          {category && (
+            <nav className="gig-breadcrumbs" aria-label="Breadcrumb">
+              <Link to="/" aria-label="Home">
+                <Home size={16} />
+              </Link>
+              <span className="separator" aria-hidden="true">
+                /
+              </span>
+              <Link to={`/explore?category=${category}`}>
+                {categoryService.getCategoryName(category)}
+              </Link>
+            </nav>
+          )}
         </div>
-        <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
+
+        <div className="gig-overview">
+          <h1>{title}</h1>
+          <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
+        </div>
+
         <GigGallery images={images} />
 
         <section className="gig-about">
           <h2>About this gig</h2>
           <p>{description}</p>
         </section>
+
+        <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
 
         {packages.length > 1 && (
           <ComparePackages
@@ -143,8 +145,6 @@ export function GigDetailsPage() {
             onSelect={selectPackageAndScroll}
           />
         )}
-
-        <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
 
         <section id="gig-reviews" className="gig-reviews" aria-labelledby="gig-reviews-title">
           <h2 id="gig-reviews-title">Reviews</h2>
@@ -159,6 +159,7 @@ export function GigDetailsPage() {
         <RelatedGigs gig={gig} />
       </div>
       <aside className="gig-details-sidebar">
+        <GigSaveShare gig={gig} />
         <OrderCard
           gig={gig}
           cardRef={orderCardRef}

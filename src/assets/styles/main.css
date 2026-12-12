@@ -9,6 +9,7 @@
 
 /*Components**/
 @import './cmps/app-header.css';
+@import './cmps/header-icon-button.css';
 @import './cmps/search-bar.css';
 @import './cmps/category-bar.css';
 @import './cmps/home-hero.css';
@@ -36,6 +37,7 @@
 @import './pages/home-page.css';
 @import './pages/explore-page.css';
 @import './pages/category-page.css';
+@import './cmps/seller-service-card.css';
 @import './pages/seller-profile-page.css';
 @import './pages/wishlist-page.css';
 @import './pages/not-found-page.css';
@@ -55,3 +57,4 @@
 @import './cmps/reviews.css';
 @import './cmps/review-form.css';
 @import './cmps/compare-packages.css';
+@import './cmps/gig-modal.css';

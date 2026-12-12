@@ -75,8 +75,8 @@ export function BudgetFilter({ filterBy, priceRanges, onSetFilter, onClose }) {
 }
 
 // Each price belongs to one range only, because the filter includes both ends
-// (min <= price <= max): Value ends a dollar below Mid-range, and Mid-range a dollar below
-// High-end. The prices are whole dollars, like in the seed.
+// (min <= price <= max): Value ends a cent below Mid-range, and Mid-range a cent below
+// High-end.
 function getBudgetOptions(priceRanges) {
   if (!priceRanges) return []
   const { lowMax, highMin } = priceRanges
@@ -86,14 +86,14 @@ function getBudgetOptions(priceRanges) {
       label: 'Value',
       hint: `Under $${lowMax}`,
       minPrice: '',
-      maxPrice: `${lowMax - 1}`,
+      maxPrice: getCentBelow(lowMax),
     },
     {
       id: 'mid-range',
       label: 'Mid-range',
       hint: `$${lowMax}-$${highMin - 1}`,
       minPrice: `${lowMax}`,
-      maxPrice: `${highMin - 1}`,
+      maxPrice: getCentBelow(highMin),
     },
     {
       id: 'high-end',
@@ -103,6 +103,10 @@ function getBudgetOptions(priceRanges) {
       maxPrice: '',
     },
   ]
+}
+
+function getCentBelow(price) {
+  return String((Math.round(price * 100) - 1) / 100)
 }
 
 // Which radio matches the budget in the URL: a range, Custom (only a max), or none

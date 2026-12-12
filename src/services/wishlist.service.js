@@ -6,6 +6,7 @@ export const wishlistService = {
   query,
   add,
   remove,
+  countSaves,
 }
 
 async function query(userId) {
@@ -24,6 +25,15 @@ async function remove(userId, gigId) {
   const updatedIds = _load(userId).filter((id) => id !== gigId)
   _save(userId, updatedIds)
   return updatedIds
+}
+
+async function countSaves(gigId, excludeUserId = '') {
+  return Object.keys(localStorage).filter(
+    (key) =>
+      key.startsWith(STORAGE_KEY_PREFIX) &&
+      key !== STORAGE_KEY_PREFIX + excludeUserId &&
+      _load(key.slice(STORAGE_KEY_PREFIX.length)).includes(gigId),
+  ).length
 }
 
 function _load(userId) {

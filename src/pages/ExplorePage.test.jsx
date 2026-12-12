@@ -26,6 +26,12 @@ async function fakeGigsApi(endpoint, params = {}) {
     const thirdIdx = Math.floor(prices.length / 3)
     return { lowMax: prices[thirdIdx], highMin: prices[thirdIdx * 2] }
   }
+  if (endpoint === 'gigs/filter-options') {
+    return {
+      languages: [{ value: 'English', count: 10 }],
+      countries: [{ value: 'Israel', count: 4 }],
+    }
+  }
   if (endpoint !== 'gigs') throw new Error(`Unexpected GET ${endpoint}`)
 
   const sorters = {
@@ -261,14 +267,14 @@ describe('ExplorePage', () => {
     renderPage()
     await screen.findAllByRole('article')
 
-    // The ranges come from the demo prices; Value ends a dollar below Mid-range
+    // The ranges come from the demo prices; Value ends a cent below Mid-range
     const { lowMax } = await gigService.getPriceRanges()
     await user.click(screen.getByRole('button', { name: 'Budget' }))
     await user.click(screen.getByRole('radio', { name: `Value Under $${lowMax}` }))
     await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-    expect(getUrlSearch()).toBe(`?maxPrice=${lowMax - 1}`)
-    const expectedGigs = demoGigs.filter((gig) => gig.price <= lowMax - 1)
+    expect(getUrlSearch()).toBe(`?maxPrice=${(lowMax * 100 - 1) / 100}`)
+    const expectedGigs = demoGigs.filter((gig) => gig.price < lowMax)
     expect(await screen.findByText(`${expectedGigs.length} services available`)).toBeInTheDocument()
   })
 
@@ -316,6 +322,20 @@ describe('ExplorePage', () => {
     await screen.findAllByRole('article')
 
     expect(getPriceRanges).toHaveBeenCalledTimes(callsAfterLoad)
+  })
+
+  it('reads the seller details filter from the url', async () => {
+    const getSpy = mockGigsApi()
+    renderPage('/explore?level=TOP_RATED,LEVEL_2&language=English')
+    await screen.findAllByRole('article')
+
+    expect(getFilterBy()).toMatchObject({ level: 'TOP_RATED,LEVEL_2', language: 'English' })
+    // The panel's button shows how many choices are on
+    expect(screen.getByRole('button', { name: 'Seller details (3)' })).toBeInTheDocument()
+    expect(getSpy).toHaveBeenCalledWith('gigs', {
+      level: 'TOP_RATED,LEVEL_2',
+      language: 'English',
+    })
   })
 
   it('shows skeleton cards while loading', async () => {
