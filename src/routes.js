@@ -12,6 +12,7 @@ import { SellerDashboardPage } from './pages/SellerDashboardPage'
 import { SellerGigsPage } from './pages/SellerGigsPage'
 import { GigEditPage } from './pages/GigEditPage'
 import { WishlistPage } from './pages/WishlistPage'
+import { StartSellingPage } from './pages/StartSellingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export const routes = [
@@ -24,11 +25,22 @@ export const routes = [
   { path: '/orders', component: BuyerOrdersPage, isProtected: true },
   { path: '/wishlist', component: WishlistPage, isProtected: true },
   { path: '/orders/:orderId', component: OrderDetailsPage, isProtected: true },
-  { path: '/seller/orders', component: SellerOrdersPage, isProtected: true },
+  { path: '/seller/orders', component: SellerOrdersPage, isProtected: true, isSellerOnly: true },
   { path: '/profile', component: ProfilePage, isProtected: true },
-  { path: '/seller/dashboard', component: SellerDashboardPage, isProtected: true },
-  { path: '/seller/gigs', component: SellerGigsPage, isProtected: true },
-  { path: '/seller/gigs/new', component: GigEditPage, isProtected: true },
-  { path: '/seller/gigs/:gigId/edit', component: GigEditPage, isProtected: true },
+  { path: '/start_selling', component: StartSellingPage, isProtected: true },
+  {
+    path: '/seller/dashboard',
+    component: SellerDashboardPage,
+    isProtected: true,
+    isSellerOnly: true,
+  },
+  { path: '/seller/gigs', component: SellerGigsPage, isProtected: true, isSellerOnly: true },
+  { path: '/seller/gigs/new', component: GigEditPage, isProtected: true, isSellerOnly: true },
+  {
+    path: '/seller/gigs/:gigId/edit',
+    component: GigEditPage,
+    isProtected: true,
+    isSellerOnly: true,
+  },
   { path: '*', component: NotFoundPage },
 ]
