@@ -64,6 +64,21 @@ describe('AppHeader', () => {
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
 
+  it('shows the category row only on the home and explore pages', () => {
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toHaveClass('with-categories')
+  })
+
+  it.each(['/gig/g101', '/orders', '/user/u101', '/seller/dashboard'])(
+    'hides the category row on %s',
+    (path) => {
+      renderHeaderAt(path)
+      expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument()
+      expect(screen.getByRole('banner')).not.toHaveClass('with-categories')
+    },
+  )
+
   it('hides the search bar on the home page', () => {
     renderHeaderAt('/')
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
@@ -209,5 +224,56 @@ describe('AppHeader login', () => {
     expect(screen.queryByRole('button', { name: 'Join makerr' })).not.toBeInTheDocument()
 
     store.dispatch({ type: LOGOUT })
+  })
+
+  it('shows the icons row only when logged in', () => {
+    store.dispatch({ type: LOGOUT })
+    const { unmount } = render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/explore']}>
+          <AppHeader />
+        </MemoryRouter>
+      </Provider>,
+    )
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Messages' })).not.toBeInTheDocument()
+    unmount()
+
+    act(() => {
+      store.dispatch({
+        type: SET_USER,
+        user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+      })
+    })
+    renderHeaderAt('/explore')
+
+    // Like fiverr.com: the bell, the messages, the lists, then Orders and the avatar
+    const nav = screen.getByRole('banner').querySelector('.main-nav')
+    const names = [...nav.querySelectorAll('.header-icon-btn, .orders-dropdown-btn')].map(
+      (el) => el.getAttribute('aria-label') ?? el.textContent.trim(),
+    )
+    expect(names).toEqual(['Notifications', 'Messages', 'Lists', 'Orders'])
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument()
+
+    act(() => {
+      store.dispatch({ type: LOGOUT })
+    })
+  })
+
+  it('links messages to the inbox and the heart to the wishlist', () => {
+    act(() => {
+      store.dispatch({
+        type: SET_USER,
+        user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+      })
+    })
+    renderHeaderAt('/explore')
+
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/inbox')
+    expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute('href', '/wishlist')
+
+    act(() => {
+      store.dispatch({ type: LOGOUT })
+    })
   })
 })

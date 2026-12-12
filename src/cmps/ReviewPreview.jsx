@@ -1,4 +1,5 @@
-import { Star } from 'lucide-react'
+import { useState } from 'react'
+import { Star, ThumbsDown, ThumbsUp } from 'lucide-react'
 
 const COUNTRY_FLAGS = {
   Canada: '🇨🇦',
@@ -54,7 +55,13 @@ function formatReviewDate(date) {
   }
 }
 
+const HELPFUL_OPTIONS = [
+  { value: 'yes', label: 'Yes', icon: <ThumbsUp size={16} aria-hidden="true" /> },
+  { value: 'no', label: 'No', icon: <ThumbsDown size={16} aria-hidden="true" /> },
+]
+
 export function ReviewPreview({ review }) {
+  const [helpfulVote, setHelpfulVote] = useState('')
   const reviewer = review.by || review.reviewer || review.user || {}
   const name = (reviewer.fullname || reviewer.name || '').trim() || 'Anonymous reviewer'
   const initials = name
@@ -100,7 +107,7 @@ export function ReviewPreview({ review }) {
           {[1, 2, 3, 4, 5].map((star) => (
             <Star
               key={star}
-              size={16}
+              size={15}
               fill={star <= Math.round(rating) ? 'currentColor' : 'none'}
               aria-hidden="true"
             />
@@ -117,6 +124,21 @@ export function ReviewPreview({ review }) {
         )}
       </div>
       <p className="review-preview-text">{text}</p>
+      <div className="review-preview-helpful" role="group" aria-label="Was this review helpful?">
+        <span>Helpful?</span>
+        {HELPFUL_OPTIONS.map(({ value, label, icon }) => (
+          <button
+            key={value}
+            type="button"
+            className={helpfulVote === value ? 'active' : ''}
+            aria-pressed={helpfulVote === value}
+            onClick={() => setHelpfulVote((prevVote) => (prevVote === value ? '' : value))}
+          >
+            {icon}
+            {label}
+          </button>
+        ))}
+      </div>
     </article>
   )
 }
