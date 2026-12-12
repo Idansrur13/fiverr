@@ -7,6 +7,7 @@ import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 
 const demoGigs = loadDemoGigs()
 const PAUSED_GIG_ID = toUuid('test-paused-suggestions-gig')
+const TAGGED_GIG_ID = toUuid('test-tagged-suggestions-gig')
 
 async function getSuggestions(txt) {
   const res = createMockRes()
@@ -30,6 +31,19 @@ beforeAll(async () => {
       images: [],
       tags: ['zebra pattern'],
       status: 'PAUSED',
+    },
+  })
+  // An active gig with tags, like the ones sellers create in the Backoffice
+  await prisma.gig.create({
+    data: {
+      id: TAGGED_GIG_ID,
+      ownerId: activeGig.ownerId,
+      categoryId: activeGig.categoryId,
+      title: 'I will build your company site',
+      description: 'A site with tags',
+      images: [],
+      tags: ['logo design', 'web development'],
+      status: 'ACTIVE',
     },
   })
 })
@@ -66,6 +80,32 @@ describe('GET /api/gigs/suggestions', () => {
       })
     }
     expect(suggestions[0].startsWith('logo')).toBe(true)
+  })
+
+  it('matches a phrase of more than one word', async () => {
+    expect(await getSuggestions('logo d')).toContain('logo design')
+    expect(await getSuggestions('web dev')).toEqual(['web development'])
+    // A title phrase too: "voice o" completes to "voice over"
+    expect(await getSuggestions('voice o')).toContain('voice over')
+  })
+
+  it('matches only from the start of a word', async () => {
+    const suggestions = await getSuggestions('lo')
+
+    expect(suggestions).toContain('logo')
+    suggestions.forEach((suggestion) => {
+      expect(
+        suggestion.split(' ').some((word) => word.startsWith('lo')),
+        suggestion,
+      ).toBe(true)
+    })
+    // "develop", "workflow" and "blog" contain "lo", but not at the start of a word
+    expect(suggestions.join(' ')).not.toMatch(/develop|workflow|blog/)
+  })
+
+  it('treats % and _ as plain text', async () => {
+    expect(await getSuggestions('%%')).toEqual([])
+    expect(await getSuggestions('__')).toEqual([])
   })
 
   it('returns an empty list for less than 2 characters', async () => {
