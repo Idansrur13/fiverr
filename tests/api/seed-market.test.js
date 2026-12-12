@@ -57,6 +57,8 @@ describe('buildMarketData', () => {
       })
       expect(order.createdAt.getTime()).toBeLessThan(order.deliveredAt.getTime())
       expect(order.deliveredAt.getTime()).toBeLessThan(review.createdAt.getTime())
+      expect(order.startedAt).toEqual(order.createdAt)
+      expect(order.completedAt).toEqual(review.createdAt)
     })
   })
 

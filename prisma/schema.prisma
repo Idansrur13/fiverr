@@ -121,7 +121,10 @@ model Order {
   total       Decimal     @db.Decimal(10, 2)
   status      OrderStatus @default(PENDING)
   dueAt       DateTime
+  startedAt   DateTime?
   deliveredAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   review      Review?

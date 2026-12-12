@@ -326,20 +326,25 @@ describe('/api/orders', () => {
     expect(res.statusCode).toBe(403)
   })
 
-  it('saves deliveredAt when the order is delivered', async () => {
-    const order = await createOrder({ status: 'IN_PROGRESS' })
+  it.each([
+    ['PENDING', 'IN_PROGRESS', 'startedAt'],
+    ['IN_PROGRESS', 'DELIVERED', 'deliveredAt'],
+    ['DELIVERED', 'COMPLETED', 'completedAt'],
+    ['PENDING', 'CANCELLED', 'cancelledAt'],
+  ])('saves the date when the order moves from %s to %s', async (from, to, dateField) => {
+    const order = await createOrder({ status: from })
     signInAs(SELLER_ID)
 
     const res = await callApi(updateStatusHandler, {
       method: 'PATCH',
       query: { id: order.id },
-      body: { status: 'DELIVERED' },
+      body: { status: to },
     })
     const savedOrder = await prisma.order.findUnique({ where: { id: order.id } })
 
     expect(res.statusCode).toBe(200)
-    expect(res.body.status).toBe('DELIVERED')
-    expect(res.body.deliveredAt).toBeTruthy()
-    expect(savedOrder.deliveredAt).toBeInstanceOf(Date)
+    expect(res.body.status).toBe(to)
+    expect(res.body[dateField]).toBeTruthy()
+    expect(savedOrder[dateField]).toBeInstanceOf(Date)
   })
 })
