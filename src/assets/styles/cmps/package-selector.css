@@ -16,7 +16,7 @@
   line-height: 24px;
   background: #fafafa;
   border: none;
-  border-bottom: 1px solid #dadbdd;
+  border-bottom: 1px solid var(--clr-divider);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
@@ -47,23 +47,16 @@
 }
 
 .package-selector-price {
-  margin: 0;
+  margin: 0 0 var(--space-md);
   font-size: var(--fs-lg);
   line-height: 26px;
   font-weight: 700;
   color: var(--clr-text-dark);
 }
 
-.package-selector-taxes {
-  margin: 0 0 var(--space-md);
-  color: var(--clr-text-light);
-  font-size: var(--fs-sm);
-  line-height: 22px;
-}
-
 .package-selector-description {
   margin: 0 0 var(--space-lg);
-  color: #62646a;
+  color: var(--clr-text-muted);
   font-size: var(--fs-md);
   line-height: 1.6;
 }
@@ -81,7 +74,7 @@
   align-items: center;
   gap: var(--space-sm);
   margin: 0;
-  color: #62646a;
+  color: var(--clr-text-muted);
   font-size: var(--fs-sm);
   font-weight: 700;
 }
@@ -91,7 +84,7 @@
   align-items: center;
   gap: var(--space-sm);
   margin: 0;
-  color: #62646a;
+  color: var(--clr-text-muted);
   font-size: var(--fs-sm);
   font-weight: 700;
 }

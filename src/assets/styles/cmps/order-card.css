@@ -1,6 +1,6 @@
 .order-card {
   min-width: 0;
-  border: 1px solid #dadbdd;
+  border: 1px solid var(--clr-divider);
   border-radius: var(--radius-md);
   background-color: var(--clr-bg);
   overflow: hidden;
