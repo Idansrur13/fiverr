@@ -5,6 +5,7 @@ import { GigDetailsPage } from './pages/GigDetailsPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { BuyerOrdersPage } from './pages/BuyerOrdersPage'
 import { OrderDetailsPage } from './pages/OrderDetailsPage'
+import { OrderRequirementsPage } from './pages/OrderRequirementsPage'
 import { SellerOrdersPage } from './pages/SellerOrdersPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { SellerDashboardPage } from './pages/SellerDashboardPage'
@@ -20,6 +21,7 @@ export const routes = [
   { path: '/gig/:gigId', component: GigDetailsPage },
   { path: '/checkout/:gigId', component: CheckoutPage, isProtected: true },
   { path: '/orders', component: BuyerOrdersPage, isProtected: true },
+  { path: '/orders/:orderId/requirements', component: OrderRequirementsPage, isProtected: true },
   { path: '/wishlist', component: WishlistPage, isProtected: true },
   { path: '/orders/:orderId', component: OrderDetailsPage, isProtected: true },
   { path: '/seller/orders', component: SellerOrdersPage, isProtected: true },

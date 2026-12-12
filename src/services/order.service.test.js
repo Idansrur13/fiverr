@@ -162,7 +162,12 @@ describe('orderService', () => {
   })
 
   it('records the start time when an order moves to in progress', async () => {
-    const savedOrder = await storageService.post('orderDB', { status: 'PENDING' })
+    const savedOrder = await storageService.post('orderDB', {
+      status: 'PENDING',
+      requirements: 'Initial buyer requirements.',
+      requirementFiles: [],
+      requirementsAt: Date.now(),
+    })
 
     const updatedOrder = await orderService.updateStatus(savedOrder.id, 'IN_PROGRESS')
 

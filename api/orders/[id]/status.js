@@ -22,6 +22,9 @@ export default createHandler({
     if (!isValidStatusTransition(order.status, nextStatus)) {
       throw new HttpError(400, `Cannot change order status from ${order.status} to ${nextStatus}`)
     }
+    if (nextStatus === 'IN_PROGRESS' && !order.requirementsAt && !order.requirements?.trim()) {
+      throw new HttpError(400, 'Order requirements must be sent before starting the order')
+    }
 
     const result = await prisma.order.updateMany({
       where: { id: orderId, status: order.status },

@@ -105,24 +105,27 @@ model Package {
 }
 
 model Order {
-  id          String      @id @default(uuid()) @db.Uuid
-  buyerId     String      @db.Uuid
-  buyer       User        @relation("BuyerOrders", fields: [buyerId], references: [id])
-  sellerId    String      @db.Uuid
-  seller      User        @relation("SellerOrders", fields: [sellerId], references: [id])
-  gigId       String      @db.Uuid
-  gig         Gig         @relation(fields: [gigId], references: [id])
-  packageId   String      @db.Uuid
-  package     Package     @relation(fields: [packageId], references: [id])
-  price       Decimal     @db.Decimal(10, 2)
-  serviceFee  Decimal     @db.Decimal(10, 2)
-  total       Decimal     @db.Decimal(10, 2)
-  status      OrderStatus @default(PENDING)
-  dueAt       DateTime
-  deliveredAt DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  review      Review?
+  id               String      @id @default(uuid()) @db.Uuid
+  buyerId          String      @db.Uuid
+  buyer            User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+  sellerId         String      @db.Uuid
+  seller           User        @relation("SellerOrders", fields: [sellerId], references: [id])
+  gigId            String      @db.Uuid
+  gig              Gig         @relation(fields: [gigId], references: [id])
+  packageId        String      @db.Uuid
+  package          Package     @relation(fields: [packageId], references: [id])
+  price            Decimal     @db.Decimal(10, 2)
+  serviceFee       Decimal     @db.Decimal(10, 2)
+  total            Decimal     @db.Decimal(10, 2)
+  status           OrderStatus @default(PENDING)
+  requirements     String?     @db.Text
+  requirementFiles String[]    @default([])
+  requirementsAt   DateTime?
+  dueAt            DateTime
+  deliveredAt      DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  review           Review?
 
   @@index([buyerId])
   @@index([sellerId])

@@ -5,6 +5,7 @@ import {
   isValidStatusTransition,
 } from '../../shared/order-status.js'
 import { calcOrderTotal } from '../../shared/pricing.service.js'
+import { httpService } from './http.service'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
 
@@ -17,19 +18,28 @@ export const orderService = {
   add,
   getById,
   updateStatus,
+  sendRequirements,
 }
 
 async function query({ buyerId, sellerId, role, status } = {}) {
-  const orders = await storageService.query(STORAGE_KEY)
   const resolvedRole = role || (sellerId ? 'seller' : 'buyer')
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const userOrders = orders.filter(
-    (order) =>
-      (resolvedRole === 'seller'
-        ? (order.sellerId || order.seller?.id) === userId
-        : (order.buyerId || order.buyer?.id) === userId),
+  if (isUuid(userId)) {
+    const response = await httpService.get('orders', {
+      role: resolvedRole,
+      ...(status ? { status } : {}),
+    })
+    Object.defineProperty(response.orders, 'counts', { value: response.counts })
+    return response.orders
+  }
+
+  const orders = await storageService.query(STORAGE_KEY)
+  const userOrders = orders.filter((order) =>
+    resolvedRole === 'seller'
+      ? (order.sellerId || order.seller?.id) === userId
+      : (order.buyerId || order.buyer?.id) === userId,
   )
   const counts = getOrderCounts(userOrders)
   const filteredOrders = userOrders.filter((order) => {
@@ -45,6 +55,10 @@ async function query({ buyerId, sellerId, role, status } = {}) {
 }
 
 async function add({ gig, buyer, pkg = null }) {
+  if (isUuid(gig.id) && isUuid(pkg?.id)) {
+    return httpService.post('orders', { gigId: gig.id, packageId: pkg.id })
+  }
+
   const now = Date.now()
   const orderPrice = Number((pkg || gig).price)
   const totals = calcOrderTotal(orderPrice)
@@ -64,6 +78,9 @@ async function add({ gig, buyer, pkg = null }) {
     packageId: pkg?.id,
     ...totals,
     status: 'PENDING',
+    requirements: null,
+    requirementFiles: [],
+    requirementsAt: null,
     createdAt: now,
     dueAt: now + daysToMake * 24 * 60 * 60 * 1000,
   }
@@ -72,13 +89,19 @@ async function add({ gig, buyer, pkg = null }) {
 }
 
 function getById(orderId) {
+  if (isUuid(orderId)) return httpService.get(`orders/${orderId}`)
   return storageService.get(STORAGE_KEY, orderId)
 }
 
 async function updateStatus(orderId, status) {
+  if (isUuid(orderId)) return httpService.patch(`orders/${orderId}/status`, { status })
+
   const order = await getById(orderId)
   if (!isValidStatusTransition(order.status, status)) {
     throw new Error(`Cannot change order status from ${order.status} to ${status}`)
+  }
+  if (status === 'IN_PROGRESS' && !hasRequirements(order)) {
+    throw new Error('Order requirements must be sent before starting the order')
   }
 
   const updatedAt = Date.now()
@@ -91,6 +114,45 @@ async function updateStatus(orderId, status) {
     ...(status === 'COMPLETED' ? { completedAt: updatedAt } : {}),
     ...(status === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
   })
+}
+
+async function sendRequirements(orderId, { text, files = [] }) {
+  const requirements = typeof text === 'string' ? text.trim() : ''
+  if (requirements.length < 10 || requirements.length > 2500) {
+    throw new Error('Requirements must be between 10 and 2500 characters')
+  }
+  if (!Array.isArray(files) || files.length > 5) {
+    throw new Error('Add up to 5 files')
+  }
+  if (isUuid(orderId)) {
+    return httpService.put(`orders/${orderId}/requirements`, { text: requirements, files })
+  }
+
+  const order = await getById(orderId)
+  if (order.status !== 'PENDING')
+    throw new Error('Requirements can only be sent for pending orders')
+  if (hasRequirements(order)) throw new Error('Requirements have already been sent')
+  const updatedOrder = {
+    ...order,
+    requirements,
+    requirementFiles: files,
+    requirementsAt: Date.now(),
+    updatedAt: Date.now(),
+  }
+  return storageService.put(STORAGE_KEY, updatedOrder)
+}
+
+function hasRequirements(order) {
+  return Boolean(
+    order.requirementsAt || (typeof order.requirements === 'string' && order.requirements.trim()),
+  )
+}
+
+function isUuid(value) {
+  return (
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  )
 }
 
 function getTimestamp(value) {

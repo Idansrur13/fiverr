@@ -124,6 +124,10 @@
   background-color: #e8f7ef;
 }
 
+.order-table .order-missing-details {
+  margin: var(--space-sm) 0 0;
+}
+
 .order-table-actions {
   display: flex;
   flex-wrap: wrap;
