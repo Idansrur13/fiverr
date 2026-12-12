@@ -14,6 +14,23 @@ describe('reviewService', () => {
     expect(reviewService.getStats(reviews).counts).toEqual({ 5: 2, 4: 1, 3: 0, 2: 1, 1: 1 })
   })
 
+  it('addRating adds the rating and the reviews count to a gig', () => {
+    const gig = { id: 'g1', reviews: [{ rating: 5 }, { rating: 4 }] }
+
+    expect(reviewService.addRating(gig)).toEqual({ ...gig, rating: 4.5, reviewsCount: 2 })
+    expect(reviewService.addRating({ id: 'g2' })).toEqual({
+      id: 'g2',
+      rating: null,
+      reviewsCount: 0,
+    })
+  })
+
+  it('addRating keeps the rating a gig already has', () => {
+    const gig = { id: 'g1', rating: 4.8, reviewsCount: 1200 }
+
+    expect(reviewService.addRating(gig)).toBe(gig)
+  })
+
   it('getStats returns zeros for no reviews', () => {
     expect(reviewService.getStats([])).toEqual({
       avg: 0,

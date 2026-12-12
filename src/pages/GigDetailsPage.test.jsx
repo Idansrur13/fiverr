@@ -25,7 +25,7 @@ vi.mock('../services/gig.service', () => ({
   },
 }))
 
-const gig = gigs.find((item) => item.id === 'g101')
+const gig = reviewService.addRating(gigs.find((item) => item.id === 'g101'))
 const relatedGig = gigs.find((item) => item.id !== gig.id && item.category === gig.category)
 const sellerRelatedGig = gigs.find((item) => item.id !== gig.id && item.owner.id === gig.owner.id)
 let intersectionObservers
@@ -247,6 +247,29 @@ describe('GigDetailsPage', () => {
 
     expect(await screen.findByText(apiReview.txt)).toBeInTheDocument()
     expect(reviewService.getByGig).toHaveBeenCalledWith(gigId)
+  })
+
+  it('shows the rating, the reviews count and the stars from the gig', async () => {
+    const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
+    const { reviews: _reviews, ...gigWithoutReviews } = gig
+    gigService.getById.mockResolvedValue({
+      ...gigWithoutReviews,
+      id: gigId,
+      rating: 4.8,
+      reviewsCount: 1234,
+      starCounts: { 5: 1100, 4: 100, 3: 30, 2: 4, 1: 0 },
+    })
+    vi.spyOn(reviewService, 'getByGig').mockResolvedValue([])
+
+    renderWithRoute(gigId)
+
+    expect(await screen.findByText('(1,234 reviews)')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1,234 reviews for this Gig' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rated 4.8 out of 5' })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '5 star reviews' })).toHaveAttribute(
+      'aria-valuenow',
+      '1100',
+    )
   })
 
   it('scrolls to the top when navigating to another gig', async () => {

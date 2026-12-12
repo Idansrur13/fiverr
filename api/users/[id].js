@@ -1,6 +1,6 @@
 import { createHandler, HttpError } from '../_lib/http.js'
 import { prisma } from '../_lib/prisma.js'
-import { GIG_PREVIEW_INCLUDE, toGigPreview } from '../_lib/gig-preview.js'
+import { GIG_PREVIEW_INCLUDE, toGigPreviews } from '../_lib/gig-preview.js'
 
 // The profile shows the newest reviews; reviewsCount keeps the full count
 const REVIEWS_LIMIT = 50
@@ -58,11 +58,13 @@ export default createHandler({
       }),
     ])
 
+    const gigPreviews = await toGigPreviews(prisma, gigs)
+
     return res.status(200).json({
       ...user,
       rating: reviewStats._avg.rating,
       reviewsCount: reviewStats._count._all,
-      gigs: gigs.map(toGigPreview),
+      gigs: gigPreviews,
       // The same shape as the reviews in the demo data, so ReviewList shows both
       reviews: reviews.map(({ id, rating, text, createdAt, reviewer }) => ({
         id,

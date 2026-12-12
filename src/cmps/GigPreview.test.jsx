@@ -47,18 +47,15 @@ describe('GigPreview', () => {
     expect(within(level).getByText('◆◆◇')).toBeInTheDocument()
   })
 
-  it('renders the rating and the reviews count', () => {
-    // g103: the seller's rating is 4.6, but the gig's own 4 reviews average 4.25
-    const gigWithMixedReviews = demoGigs.find((demoGig) => demoGig.id === 'g103')
-    renderPreview(gigWithMixedReviews)
+  it('renders the rating and the reviews count of the gig', () => {
+    renderPreview({ ...gig, reviews: undefined, rating: 4.3, reviewsCount: 124 })
 
     expect(screen.getByText('4.3')).toBeInTheDocument()
-    expect(screen.queryByText('4.6')).not.toBeInTheDocument()
-    expect(screen.getByText('(4)')).toBeInTheDocument()
+    expect(screen.getByText('(124)')).toBeInTheDocument()
   })
 
   it('hides the rating when the gig has no reviews', () => {
-    renderPreview({ ...gig, reviews: [] })
+    renderPreview({ ...gig, rating: null, reviewsCount: 0 })
     expect(screen.queryByText(/\(\d+\)/)).not.toBeInTheDocument()
   })
 

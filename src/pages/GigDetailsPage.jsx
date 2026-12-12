@@ -92,7 +92,8 @@ export function GigDetailsPage() {
     ...localReviews,
     ...serverReviews.filter((review) => !localReviewIds.has(review.id)),
   ]
-  const { avg: rating, total: reviewsCount } = reviewService.getStats(reviews)
+  const rating = gig.rating ?? 0
+  const reviewsCount = gig.reviewsCount ?? 0
 
   function selectPackage(tier) {
     const nextParams = new URLSearchParams(searchParams)
@@ -153,7 +154,12 @@ export function GigDetailsPage() {
               {serverReviewState.error}
             </p>
           )}
-          <ReviewStats reviews={reviews} />
+          <ReviewStats
+            reviews={reviews}
+            rating={gig.rating}
+            total={gig.reviewsCount}
+            counts={gig.starCounts}
+          />
           <ReviewList reviews={reviews} />
         </section>
         <RelatedGigs gig={gig} />

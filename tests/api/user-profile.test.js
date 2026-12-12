@@ -91,7 +91,10 @@ describe('GET /api/users/[id]', () => {
     res.body.gigs.forEach((gig) => {
       expect(gig.owner.id).toBe(toUuid(SELLER_ID))
       expect(gig).toHaveProperty('price')
-      expect(gig).toHaveProperty('reviews')
+      expect(gig).not.toHaveProperty('reviews')
+      const demoGig = sellerGigs.find(({ id }) => toUuid(id) === gig.id)
+      expect(gig.reviewsCount).toBe(demoGig.reviews.length)
+      expect(gig.rating).toBeGreaterThanOrEqual(1)
     })
   })
 
