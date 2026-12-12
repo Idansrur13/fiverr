@@ -12,13 +12,21 @@ export async function loadWishlist() {
   const user = store.getState().userModule.user
   try {
     const gigIds = user ? await wishlistService.query() : []
-    if (requestId === lastLoadRequestId) store.dispatch({ type: SET_WISHLIST, gigIds })
+    if (requestId === lastLoadRequestId) {
+      store.dispatch({ type: SET_WISHLIST, gigIds, loadFailed: false })
+    }
     return gigIds
   } catch (err) {
     // The list is "loaded" (empty) even when its request fails, so no page waits for it forever
-    if (requestId === lastLoadRequestId) store.dispatch({ type: SET_WISHLIST, gigIds: [] })
+    if (requestId === lastLoadRequestId)
+      store.dispatch({ type: SET_WISHLIST, gigIds: [], loadFailed: true })
     throw err
   }
+}
+
+export function restoreWishlist(savedGigs) {
+  if (!store.getState().wishlistModule.loadFailed) return
+  store.dispatch({ type: SET_WISHLIST, gigIds: savedGigs.map((gig) => gig.id), loadFailed: false })
 }
 
 // Saves the gig, or removes it if it's already saved. The heart changes at once, and goes

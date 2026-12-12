@@ -38,7 +38,7 @@ describe('WishlistPage', () => {
     vi.spyOn(wishlistService, 'queryGigs').mockResolvedValue([])
     act(() => {
       store.dispatch({ type: SET_USER, user: loggedinUser })
-      store.dispatch({ type: SET_WISHLIST, gigIds: [] })
+      store.dispatch({ type: SET_WISHLIST, gigIds: [], loadFailed: false })
     })
   })
 
@@ -105,5 +105,17 @@ describe('WishlistPage', () => {
       store.dispatch({ type: SET_WISHLIST, gigIds: savedGigs.map((gig) => gig.id) })
     })
     expect(await screen.findAllByRole('article')).toHaveLength(savedGigs.length)
+  })
+
+  it('shows the saved gigs when the hearts failed to load', async () => {
+    act(() => {
+      store.dispatch({ type: SET_WISHLIST, gigIds: [], loadFailed: true })
+    })
+    vi.spyOn(wishlistService, 'queryGigs').mockResolvedValue(savedGigs)
+    renderPage()
+
+    expect(await screen.findAllByRole('article')).toHaveLength(savedGigs.length)
+    expect(screen.queryByText('Your wishlist is empty')).not.toBeInTheDocument()
+    expect(store.getState().wishlistModule.gigIds).toEqual(savedGigs.map((gig) => gig.id))
   })
 })
