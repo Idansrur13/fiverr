@@ -19,8 +19,18 @@ const USERNAME_MAX_LENGTH = 20
 
 let supabase
 
+export function getSupabaseConfig(env = process.env) {
+  return {
+    url: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
+    anonKey: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
+  }
+}
+
 function getSupabase() {
-  if (!supabase) supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY)
+  if (!supabase) {
+    const { url, anonKey } = getSupabaseConfig()
+    supabase = createClient(url, anonKey)
+  }
   return supabase
 }
 

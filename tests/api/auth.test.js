@@ -1,6 +1,11 @@
 import { describe, it, expect, afterAll, vi } from 'vitest'
 import { randomUUID } from 'node:crypto'
-import { getBearerToken, requireAppUser, requireUser } from '../../api/_lib/auth.js'
+import {
+  getBearerToken,
+  getSupabaseConfig,
+  requireAppUser,
+  requireUser,
+} from '../../api/_lib/auth.js'
 import { HttpError } from '../../api/_lib/http.js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { createMockReq } from './helpers.js'
@@ -28,6 +33,29 @@ describe('getBearerToken', () => {
     expect(getBearerToken(createMockReq())).toBeNull()
     expect(getBearerToken(createMockReq({ headers: { authorization: 'Basic abc' } }))).toBeNull()
     expect(getBearerToken(createMockReq({ headers: { authorization: 'Bearer' } }))).toBeNull()
+  })
+})
+
+describe('getSupabaseConfig', () => {
+  it('uses the server variables when they are set', () => {
+    const config = getSupabaseConfig({
+      SUPABASE_URL: 'https://server.supabase.co',
+      SUPABASE_ANON_KEY: 'server-key',
+      VITE_SUPABASE_URL: 'https://client.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'client-key',
+    })
+
+    expect(config).toEqual({ url: 'https://server.supabase.co', anonKey: 'server-key' })
+  })
+
+  it('falls back to the VITE variables when the server ones are missing or empty', () => {
+    const config = getSupabaseConfig({
+      SUPABASE_URL: '',
+      VITE_SUPABASE_URL: 'https://client.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'client-key',
+    })
+
+    expect(config).toEqual({ url: 'https://client.supabase.co', anonKey: 'client-key' })
   })
 })
 
