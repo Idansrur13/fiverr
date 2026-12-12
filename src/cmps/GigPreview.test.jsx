@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { GigPreview } from './GigPreview'
@@ -23,22 +23,50 @@ describe('GigPreview', () => {
     renderPreview()
     expect(screen.getByRole('heading', { name: gig.title })).toBeInTheDocument()
     expect(screen.getByText(gig.owner.fullname)).toBeInTheDocument()
-    expect(screen.getByText(`From $${gig.price}`)).toBeInTheDocument()
+    expect(screen.getByText('From $45')).toBeInTheDocument()
     expect(screen.getByText('Top Rated')).toBeInTheDocument()
   })
 
-  it('renders the rating and the reviews count', () => {
-    // g103: the seller's rating is 4.6, but the gig's own 4 reviews average 4.25
-    const gigWithMixedReviews = demoGigs.find((demoGig) => demoGig.id === 'g103')
-    renderPreview(gigWithMixedReviews)
+  it('formats the starting price with a thousands separator', () => {
+    renderPreview({ ...gig, price: 1500, packages: undefined })
+    expect(screen.getByText('From $1,500')).toBeInTheDocument()
+  })
+
+  it('renders the Top Rated badge with diamonds', () => {
+    // g101's seller is TOP_RATED in the demo data
+    renderPreview()
+    const badge = screen.getByText('Top Rated')
+
+    expect(badge).toHaveClass('level-badge', 'top-rated')
+    expect(within(badge).getByText('◆◆◆')).toHaveAttribute('aria-hidden', 'true')
+    // The badge sits next to the seller link, not inside it
+    expect(badge.closest('a')).toBeNull()
+  })
+
+  it('renders a Level 2 seller as text with diamonds and no badge', () => {
+    const levelTwoGig = demoGigs.find((demoGig) => demoGig.owner.level === 'LEVEL_2')
+    renderPreview(levelTwoGig)
+    const level = screen.getByText('Level 2')
+
+    expect(level).not.toHaveClass('top-rated')
+    expect(within(level).getByText('◆◆◇')).toBeInTheDocument()
+  })
+
+  it('renders the rating and the reviews count of the gig', () => {
+    renderPreview({ ...gig, reviews: undefined, rating: 4.3, reviewsCount: 124 })
 
     expect(screen.getByText('4.3')).toBeInTheDocument()
-    expect(screen.queryByText('4.6')).not.toBeInTheDocument()
-    expect(screen.getByText('(4)')).toBeInTheDocument()
+    expect(screen.getByText('(124)')).toBeInTheDocument()
+  })
+
+  it('shows 1k+ for a gig with more than 1,000 reviews', () => {
+    renderPreview({ ...gig, reviews: undefined, rating: 4.9, reviewsCount: 1505 })
+
+    expect(screen.getByText('(1k+)')).toBeInTheDocument()
   })
 
   it('hides the rating when the gig has no reviews', () => {
-    renderPreview({ ...gig, reviews: [] })
+    renderPreview({ ...gig, rating: null, reviewsCount: 0 })
     expect(screen.queryByText(/\(\d+\)/)).not.toBeInTheDocument()
   })
 

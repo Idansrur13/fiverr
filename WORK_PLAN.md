@@ -191,6 +191,8 @@
 | `GET /api/seller/gigs`                                            | הגיגים של המוכר              | עידן   |
 | `POST /api/gigs` / `PUT /api/gigs/[id]` / `DELETE /api/gigs/[id]` | ניהול גיג                    | עידן   |
 | `GET /api/seller/stats`                                           | נתוני Dashboard              | עידן   |
+| `GET /api/conversations` / `POST /api/conversations`              | השיחות של המשתמש, פתיחת שיחה | עידן   |
+| `GET /api/conversations/[id]/messages` / `POST ...`               | ההודעות בשיחה, שליחת הודעה   | עידן   |
 
 ---
 

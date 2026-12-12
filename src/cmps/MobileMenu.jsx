@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { X } from 'lucide-react'
 import { categoryService } from '../services/category.service'
-import { utilService } from '../services/util.service'
 
 const CATEGORIES = categoryService.getCategories()
-const DESKTOP_QUERY = '(min-width: 769px)'
+// The same width where the header shows ☰ (app-header.css)
+const DESKTOP_QUERY = '(min-width: 1161px)'
 
 export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {} }) {
   const panelRef = useRef(null)
+  const isSeller = useSelector((storeState) => Boolean(storeState.userModule.user?.isSeller))
 
   // Close on a click outside the panel, or on Escape (focus goes back to the hamburger)
   useEffect(() => {
@@ -75,8 +77,8 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
         </button>
         {!isLoggedIn && (
           <div className="mobile-menu-auth">
-            <button type="button" className="btn-join" onClick={() => openLogin('signup')}>
-              Join Fiverr
+            <button type="button" className="btn-join" onClick={() => openLogin('join')}>
+              Join makerr
             </button>
             <button
               type="button"
@@ -94,29 +96,55 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
                 Explore
               </Link>
             </li>
-            <li>
-              <Link to="/seller/dashboard" onClick={() => onClose()}>
-                Freelance on Fiverr
-              </Link>
-            </li>
-            <li>
-              <Link to="/orders" onClick={() => onClose()}>
-                Orders
-              </Link>
-            </li>
-            {isLoggedIn && (
+            {!isLoggedIn && (
               <li>
-                <Link to="/wishlist" onClick={() => onClose()}>
-                  Wishlist
+                <Link to="/seller/dashboard" onClick={() => onClose()}>
+                  Freelance on makerr
                 </Link>
               </li>
+            )}
+            {isLoggedIn && (
+              <>
+                <li>
+                  {isSeller ? (
+                    <Link to="/seller/dashboard" onClick={() => onClose()}>
+                      Switch to selling
+                    </Link>
+                  ) : (
+                    <Link to="/start_selling" onClick={() => onClose()}>
+                      Become a Seller
+                    </Link>
+                  )}
+                </li>
+                <li>
+                  <Link to="/orders" onClick={() => onClose()}>
+                    Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/wishlist" onClick={() => onClose()}>
+                    Wishlist
+                  </Link>
+                </li>
+                {/* On mobile the header's icons row is hidden, so its links are here */}
+                <li>
+                  <Link to="/inbox" onClick={() => onClose()}>
+                    Messages
+                  </Link>
+                </li>
+                {/* Like the bell's panel on desktop; Soli fills it with order updates in #156 */}
+                <li className="mobile-menu-notifications">
+                  <span>Notifications</span>
+                  <span className="mobile-menu-note">No notifications yet</span>
+                </li>
+              </>
             )}
           </ul>
           <h3 className="mobile-menu-title">Categories</h3>
           <ul className="mobile-menu-links">
             {CATEGORIES.map(({ name, slug }) => (
               <li key={slug}>
-                <Link to={utilService.getExploreUrl({ category: slug })} onClick={() => onClose()}>
+                <Link to={categoryService.getCategoryUrl(slug)} onClick={() => onClose()}>
                   {name}
                 </Link>
               </li>

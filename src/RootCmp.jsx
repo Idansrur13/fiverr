@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { AppHeader } from './cmps/AppHeader'
 import { AppFooter } from './cmps/AppFooter'
 import { ProtectedRoute } from './cmps/ProtectedRoute'
+import { AppLoginModal } from './cmps/AppLoginModal'
 import { routes } from './routes'
 import { loadWishlist } from './store/wishlist.actions'
 
@@ -26,7 +27,7 @@ export function RootCmp() {
               path={route.path}
               element={
                 route.isProtected ? (
-                  <ProtectedRoute>
+                  <ProtectedRoute isSellerOnly={route.isSellerOnly}>
                     <route.component />
                   </ProtectedRoute>
                 ) : (
@@ -38,6 +39,7 @@ export function RootCmp() {
         </Routes>
       </main>
       <AppFooter />
+      <AppLoginModal />
     </section>
   )
 }

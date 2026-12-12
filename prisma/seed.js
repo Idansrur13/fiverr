@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { categoryService } from '../src/services/category.service.js'
 import { buildSeedData, loadDemoGigs } from './seed-data.js'
+import { buildMarketData } from './seed-market.js'
+
+const CREATE_MANY_CHUNK_SIZE = 1000
 
 // Upsert by id everywhere, so running the seed again updates rows instead of duplicating them
 function upsertById(model, rows) {
@@ -11,13 +14,14 @@ function upsertById(model, rows) {
   )
 }
 
-export async function seed(prisma, demoGigs = loadDemoGigs()) {
+export async function seed(prisma, demoGigs = loadDemoGigs(), { market } = {}) {
   await prisma.$transaction(
-    categoryService.getCategories().map((category) =>
+    // Only the DB's columns: the category page's tagline and searches live in the front
+    categoryService.getCategories().map(({ name, slug }) =>
       prisma.category.upsert({
-        where: { slug: category.slug },
-        update: { name: category.name },
-        create: category,
+        where: { slug },
+        update: { name },
+        create: { name, slug },
       }),
     ),
   )
@@ -44,6 +48,48 @@ export async function seed(prisma, demoGigs = loadDemoGigs()) {
     ...upsertById(prisma.order, orders),
     ...upsertById(prisma.review, reviews),
   ])
+
+  if (market) {
+    await seedMarket(prisma, market === true ? buildMarketData(demoGigs) : market, categoryIdBySlug)
+  }
+}
+
+async function seedMarket(prisma, { users, gigs, packages, orders, reviews }, categoryIdBySlug) {
+  const takenUsernames = await prisma.user.findMany({
+    where: {
+      username: { in: users.map(({ username }) => username) },
+      id: { notIn: users.map(({ id }) => id) },
+    },
+    select: { username: true },
+  })
+  const taken = new Set(takenUsernames.map(({ username }) => username))
+  await createManyInChunks(
+    prisma.user,
+    users.map((user) =>
+      taken.has(user.username)
+        ? { ...user, username: `${user.username}_${user.id.slice(0, 6)}` }
+        : user,
+    ),
+  )
+  await createManyInChunks(
+    prisma.gig,
+    gigs.map(({ categorySlug, ...gig }) => ({
+      ...gig,
+      categoryId: categoryIdBySlug[categorySlug],
+    })),
+  )
+  await createManyInChunks(prisma.package, packages)
+  await createManyInChunks(prisma.order, orders)
+  await createManyInChunks(prisma.review, reviews)
+}
+
+async function createManyInChunks(model, rows) {
+  for (let start = 0; start < rows.length; start += CREATE_MANY_CHUNK_SIZE) {
+    await model.createMany({
+      data: rows.slice(start, start + CREATE_MANY_CHUNK_SIZE),
+      skipDuplicates: true,
+    })
+  }
 }
 
 function isRunFromCli() {
@@ -57,7 +103,7 @@ function isRunFromCli() {
 // Runs only from the command line (`npm run db:seed`), not when a test imports `seed`
 if (isRunFromCli()) {
   const prisma = new PrismaClient()
-  seed(prisma)
+  seed(prisma, loadDemoGigs(), { market: true })
     .catch((err) => {
       process.stderr.write(`${err.stack}\n`)
       process.exitCode = 1

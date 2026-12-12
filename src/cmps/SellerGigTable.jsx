@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Pencil, Trash2 } from 'lucide-react'
+import { GigActionsMenu } from './GigActionsMenu'
+import { formatPrice } from '../../shared/pricing.service.js'
 
-export function SellerGigTable({ gigs, onRemoveGig }) {
+export function SellerGigTable({ gigs, onSetStatus, onRemoveGig }) {
   return (
     <table className="seller-gig-table">
       <thead>
@@ -13,8 +14,11 @@ export function SellerGigTable({ gigs, onRemoveGig }) {
           <th scope="col" className="num-col">
             Orders
           </th>
+          <th scope="col" className="num-col">
+            Cancellations
+          </th>
           <th scope="col" className="actions-col">
-            Actions
+            <span className="visually-hidden">Actions</span>
           </th>
         </tr>
       </thead>
@@ -23,33 +27,27 @@ export function SellerGigTable({ gigs, onRemoveGig }) {
           <tr key={gig.id}>
             <td className="gig-cell">
               <div className="gig-info">
-                <img src={gig.images?.[0]} alt="" />
+                {gig.images?.[0] ? (
+                  <img src={gig.images[0]} alt="" />
+                ) : (
+                  <span className="gig-img-placeholder" aria-hidden="true" />
+                )}
                 <Link to={`/gig/${gig.id}`} className="gig-title">
                   {gig.title}
                 </Link>
               </div>
             </td>
             <td className="num-col" data-label="Price">
-              ${gig.price}
+              {formatPrice(gig.price)}
             </td>
             <td className="num-col" data-label="Orders">
               {gig.ordersCount || 0}
             </td>
+            <td className="num-col" data-label="Cancellations">
+              {gig.cancelledCount || 0}
+            </td>
             <td className="actions-cell">
-              <div className="gig-actions">
-                <Link to={`/seller/gigs/${gig.id}/edit`} className="action-btn">
-                  <Pencil size={16} />
-                  Edit
-                </Link>
-                <button
-                  type="button"
-                  className="action-btn delete-btn"
-                  onClick={() => onRemoveGig(gig)}
-                >
-                  <Trash2 size={16} />
-                  Delete
-                </button>
-              </div>
+              <GigActionsMenu gig={gig} onSetStatus={onSetStatus} onRemove={onRemoveGig} />
             </td>
           </tr>
         ))}

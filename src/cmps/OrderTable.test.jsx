@@ -62,4 +62,39 @@ describe('OrderTable', () => {
     expect(screen.getByRole('row', { name: /Pending gig/ })).toHaveTextContent('In progress')
     expect(screen.getByRole('button', { name: 'Deliver' })).toBeInTheDocument()
   })
+
+  it('shows the seller the order price and the buyer the total with the service fee', () => {
+    const paidOrder = {
+      id: 'paid',
+      status: 'IN_PROGRESS',
+      gig: { title: 'Paid gig' },
+      price: 100,
+      serviceFee: 5.5,
+      total: 105.5,
+    }
+
+    const { unmount } = renderOrderTable(
+      <OrderTable orders={[paidOrder]} onUpdateStatus={() => {}} />,
+    )
+    expect(screen.getByRole('row', { name: /Paid gig/ })).toHaveTextContent('$100.00')
+    expect(screen.getByRole('row', { name: /Paid gig/ })).not.toHaveTextContent('$105.50')
+    unmount()
+
+    renderOrderTable(<OrderTable orders={[paidOrder]} viewer="buyer" />)
+    expect(screen.getByRole('row', { name: /Paid gig/ })).toHaveTextContent('$105.50')
+  })
+
+  it('shows totals with a thousands separator and two decimals', () => {
+    const bigOrder = {
+      id: 'big',
+      status: 'IN_PROGRESS',
+      gig: { title: 'Big gig' },
+      price: 1950,
+      serviceFee: 107.25,
+      total: 2057.25,
+    }
+
+    renderOrderTable(<OrderTable orders={[bigOrder]} viewer="buyer" />)
+    expect(screen.getByRole('row', { name: /Big gig/ })).toHaveTextContent('$2,057.25')
+  })
 })

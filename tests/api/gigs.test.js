@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import gigsHandler from '../../api/gigs/index.js'
 import categoriesHandler from '../../api/categories.js'
+import filterOptionsHandler from '../../api/gigs/filter-options.js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
 import { loadDemoGigs, toUuid } from '../../prisma/seed-data.js'
@@ -69,11 +70,24 @@ describe('GET /api/gigs', () => {
         imgUrl: demoGig.owner.imgUrl,
         level: demoGig.owner.level,
       },
-      reviews: expect.any(Array),
+      rating: expect.any(Number),
+      reviewsCount: demoGig.reviews.length,
     })
-    expect(gig.reviews.map((review) => review.rating).sort()).toEqual(
-      demoGig.reviews.map((review) => review.rating).sort(),
-    )
+  })
+
+  it('returns rating and reviewsCount for every gig without the reviews array', async () => {
+    const gigs = await getGigs()
+
+    expect(gigs).toHaveLength(demoGigs.length)
+    gigs.forEach((gig) => {
+      const demoGig = demoGigs.find(({ id }) => toUuid(id) === gig.id)
+      const ratings = demoGig.reviews.map((review) => review.rating)
+      const avg = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+
+      expect(gig).not.toHaveProperty('reviews')
+      expect(gig.reviewsCount).toBe(ratings.length)
+      expect(gig.rating).toBe(Math.round(avg * 10) / 10)
+    })
   })
 
   it('filters gigs by txt and category together', async () => {
@@ -105,8 +119,53 @@ describe('GET /api/gigs', () => {
     const newestIds = [...demoGigs]
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((gig) => toUuid(gig.id))
-    expect(res.body).toMatchObject({ total: demoGigs.length, page: 2, pageCount: 2 })
+    expect(res.body).toMatchObject({
+      total: demoGigs.length,
+      page: 2,
+      pageCount: Math.ceil(demoGigs.length / 12),
+    })
     expect(res.body.gigs.map((gig) => gig.id)).toEqual(newestIds.slice(12, 24))
+  })
+})
+
+describe('GET /api/gigs/filter-options', () => {
+  it('returns the languages and countries with gig counts', async () => {
+    // Two sellers with known details (the seed may leave them empty)
+    const [first, second] = [...new Set(demoGigs.map((gig) => gig.owner.id))]
+    await prisma.user.update({
+      where: { id: toUuid(first) },
+      data: { languages: ['English', 'Hebrew'], country: 'Israel' },
+    })
+    await prisma.user.update({
+      where: { id: toUuid(second) },
+      data: { languages: ['English'], country: 'Spain' },
+    })
+    const activeGigsOf = (ownerId) =>
+      prisma.gig.count({ where: { ownerId: toUuid(ownerId), status: 'ACTIVE' } })
+    const [firstCount, secondCount] = [await activeGigsOf(first), await activeGigsOf(second)]
+
+    const res = createMockRes()
+    await filterOptionsHandler(createMockReq({ query: {} }), res)
+
+    expect(res.statusCode).toBe(200)
+    const { languages, countries } = res.body
+    expect(languages.find((item) => item.value === 'English').count).toBeGreaterThanOrEqual(
+      firstCount + secondCount,
+    )
+    expect(languages.find((item) => item.value === 'Hebrew').count).toBeGreaterThanOrEqual(
+      firstCount,
+    )
+    expect(countries.find((item) => item.value === 'Israel').count).toBeGreaterThanOrEqual(
+      firstCount,
+    )
+    // The most common first
+    const counts = languages.map((item) => item.count)
+    expect(counts).toEqual([...counts].sort((a, b) => b - a))
+
+    // The same search as the results: a title nobody has → empty lists
+    const emptyRes = createMockRes()
+    await filterOptionsHandler(createMockReq({ query: { txt: 'no gig has this' } }), emptyRes)
+    expect(emptyRes.body).toEqual({ languages: [], countries: [] })
   })
 })
 

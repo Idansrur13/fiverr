@@ -48,18 +48,23 @@ async function callApi(handler, { method = 'GET', query = {}, body, token = TOKE
   return res
 }
 
-async function createOrder({ buyerId = BUYER_ID, status = 'PENDING' } = {}) {
+async function createOrder({
+  buyerId = BUYER_ID,
+  sellerId = SELLER_ID,
+  status = 'PENDING',
+  dueAt = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+} = {}) {
   const pkg = await prisma.package.findUnique({ where: { id: PACKAGE_ID } })
   const totals = calcOrderTotal(Number(pkg.price))
   const order = await prisma.order.create({
     data: {
       buyerId,
-      sellerId: SELLER_ID,
+      sellerId,
       gigId: GIG_ID,
       packageId: PACKAGE_ID,
       ...totals,
       status,
-      dueAt: new Date(Date.now() + pkg.daysToMake * 24 * 60 * 60 * 1000),
+      dueAt,
     },
     include: ORDER_INCLUDE,
   })
@@ -157,8 +162,16 @@ describe('/api/orders', () => {
     })
 
     expect(res.statusCode).toBe(200)
-    expect(res.body.map((order) => order.id)).toEqual(expected.map((order) => order.id))
-    expect(res.body.every((order) => order.buyer.id === BUYER_ID)).toBe(true)
+    expect(res.body.orders.map((order) => order.id)).toEqual(expected.map((order) => order.id))
+    expect(res.body.orders.every((order) => order.buyer.id === BUYER_ID)).toBe(true)
+    expect(res.body.counts).toMatchObject({
+      PENDING: expect.any(Number),
+      IN_PROGRESS: expect.any(Number),
+      DELIVERED: expect.any(Number),
+      COMPLETED: expect.any(Number),
+      CANCELLED: expect.any(Number),
+      LATE: expect.any(Number),
+    })
   })
 
   it('lists only the orders of the logged in seller', async () => {
@@ -171,8 +184,67 @@ describe('/api/orders', () => {
     })
 
     expect(res.statusCode).toBe(200)
-    expect(res.body.map((order) => order.id)).toEqual(expected.map((order) => order.id))
-    expect(res.body.every((order) => order.seller.id === SELLER_ID)).toBe(true)
+    expect(res.body.orders.map((order) => order.id)).toEqual(expected.map((order) => order.id))
+    expect(res.body.orders.every((order) => order.seller.id === SELLER_ID)).toBe(true)
+  })
+
+  it('returns the order counts by status', async () => {
+    const buyerId = randomUUID()
+    createdUserIds.add(buyerId)
+    await prisma.user.create({
+      data: { id: buyerId, username: `${buyerId}@orders.test`, fullname: 'Counts Buyer' },
+    })
+    signInAs(buyerId)
+
+    await Promise.all([
+      createOrder({ buyerId, status: 'PENDING', dueAt: new Date(Date.now() - 60_000) }),
+      createOrder({ buyerId, status: 'IN_PROGRESS' }),
+      createOrder({ buyerId, status: 'DELIVERED' }),
+      createOrder({ buyerId, status: 'COMPLETED' }),
+      createOrder({ buyerId, status: 'CANCELLED' }),
+    ])
+
+    const res = await callApi(ordersHandler, { query: { role: 'buyer' } })
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.counts).toEqual({
+      PENDING: 1,
+      IN_PROGRESS: 1,
+      DELIVERED: 1,
+      COMPLETED: 1,
+      CANCELLED: 1,
+      LATE: 1,
+    })
+    expect(res.body.orders).toHaveLength(5)
+  })
+
+  it('lists the late orders of the seller', async () => {
+    const sellerId = randomUUID()
+    createdUserIds.add(sellerId)
+    await prisma.user.create({
+      data: { id: sellerId, username: `${sellerId}@orders.test`, fullname: 'Late Orders Seller' },
+    })
+    const latePending = await createOrder({
+      sellerId,
+      status: 'PENDING',
+      dueAt: new Date(Date.now() - 60_000),
+    })
+    const lateProgress = await createOrder({
+      sellerId,
+      status: 'IN_PROGRESS',
+      dueAt: new Date(Date.now() - 60_000),
+    })
+    await createOrder({ sellerId, status: 'PENDING' })
+    await createOrder({ sellerId, status: 'DELIVERED', dueAt: new Date(Date.now() - 60_000) })
+    signInAs(sellerId)
+
+    const res = await callApi(ordersHandler, { query: { role: 'seller', status: 'LATE' } })
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.orders.map((order) => order.id).sort()).toEqual(
+      [latePending.id, lateProgress.id].sort(),
+    )
+    expect(res.body.counts.LATE).toBe(2)
   })
 
   it('returns 403 for an order of other users', async () => {

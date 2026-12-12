@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { DeliveryCountdown } from '../cmps/DeliveryCountdown'
+import { OrderActivity } from '../cmps/OrderActivity'
 import { OrderTimeline } from '../cmps/OrderTimeline'
+import { ReviewForm } from '../cmps/ReviewForm'
+import { ReviewPreview } from '../cmps/ReviewPreview'
 import { orderService } from '../services/order.service'
 import { userService } from '../services/user.service'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 function getErrorMessage(error) {
   const status = error?.status || error?.response?.status
@@ -21,12 +26,6 @@ function getErrorMessage(error) {
 
 function getPartyId(order, role) {
   return order[`${role}Id`] || order[role]?.id
-}
-
-function formatCurrency(value) {
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) return '$0.00'
-  return `$${(Math.round((amount + Number.EPSILON) * 100) / 100).toFixed(2)}`
 }
 
 function formatDate(value) {
@@ -119,7 +118,7 @@ export function OrderDetailsPage() {
   if (!orderIdFromUrl) {
     return (
       <section className="order-details-page">
-        <h1>Order details</h1>
+        <h1 className="page-title">Order details</h1>
         <p className="order-details-error" role="alert">
           Order not found.
         </p>
@@ -141,7 +140,7 @@ export function OrderDetailsPage() {
   if (loadState.error) {
     return (
       <section className="order-details-page">
-        <h1>Order details</h1>
+        <h1 className="page-title">Order details</h1>
         <p className="order-details-error" role="alert">
           {loadState.error}
         </p>
@@ -158,8 +157,17 @@ export function OrderDetailsPage() {
   const isBuyer = currentUserId && getPartyId(order, 'buyer') === currentUserId
   const itemName =
     order.package?.title || order.package?.tier || order.gig?.title || order.title || 'Order item'
+  const otherParty = isBuyer ? order.seller : order.buyer
+  const otherPartyLabel = isBuyer ? 'Seller' : 'Buyer'
   const quantity = Number.isFinite(Number(order.quantity)) ? Number(order.quantity) : 1
   const deliveryDays = getDeliveryDays(order)
+  const hasDelivery =
+    Boolean(order.deliveredAt) || (Array.isArray(order.deliveries) && order.deliveries.length > 0)
+  const canWriteReview = isBuyer && order.status === 'COMPLETED' && !order.review
+
+  function handleReviewSuccess(review) {
+    setOrder((currentOrder) => ({ ...currentOrder, review }))
+  }
 
   return (
     <section className="order-details-page">
@@ -171,27 +179,17 @@ export function OrderDetailsPage() {
       <header className="order-details-header">
         <div>
           <p className="order-details-eyebrow">Order details</p>
-          <h1>{order.gig?.title || 'Your order'}</h1>
+          <h1 className="page-title">{order.gig?.title || 'Your order'}</h1>
           <p className="order-details-number">Order #{order.id}</p>
         </div>
-        <p className="order-details-due">
-          Delivery due <strong>{formatDate(order.dueAt)}</strong>
-        </p>
       </header>
-
-      <OrderTimeline status={order.status} />
 
       <div className="order-details-layout">
         <div className="order-details-main">
+          <OrderTimeline status={order.status} />
+          <OrderActivity order={order} />
           <section className="order-details-card" aria-labelledby="order-item-title">
             <h2 id="order-item-title">Order item</h2>
-            <div className="order-details-gig">
-              {order.gig?.imgUrl && <img src={order.gig.imgUrl} alt="" />}
-              <div>
-                <h3>{itemName}</h3>
-                <p>Seller: {order.seller?.fullname || 'Seller'}</p>
-              </div>
-            </div>
             <div className="order-details-table-wrapper">
               <table className="order-details-price-table">
                 <thead>
@@ -209,32 +207,58 @@ export function OrderDetailsPage() {
                     <td>{itemName}</td>
                     <td>{quantity}</td>
                     <td>{deliveryDays}</td>
-                    <td>{formatCurrency(price)}</td>
-                    <td>{formatCurrency(serviceFee)}</td>
-                    <td>{formatCurrency(total)}</td>
+                    <td>{formatPrice(price, { withCents: true })}</td>
+                    <td>{formatPrice(serviceFee, { withCents: true })}</td>
+                    <td>{formatPrice(total, { withCents: true })}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </section>
+          {order.review ? (
+            <section className="order-details-card order-details-review" aria-label="Your review">
+              <h2>Your review</h2>
+              <ReviewPreview review={order.review} />
+            </section>
+          ) : (
+            canWriteReview && <ReviewForm orderId={order.id} onSuccess={handleReviewSuccess} />
+          )}
         </div>
 
         <aside className="order-details-summary" aria-labelledby="order-summary-title">
-          <h2 id="order-summary-title">Summary</h2>
+          <h2 id="order-summary-title">Order summary</h2>
+          <div className="order-details-gig">
+            {order.gig?.imgUrl && <img src={order.gig.imgUrl} alt="" />}
+            <div>
+              <h3>{order.gig?.title || itemName}</h3>
+              <p>
+                {otherPartyLabel}: {otherParty?.fullname || otherParty?.name || otherPartyLabel}
+              </p>
+            </div>
+          </div>
           <dl>
             <div>
+              <dt>Package</dt>
+              <dd>{itemName}</dd>
+            </div>
+            <div>
+              <dt>Delivery due</dt>
+              <dd>{formatDate(order.dueAt)}</dd>
+            </div>
+            <div>
               <dt>Item</dt>
-              <dd>{formatCurrency(price)}</dd>
+              <dd>{formatPrice(price, { withCents: true })}</dd>
             </div>
             <div>
               <dt>Service fee</dt>
-              <dd>{formatCurrency(serviceFee)}</dd>
+              <dd>{formatPrice(serviceFee, { withCents: true })}</dd>
             </div>
             <div className="order-details-summary-total">
               <dt>Total</dt>
-              <dd>{formatCurrency(total)}</dd>
+              <dd>{formatPrice(total, { withCents: true })}</dd>
             </div>
           </dl>
+          <DeliveryCountdown dueAt={order.dueAt} status={order.status} hasDelivery={hasDelivery} />
           {isBuyer &&
             order.status === 'COMPLETED' &&
             (gigId ? (

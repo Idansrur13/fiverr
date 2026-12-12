@@ -1,9 +1,7 @@
 import { Star } from 'lucide-react'
-import { userService } from '../services/user.service'
+import { LevelBadge } from './LevelBadge'
 
 export function SellerBadge({ level, rating, reviewsCount, showReviews = true, reviewsHref }) {
-  const badgeLabel = userService.getLevelLabel(level) || level
-  const isTopRated = level?.toLowerCase().replace('_', '-') === 'top-rated'
   const filledStars = Math.min(5, Math.max(0, Math.round(rating)))
   const reviewLabel = reviewsCount === 1 ? 'review' : 'reviews'
   const formattedCount = reviewsCount?.toLocaleString('en-US')
@@ -13,16 +11,7 @@ export function SellerBadge({ level, rating, reviewsCount, showReviews = true, r
 
   return (
     <div className="seller-badge">
-      {level && (
-        <span className={`badge-label ${level.toLowerCase().replace('_', '-')}`}>
-          {badgeLabel}
-          {isTopRated && (
-            <span className="badge-diamonds" aria-hidden="true">
-              {' ◆◆◆'}
-            </span>
-          )}
-        </span>
-      )}
+      {level && <LevelBadge level={level} />}
       {rating != null && (
         <span className="badge-rating">
           <span className="rating-stars" aria-hidden="true">

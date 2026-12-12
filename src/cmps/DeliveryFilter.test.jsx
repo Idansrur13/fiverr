@@ -34,7 +34,7 @@ describe('DeliveryFilter', () => {
     const { onSetFilter, onClose } = renderDelivery({ daysToMake: '7' })
 
     expect(screen.getByRole('radio', { name: 'Up to 7 days' })).toBeChecked()
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
 
     expect(onSetFilter).toHaveBeenCalledWith({ daysToMake: '' })
     expect(onClose).toHaveBeenCalled()

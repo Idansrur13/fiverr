@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getNextStatuses } from '../services/order.service'
+import { isLateOrder } from '../../shared/order-status.js'
+import { OrderStatusBadge } from './OrderStatusBadge'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 const ACTION_LABELS = {
   IN_PROGRESS: 'Approve',
@@ -9,23 +12,10 @@ const ACTION_LABELS = {
   COMPLETED: 'Complete',
 }
 
-const STATUS_LABELS = {
-  PENDING: 'Pending',
-  IN_PROGRESS: 'In progress',
-  DELIVERED: 'Delivered',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-}
-
 function formatOrderDate(dateValue) {
   const date = new Date(dateValue)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(date)
-}
-
-function formatPrice(price) {
-  const amount = Number(price)
-  return Number.isFinite(amount) ? `$${amount.toFixed(2)}` : '—'
 }
 
 export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
@@ -33,7 +23,6 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
   const [errorMsg, setErrorMsg] = useState('')
   const isSeller = viewer === 'seller'
   const partyLabel = isSeller ? 'Buyer' : 'Seller'
-  const priceLabel = isSeller ? 'Price' : 'Total'
 
   async function handleUpdateStatus(orderId, status) {
     setErrorMsg('')
@@ -60,8 +49,8 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
             <tr>
               <th scope="col">{partyLabel}</th>
               <th scope="col">Gig</th>
-              <th scope="col">Order date</th>
-              <th scope="col">{priceLabel}</th>
+              <th scope="col">Due on</th>
+              <th scope="col">Total</th>
               <th scope="col">Status</th>
               <th scope="col">Actions</th>
             </tr>
@@ -85,9 +74,18 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                       {order.gig?.title || 'Unknown gig'}
                     </Link>
                   </td>
-                  <td data-label="Order date">{formatOrderDate(order.createdAt)}</td>
-                  <td data-label={priceLabel}>{formatPrice(amount)}</td>
-                  <td data-label="Status">{STATUS_LABELS[order.status] || order.status}</td>
+                  <td
+                    data-label="Due on"
+                    className={
+                      isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
+                    }
+                  >
+                    {formatOrderDate(order.dueAt)}
+                  </td>
+                  <td data-label="Total">{formatPrice(amount, { withCents: true })}</td>
+                  <td data-label="Status">
+                    <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
+                  </td>
                   <td data-label="Actions">
                     <div className="order-table-actions">
                       {nextStatuses.map((status) => (

@@ -1,13 +1,15 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { WishlistButton } from './WishlistButton'
+import { AppLoginModal } from './AppLoginModal'
 import { GigPreview } from './GigPreview'
 import { store } from '../store/store'
 import { SET_WISHLIST } from '../store/wishlist.reducer'
-import { LOGOUT, SET_USER } from '../store/user.reducer'
+import { CLOSE_LOGIN_MODAL, LOGOUT, SET_USER } from '../store/user.reducer'
+import { wishlistService } from '../services/wishlist.service'
 import demoGigs from '../data/gigs.json'
 
 const gig = demoGigs.find((demoGig) => demoGig.id === 'g101')
@@ -19,11 +21,17 @@ function renderWithStore(ui) {
 
 describe('WishlistButton', () => {
   beforeEach(() => {
-    localStorage.clear()
+    vi.spyOn(wishlistService, 'add').mockResolvedValue({})
+    vi.spyOn(wishlistService, 'remove').mockResolvedValue({})
     act(() => {
       store.dispatch({ type: SET_USER, user: loggedinUser })
       store.dispatch({ type: SET_WISHLIST, gigIds: [] })
+      store.dispatch({ type: CLOSE_LOGIN_MODAL })
     })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('toggles the saved state on click', async () => {
@@ -32,12 +40,12 @@ describe('WishlistButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save to wishlist' }))
     const savedButton = await screen.findByRole('button', { name: 'Remove from wishlist' })
     expect(savedButton).toHaveAttribute('aria-pressed', 'true')
-    expect(JSON.parse(localStorage.getItem(`wishlist_${loggedinUser.id}`))).toEqual([gig.id])
+    expect(wishlistService.add).toHaveBeenCalledWith(gig.id)
 
     await userEvent.click(savedButton)
     const unsavedButton = await screen.findByRole('button', { name: 'Save to wishlist' })
     expect(unsavedButton).toHaveAttribute('aria-pressed', 'false')
-    expect(JSON.parse(localStorage.getItem(`wishlist_${loggedinUser.id}`))).toEqual([])
+    expect(wishlistService.remove).toHaveBeenCalledWith(gig.id)
   })
 
   it('does not navigate when clicked inside a preview', async () => {
@@ -63,7 +71,12 @@ describe('WishlistButton', () => {
     act(() => {
       store.dispatch({ type: LOGOUT })
     })
-    renderWithStore(<WishlistButton gigId={gig.id} />)
+    renderWithStore(
+      <>
+        <WishlistButton gigId={gig.id} />
+        <AppLoginModal />
+      </>,
+    )
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Save to wishlist' }))
@@ -74,6 +87,6 @@ describe('WishlistButton', () => {
       'false',
     )
     expect(store.getState().wishlistModule.gigIds).toEqual([])
-    expect(localStorage.length).toBe(0)
+    expect(wishlistService.add).not.toHaveBeenCalled()
   })
 })

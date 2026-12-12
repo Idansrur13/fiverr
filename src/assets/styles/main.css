@@ -9,9 +9,12 @@
 
 /*Components**/
 @import './cmps/app-header.css';
+@import './cmps/header-icon-button.css';
 @import './cmps/search-bar.css';
 @import './cmps/category-bar.css';
 @import './cmps/home-hero.css';
+@import './cmps/category-cards.css';
+@import './cmps/gig-carousel.css';
 @import './cmps/popular-services.css';
 @import './cmps/app-footer.css';
 @import './cmps/mobile-menu.css';
@@ -24,6 +27,7 @@
 @import './cmps/gig-filter.css';
 @import './cmps/sort-by.css';
 @import './cmps/pagination.css';
+@import './cmps/level-badge.css';
 @import './cmps/seller-badge.css';
 @import './cmps/order-card.css';
 @import './cmps/package-selector.css';
@@ -33,6 +37,8 @@
 
 @import './pages/home-page.css';
 @import './pages/explore-page.css';
+@import './pages/category-page.css';
+@import './cmps/seller-service-card.css';
 @import './pages/seller-profile-page.css';
 @import './pages/wishlist-page.css';
 @import './pages/not-found-page.css';
@@ -43,6 +49,7 @@
 @import './pages/checkout-page.css';
 @import './pages/order-pages.css';
 @import './pages/order-details-page.css';
+@import './pages/start-selling-page.css';
 
 /*gig-details-page*/
 @import './pages/gig-details-page.css';
@@ -50,3 +57,6 @@
 @import './cmps/gig-gallery.css';
 @import './cmps/about-seller.css';
 @import './cmps/reviews.css';
+@import './cmps/review-form.css';
+@import './cmps/compare-packages.css';
+@import './cmps/gig-modal.css';

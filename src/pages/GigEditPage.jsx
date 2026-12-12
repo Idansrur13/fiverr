@@ -50,7 +50,7 @@ export function GigEditPage() {
 
   return (
     <section className="gig-edit-page">
-      <h1>{gigId ? 'Edit gig' : 'Create a new gig'}</h1>
+      <h1 className="page-title">{gigId ? 'Edit gig' : 'Create a new gig'}</h1>
 
       {loadErrorMsg ? (
         <div className="gig-edit-msg">

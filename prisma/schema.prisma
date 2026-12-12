@@ -36,21 +36,25 @@ enum OrderStatus {
 }
 
 model User {
-  id           String      @id @db.Uuid @default(uuid())
-  username     String      @unique
-  fullname     String
-  imgUrl       String?
-  isSeller     Boolean     @default(true)
-  level        SellerLevel @default(NEW)
-  about        String?
-  country      String?
-  languages    String[]
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  gigs         Gig[]
-  buyerOrders  Order[]     @relation("BuyerOrders")
-  sellerOrders Order[]     @relation("SellerOrders")
-  reviews      Review[]
+  id               String         @id @default(uuid()) @db.Uuid
+  username         String         @unique
+  fullname         String
+  imgUrl           String?
+  isSeller         Boolean        @default(false)
+  level            SellerLevel    @default(NEW)
+  about            String?
+  country          String?
+  languages        String[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  gigs             Gig[]
+  buyerOrders      Order[]        @relation("BuyerOrders")
+  sellerOrders     Order[]        @relation("SellerOrders")
+  reviews          Review[]
+  conversationsAsA Conversation[] @relation("ConversationUserA")
+  conversationsAsB Conversation[] @relation("ConversationUserB")
+  messages         Message[]
+  wishlistItems    WishlistItem[]
 }
 
 model Category {
@@ -64,21 +68,22 @@ model Category {
 }
 
 model Gig {
-  id          String    @id @default(uuid()) @db.Uuid
-  ownerId     String    @db.Uuid
-  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  categoryId  String    @db.Uuid
-  category    Category  @relation(fields: [categoryId], references: [id])
-  title       String
-  description String
-  images      String[]
-  tags        String[]
-  status      GigStatus @default(DRAFT)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  packages    Package[]
-  orders      Order[]
-  reviews     Review[]
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerId       String         @db.Uuid
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  categoryId    String         @db.Uuid
+  category      Category       @relation(fields: [categoryId], references: [id])
+  title         String
+  description   String
+  images        String[]
+  tags          String[]
+  status        GigStatus      @default(DRAFT)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  packages      Package[]
+  orders        Order[]
+  reviews       Review[]
+  wishlistItems WishlistItem[]
 
   @@index([ownerId])
   @@index([categoryId])
@@ -138,5 +143,45 @@ model Review {
   text       String
   createdAt  DateTime @default(now())
 
+  @@index([gigId])
+}
+
+model Conversation {
+  id            String    @id @default(uuid()) @db.Uuid
+  userAId       String    @db.Uuid
+  userA         User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId       String    @db.Uuid
+  userB         User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  lastMessageAt DateTime  @default(now())
+  messages      Message[]
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String       @db.Uuid
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  text           String
+  createdAt      DateTime     @default(now())
+  readAt         DateTime?
+
+  @@index([conversationId, createdAt])
+}
+
+// A gig a user saved with the heart (#143). One row per user and gig, gone with either of them.
+model WishlistItem {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gigId     String   @db.Uuid
+  gig       Gig      @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, gigId])
   @@index([gigId])
 }

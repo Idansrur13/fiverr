@@ -1,4 +1,4 @@
-import { SERVICE_FEE_RATE } from '../../shared/pricing.service'
+import { SERVICE_FEE_RATE, formatPrice } from '../../shared/pricing.service'
 
 const SERVICE_FEE_LABEL = new Intl.NumberFormat('en-US', {
   style: 'percent',
@@ -8,6 +8,7 @@ const SERVICE_FEE_LABEL = new Intl.NumberFormat('en-US', {
 export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
   const { daysToMake } = pkg || gig
   const image = gig.images?.[0]
+  const features = Array.isArray(pkg?.features) ? pkg.features : []
 
   return (
     <section className="order-summary" aria-labelledby="order-summary-title">
@@ -18,28 +19,37 @@ export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
         )}
         <h3>{gig.title}</h3>
       </div>
+      {pkg && (
+        <div className="order-summary-package">
+          <h3>{pkg.title || pkg.tier}</h3>
+          {features.length > 0 && (
+            <ul aria-label="Package features">
+              {features.map((feature) => (
+                <li key={feature}>
+                  <span aria-hidden="true">✓</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <dl className="order-summary-totals">
-        {pkg && (
-          <div>
-            <dt>Package</dt>
-            <dd>{pkg.title || pkg.tier}</dd>
-          </div>
-        )}
         <div>
-          <dt>Delivery</dt>
+          <dt>Total delivery time</dt>
           <dd>{daysToMake === 1 ? '1 day' : `${daysToMake} days`}</dd>
         </div>
         <div>
           <dt>Price</dt>
-          <dd>${price.toFixed(2)}</dd>
+          <dd>{formatPrice(price, { withCents: true })}</dd>
         </div>
         <div>
           <dt>Service fee ({SERVICE_FEE_LABEL})</dt>
-          <dd>${serviceFee.toFixed(2)}</dd>
+          <dd>{formatPrice(serviceFee, { withCents: true })}</dd>
         </div>
         <div className="order-summary-total">
           <dt>Total</dt>
-          <dd>${total.toFixed(2)}</dd>
+          <dd>{formatPrice(total, { withCents: true })}</dd>
         </div>
       </dl>
     </section>

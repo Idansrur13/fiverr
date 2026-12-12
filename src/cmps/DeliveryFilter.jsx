@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FilterRadio } from './FilterRadio'
 
 const DELIVERY_OPTIONS = [
   { label: 'Express 24H', value: '1' },
@@ -23,23 +24,21 @@ export function DeliveryFilter({ filterBy, onSetFilter, onClose }) {
 
   return (
     <form className="filter-panel-form" onSubmit={onApply}>
-      <fieldset className="delivery-filter-options" aria-label="Delivery time">
+      <fieldset className="filter-panel-options" aria-label="Delivery time">
         {DELIVERY_OPTIONS.map(({ label, value }) => (
-          <label key={label}>
-            <input
-              type="radio"
-              name="daysToMake"
-              value={value}
-              checked={daysToMake === value}
-              onChange={() => setDaysToMake(value)}
-            />
-            <span>{label}</span>
-          </label>
+          <FilterRadio
+            key={label}
+            name="daysToMake"
+            value={value}
+            label={label}
+            checked={daysToMake === value}
+            onChange={() => setDaysToMake(value)}
+          />
         ))}
       </fieldset>
       <div className="filter-panel-actions">
         <button type="button" className="filter-panel-clear" onClick={onClear}>
-          Clear
+          Clear all
         </button>
         <button type="submit" className="filter-panel-apply">
           Apply

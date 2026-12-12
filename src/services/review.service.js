@@ -1,5 +1,52 @@
+import { httpService } from './http.service'
+import { storageService } from './storage.service'
+
+const ORDER_STORAGE_KEY = 'orderDB'
+const GIG_STORAGE_KEY = 'gigDB'
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export const reviewService = {
+  add,
+  getByGig,
   getStats,
+  addRating,
+}
+
+async function add({ orderId, rating, text }) {
+  if (UUID_REGEX.test(String(orderId)))
+    return httpService.post('reviews', { orderId, rating, text })
+
+  const order = await storageService.get(ORDER_STORAGE_KEY, orderId)
+  if (order.status !== 'COMPLETED') throw new Error('Only completed orders can be reviewed')
+  if (order.review) throw new Error('This order has already been reviewed')
+
+  const gigId = order.gigId || order.gig?.id
+  const gig = await storageService.get(GIG_STORAGE_KEY, gigId)
+  const { id, fullname, imgUrl, country } = order.buyer || {}
+  const review = {
+    id: crypto.randomUUID(),
+    orderId: order.id,
+    gigId,
+    reviewerId: order.buyerId || id,
+    by: { id, fullname, imgUrl, country },
+    rating,
+    txt: text,
+    createdAt: Date.now(),
+  }
+
+  await storageService.put(GIG_STORAGE_KEY, { ...gig, reviews: [review, ...(gig.reviews || [])] })
+  await storageService.put(ORDER_STORAGE_KEY, { ...order, review })
+  return review
+}
+
+function getByGig(gigId) {
+  return httpService.get('reviews', { gigId })
+}
+
+function addRating(gig) {
+  if (gig.reviewsCount != null) return gig
+  const { avg, total } = getStats(gig.reviews)
+  return { ...gig, rating: total ? avg : null, reviewsCount: total }
 }
 
 function getStats(reviews = []) {

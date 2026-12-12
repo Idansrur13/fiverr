@@ -1,17 +1,19 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { render, screen, act, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { AppHeader } from './AppHeader'
+import { AppLoginModal } from './AppLoginModal'
 import { store } from '../store/store'
 import userEvent from '@testing-library/user-event'
-import { LOGOUT, SET_AUTH_ERROR, SET_USER } from '../store/user.reducer'
+import { CLOSE_LOGIN_MODAL, LOGOUT, SET_AUTH_ERROR, SET_USER } from '../store/user.reducer'
 
 function renderHeaderAt(path) {
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={[path]}>
         <AppHeader />
+        <AppLoginModal />
       </MemoryRouter>
     </Provider>,
   )
@@ -35,8 +37,7 @@ describe('AppHeader', () => {
     expect(header).toHaveClass('home-header')
     expect(header).not.toHaveClass('scrolled')
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'fiverr.' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Orders' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'makerr' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Categories' })).toBeInTheDocument()
   })
@@ -63,6 +64,21 @@ describe('AppHeader', () => {
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
 
+  it('shows the category row only on the home and explore pages', () => {
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toHaveClass('with-categories')
+  })
+
+  it.each(['/gig/g101', '/orders', '/user/u101', '/seller/dashboard'])(
+    'hides the category row on %s',
+    (path) => {
+      renderHeaderAt(path)
+      expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument()
+      expect(screen.getByRole('banner')).not.toHaveClass('with-categories')
+    },
+  )
+
   it('hides the search bar on the home page', () => {
     renderHeaderAt('/')
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
@@ -73,17 +89,85 @@ describe('AppHeader', () => {
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
 
-  it('shows the orders button and links to the seller dashboard', () => {
+  it('shows the full search placeholder on large screens', () => {
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('combobox', { name: 'Search services' })).toHaveAttribute(
+      'placeholder',
+      'What service are you looking for today?',
+    )
+  })
+
+  it('shows the short search placeholder below 900px', () => {
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query === '(max-width: 899px)',
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    renderHeaderAt('/explore')
+    expect(screen.getByRole('combobox', { name: 'Search services' })).toHaveAttribute(
+      'placeholder',
+      'Find services',
+    )
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the orders button when logged in', () => {
+    store.dispatch({
+      type: SET_USER,
+      user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+    })
     renderHeaderAt('/')
     expect(screen.getByRole('button', { name: 'Orders' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('link', { name: 'Freelance on Fiverr' })).toHaveAttribute(
+    store.dispatch({ type: LOGOUT })
+  })
+
+  it('hides the orders button when logged out', () => {
+    store.dispatch({ type: LOGOUT })
+    renderHeaderAt('/')
+    expect(screen.queryByRole('button', { name: 'Orders' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument()
+  })
+
+  it('renders Freelance on makerr in the nav', () => {
+    renderHeaderAt('/')
+    const nav = screen.getByRole('banner').querySelector('.main-nav')
+    expect(within(nav).getByRole('link', { name: 'Freelance on makerr' })).toHaveAttribute(
       'href',
       '/seller/dashboard',
     )
   })
+
+  it('does not render Connect to your AI', () => {
+    renderHeaderAt('/')
+    expect(screen.queryByText('Connect to your AI')).not.toBeInTheDocument()
+  })
+
+  it('links the logo to the home page', () => {
+    renderHeaderAt('/explore')
+    const logo = screen.getByRole('link', { name: 'makerr' })
+    expect(logo).toHaveAttribute('href', '/')
+    expect(within(logo).getByRole('img', { name: 'makerr' })).toBeInTheDocument()
+  })
 })
 
 describe('AppHeader login', () => {
+  beforeEach(() => {
+    store.dispatch({ type: CLOSE_LOGIN_MODAL })
+  })
+
+  it('opens the login modal in join mode from Join', async () => {
+    store.dispatch({ type: LOGOUT })
+    const user = userEvent.setup()
+    renderHeaderAt('/explore')
+
+    await user.click(screen.getByRole('button', { name: 'Join' }))
+
+    expect(store.getState().userModule.loginModalMode).toBe('join')
+    expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
+  })
+
   it('opens the login modal from Sign in and from Join', async () => {
     store.dispatch({ type: LOGOUT })
     const user = userEvent.setup()
@@ -119,7 +203,7 @@ describe('AppHeader login', () => {
     renderHeaderAt('/')
 
     await user.click(screen.getByRole('button', { name: 'Open menu' }))
-    await user.click(screen.getByRole('button', { name: 'Join Fiverr' }))
+    await user.click(screen.getByRole('button', { name: 'Join makerr' }))
 
     expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Create a new account' })).toBeInTheDocument()
@@ -137,8 +221,59 @@ describe('AppHeader login', () => {
     expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Open menu' }))
-    expect(screen.queryByRole('button', { name: 'Join Fiverr' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Join makerr' })).not.toBeInTheDocument()
 
     store.dispatch({ type: LOGOUT })
+  })
+
+  it('shows the icons row only when logged in', () => {
+    store.dispatch({ type: LOGOUT })
+    const { unmount } = render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/explore']}>
+          <AppHeader />
+        </MemoryRouter>
+      </Provider>,
+    )
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Messages' })).not.toBeInTheDocument()
+    unmount()
+
+    act(() => {
+      store.dispatch({
+        type: SET_USER,
+        user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+      })
+    })
+    renderHeaderAt('/explore')
+
+    // Like fiverr.com: the bell, the messages, the lists, then Orders and the avatar
+    const nav = screen.getByRole('banner').querySelector('.main-nav')
+    const names = [...nav.querySelectorAll('.header-icon-btn, .orders-dropdown-btn')].map(
+      (el) => el.getAttribute('aria-label') ?? el.textContent.trim(),
+    )
+    expect(names).toEqual(['Notifications', 'Messages', 'Lists', 'Orders'])
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument()
+
+    act(() => {
+      store.dispatch({ type: LOGOUT })
+    })
+  })
+
+  it('links messages to the inbox and the heart to the wishlist', () => {
+    act(() => {
+      store.dispatch({
+        type: SET_USER,
+        user: { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' },
+      })
+    })
+    renderHeaderAt('/explore')
+
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/inbox')
+    expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute('href', '/wishlist')
+
+    act(() => {
+      store.dispatch({ type: LOGOUT })
+    })
   })
 })

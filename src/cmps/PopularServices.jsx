@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { GigCarousel } from './GigCarousel'
 import { setFilterBy } from '../store/gig.actions'
 
 // txt narrows each card inside its category, so two cards never show the same list.
@@ -35,24 +36,22 @@ export function PopularServices() {
   return (
     <section className="popular-services">
       <h2>Popular services</h2>
-      <ul className="popular-services-list">
-        {POPULAR_SERVICES.map((service) => (
-          <li key={service.name}>
-            <button
-              type="button"
-              className="popular-service"
-              onClick={() => onServiceClick(service)}
-            >
-              <span className="popular-service-name">{service.name}</span>
-              <img
-                className="popular-service-img"
-                src={`https://picsum.photos/seed/${service.imgSeed}/400/300`}
-                alt=""
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <GigCarousel
+        className="popular-services-carousel"
+        items={POPULAR_SERVICES}
+        getKey={(service) => service.name}
+        itemsLabel="services"
+        renderItem={(service) => (
+          <button type="button" className="popular-service" onClick={() => onServiceClick(service)}>
+            <span className="popular-service-name">{service.name}</span>
+            <img
+              className="popular-service-img"
+              src={`https://picsum.photos/seed/${service.imgSeed}/400/300`}
+              alt=""
+            />
+          </button>
+        )}
+      />
     </section>
   )
 }
