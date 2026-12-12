@@ -18,6 +18,7 @@ const MAX_REVISIONS = 100
 export const gigService = {
   query,
   queryPage,
+  getSuggestions,
   getPriceRanges,
   getFilterOptions,
   querySellerGigs,
@@ -121,6 +122,11 @@ function getPriceRanges(filterBy = {}) {
 // The Seller details panel's languages and countries with their gig counts
 function getFilterOptions(filterBy = {}) {
   return httpService.get('gigs/filter-options', getApiParams(filterBy, ['txt', 'category']))
+}
+
+// What the search box suggests while typing (GET /api/gigs/suggestions)
+function getSuggestions(txt) {
+  return httpService.get('gigs/suggestions', { txt })
 }
 
 function getDefaultFilter() {
