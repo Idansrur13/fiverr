@@ -168,3 +168,36 @@ describe('POST /api/reviews', () => {
     expect(longText.statusCode).toBe(400)
   })
 })
+
+describe('GET /api/reviews', () => {
+  async function getReviews(query) {
+    return callApi(reviewsHandler, { method: 'GET', query, token: null })
+  }
+
+  it('returns only the newest reviews up to the limit', async () => {
+    const gigId = toUuid('g101')
+    const allReviews = await prisma.review.findMany({
+      where: { gigId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true },
+    })
+    expect(allReviews.length).toBeGreaterThan(2)
+
+    const res = await getReviews({ gigId, limit: '2' })
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.map((review) => review.id)).toEqual(allReviews.slice(0, 2).map(({ id }) => id))
+  })
+
+  it('caps the limit at 100 and falls back to 50 for an invalid limit', async () => {
+    const gigId = toUuid('g101')
+    const findMany = vi.spyOn(prisma.review, 'findMany')
+
+    await getReviews({ gigId, limit: '5000' })
+    await getReviews({ gigId, limit: 'abc' })
+    await getReviews({ gigId })
+
+    expect(findMany.mock.calls.map(([args]) => args.take)).toEqual([100, 50, 50])
+    findMany.mockRestore()
+  })
+})

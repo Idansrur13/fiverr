@@ -3,6 +3,8 @@ import { createHandler, HttpError } from './_lib/http.js'
 import { prisma } from './_lib/prisma.js'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const DEFAULT_REVIEWS_LIMIT = 50
+const MAX_REVIEWS_LIMIT = 100
 const REVIEWER_SELECT = {
   id: true,
   fullname: true,
@@ -20,7 +22,8 @@ export default createHandler({
     const reviews = await prisma.review.findMany({
       where: { gigId },
       include: { reviewer: { select: REVIEWER_SELECT } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: getLimit(getQueryValue(req.query.limit)),
     })
 
     return res.status(200).json(reviews.map(toReviewResponse))
@@ -100,4 +103,10 @@ function toReviewResponse(review) {
 
 function getQueryValue(value) {
   return Array.isArray(value) ? value[0] : value
+}
+
+function getLimit(value) {
+  const limit = Number(value)
+  if (!Number.isInteger(limit) || limit < 1) return DEFAULT_REVIEWS_LIMIT
+  return Math.min(limit, MAX_REVIEWS_LIMIT)
 }
