@@ -1,15 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { categoryService } from '../services/category.service'
-import { reviewService } from '../services/review.service'
 import { formatPrice } from '../../shared/pricing.service.js'
 
 // A horizontal service card on the seller's profile, like fiverr.com:
 // the image on the left, then the category, the title, the stars, the price and More details
 export function SellerServiceCard({ gig }) {
-  const { id, title, price, category, images = [], reviews = [] } = gig
-  const { avg, total } = reviewService.getStats(reviews)
-  const filledStars = Math.round(avg)
+  const { id, title, price, category, images = [], rating, reviewsCount = 0 } = gig
+  const filledStars = Math.round(rating ?? 0)
 
   return (
     <article className="seller-service-card">
@@ -25,15 +23,15 @@ export function SellerServiceCard({ gig }) {
         <h3 className="seller-service-card-title">
           <Link to={`/gig/${id}`}>{title}</Link>
         </h3>
-        {total > 0 && (
+        {reviewsCount > 0 && (
           <p className="seller-service-card-rating">
             <span className="seller-service-card-stars" aria-hidden="true">
               {Array.from({ length: 5 }, (_, idx) => (
                 <Star key={idx} size={14} className={idx < filledStars ? 'filled' : 'empty'} />
               ))}
             </span>
-            <strong>{avg.toFixed(1)}</strong>
-            <span className="seller-service-card-count">({total})</span>
+            <strong>{rating.toFixed(1)}</strong>
+            <span className="seller-service-card-count">({reviewsCount})</span>
           </p>
         )}
         <p className="seller-service-card-price">From {formatPrice(price)}</p>

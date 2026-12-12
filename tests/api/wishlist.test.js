@@ -70,6 +70,9 @@ describe('/api/wishlist', () => {
     expect(res.body.map((gig) => gig.id)).toEqual([secondGig, firstGig])
     expect(res.body[0]).toHaveProperty('price')
     expect(res.body[0]).toHaveProperty('owner')
+    expect(res.body[0]).not.toHaveProperty('reviews')
+    expect(res.body[0].reviewsCount).toBe(demoGigs[1].reviews.length)
+    expect(res.body[0].rating).toBeGreaterThanOrEqual(1)
 
     expect((await list({ ids: '1' })).body).toEqual([secondGig, firstGig])
   })

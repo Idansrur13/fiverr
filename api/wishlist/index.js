@@ -1,7 +1,7 @@
 import { createHandler, HttpError } from '../_lib/http.js'
 import { prisma } from '../_lib/prisma.js'
 import { requireAppUser } from '../_lib/auth.js'
-import { GIG_PREVIEW_INCLUDE, toGigPreview } from '../_lib/gig-preview.js'
+import { GIG_PREVIEW_INCLUDE, toGigPreviews } from '../_lib/gig-preview.js'
 
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -18,7 +18,11 @@ export default createHandler({
     })
 
     if (req.query.ids) return res.status(200).json(items.map((item) => item.gigId))
-    return res.status(200).json(items.map((item) => toGigPreview(item.gig)))
+    const previews = await toGigPreviews(
+      prisma,
+      items.map((item) => item.gig),
+    )
+    return res.status(200).json(previews)
   },
 
   // POST /api/wishlist { gigId } – saving a gig twice is fine

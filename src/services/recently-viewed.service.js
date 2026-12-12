@@ -1,6 +1,8 @@
 // The last gigs a user opened (#148), in this browser only (localStorage per user), like
 // fiverr.com's "Recently viewed". Each gig is kept in the card shape, so the home page shows
 // it without loading it again.
+import { reviewService } from './review.service'
+
 const STORAGE_KEY_PREFIX = 'recently_viewed_'
 const MAX_GIGS = 10
 
@@ -12,7 +14,8 @@ export const recentlyViewedService = {
 // The user's gigs, the last opened first
 function query(userId) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_PREFIX + userId)) ?? []
+    const gigs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFIX + userId)) ?? []
+    return gigs.map(reviewService.addRating)
   } catch {
     return []
   }
@@ -27,7 +30,8 @@ function add(userId, gig) {
 
 // Only what GigPreview shows (the gig page's gig also has packages, the description …)
 function toPreview(gig) {
-  const { id, title, images = [], category, price, daysToMake, owner = {}, reviews = [] } = gig
+  const { id, title, images = [], category, price, daysToMake, owner = {} } = gig
+  const { rating, reviewsCount } = reviewService.addRating(gig)
   return {
     id,
     title,
@@ -36,6 +40,7 @@ function toPreview(gig) {
     price,
     daysToMake,
     owner: { id: owner.id, fullname: owner.fullname, imgUrl: owner.imgUrl, level: owner.level },
-    reviews: reviews.map(({ rating }) => ({ rating })),
+    rating,
+    reviewsCount,
   }
 }

@@ -6,11 +6,7 @@ import { LevelBadge } from './LevelBadge'
 import { formatPrice } from '../../shared/pricing.service.js'
 
 export function GigPreview({ gig }) {
-  const { id, title, price, packages = [], images = [], owner, reviews = [] } = gig
-  const reviewsCount = reviews.length
-  const rating = reviewsCount
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount
-    : 0
+  const { id, title, price, packages = [], images = [], owner, rating, reviewsCount = 0 } = gig
 
   const startingPrice =
     price ??

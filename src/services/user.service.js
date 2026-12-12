@@ -199,7 +199,7 @@ async function getById(userId) {
     createdAt,
     rating: total ? avg : null,
     reviewsCount: total,
-    gigs: sellerGigs.filter((gig) => gig.status === 'ACTIVE'),
+    gigs: sellerGigs.filter((gig) => gig.status === 'ACTIVE').map(reviewService.addRating),
     reviews,
   }
 }

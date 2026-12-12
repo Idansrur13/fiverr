@@ -8,8 +8,11 @@ const RATING_BREAKDOWN_FIELDS = [
   ['value', 'Value of delivery'],
 ]
 
-export function ReviewStats({ reviews = [] }) {
-  const { avg, total, counts } = reviewService.getStats(reviews)
+export function ReviewStats({ reviews = [], rating, total: reviewsCount, counts: starCounts }) {
+  const stats = reviewService.getStats(reviews)
+  const avg = rating ?? stats.avg
+  const total = reviewsCount ?? stats.total
+  const counts = starCounts ?? stats.counts
   const breakdown = getRatingBreakdown(reviews)
   const filledStars = Math.min(5, Math.max(0, Math.round(avg)))
 

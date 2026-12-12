@@ -8,6 +8,7 @@ export const reviewService = {
   add,
   getByGig,
   getStats,
+  addRating,
 }
 
 async function add({ orderId, rating, text }) {
@@ -36,6 +37,12 @@ async function add({ orderId, rating, text }) {
 
 function getByGig(gigId) {
   return httpService.get('reviews', { gigId })
+}
+
+function addRating(gig) {
+  if (gig.reviewsCount != null) return gig
+  const { avg, total } = getStats(gig.reviews)
+  return { ...gig, rating: total ? avg : null, reviewsCount: total }
 }
 
 function getStats(reviews = []) {
