@@ -1,7 +1,24 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { httpService } from './http.service'
 import { reviewService } from './review.service'
 
 describe('reviewService', () => {
+  it('add sends the review of a database order to the api', async () => {
+    const orderId = '44444444-4444-4444-8444-444444444444'
+    const review = { id: 'review-1', orderId, rating: 5 }
+    const post = vi.spyOn(httpService, 'post').mockResolvedValue(review)
+
+    await expect(
+      reviewService.add({ orderId, rating: 5, text: 'Great work, thanks!' }),
+    ).resolves.toBe(review)
+    expect(post).toHaveBeenCalledWith('reviews', {
+      orderId,
+      rating: 5,
+      text: 'Great work, thanks!',
+    })
+    post.mockRestore()
+  })
+
   it('getStats returns the average rating rounded to 1 decimal', () => {
     const reviews = [{ rating: 5 }, { rating: 4 }, { rating: 4 }]
 
