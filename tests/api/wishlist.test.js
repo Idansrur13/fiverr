@@ -103,6 +103,43 @@ describe('/api/wishlist', () => {
     expect((await save('g101')).statusCode).toBe(404)
   })
 
+  it('does not save a gig that is not active', async () => {
+    await prisma.gig.update({ where: { id: thirdGig }, data: { status: 'PAUSED' } })
+
+    expect((await save(thirdGig)).statusCode).toBe(404)
+    expect(await prisma.wishlistItem.count({ where: { gigId: thirdGig } })).toBe(0)
+
+    await prisma.gig.update({ where: { id: thirdGig }, data: { status: 'ACTIVE' } })
+  })
+
+  it('returns 404, not 500, when deleting an id that is not a uuid', async () => {
+    expect((await remove('g101')).statusCode).toBe(404)
+  })
+
+  it('counts the saves of a gig without the given user', async () => {
+    const id = randomUUID()
+    const other = await prisma.user.create({
+      data: { id, username: `other_${id.slice(0, 8)}`, fullname: 'Noa Levi' },
+    })
+    await prisma.wishlistItem.create({ data: { userId: other.id, gigId: thirdGig } })
+    await save(thirdGig)
+    const count = async (query) => {
+      const res = await callApi(wishlistItemHandler, { query: { gigId: thirdGig, ...query } })
+      return res.body.count
+    }
+
+    // Public: no token needed
+    expect(
+      (await callApi(wishlistItemHandler, { query: { gigId: thirdGig }, token: null })).statusCode,
+    ).toBe(200)
+    expect(await count()).toBe(2)
+    expect(await count({ excludeUserId: buyer.id })).toBe(1)
+    expect((await callApi(wishlistItemHandler, { query: { gigId: 'g101' } })).statusCode).toBe(404)
+
+    await remove(thirdGig)
+    await prisma.user.delete({ where: { id: other.id } })
+  })
+
   it('removes the saved gigs with the gig', async () => {
     await save(secondGig)
     // The gig's reviews and orders go first; its packages go with it

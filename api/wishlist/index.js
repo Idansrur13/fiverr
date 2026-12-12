@@ -3,7 +3,7 @@ import { prisma } from '../_lib/prisma.js'
 import { requireAppUser } from '../_lib/auth.js'
 import { GIG_PREVIEW_INCLUDE, toGigPreview } from '../_lib/gig-preview.js'
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // The logged in user's saved gigs (#143). A gig that isn't ACTIVE anymore is left out.
 export default createHandler({
@@ -27,7 +27,11 @@ export default createHandler({
     const gigId = String(req.body?.gigId ?? '')
     if (!UUID_REGEX.test(gigId)) throw new HttpError(404, 'Gig not found')
 
-    const gig = await prisma.gig.findUnique({ where: { id: gigId }, select: { id: true } })
+    // Only an ACTIVE gig can be saved, like GET returns only ACTIVE gigs
+    const gig = await prisma.gig.findFirst({
+      where: { id: gigId, status: 'ACTIVE' },
+      select: { id: true },
+    })
     if (!gig) throw new HttpError(404, 'Gig not found')
 
     await prisma.wishlistItem.upsert({
