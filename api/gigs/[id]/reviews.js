@@ -27,30 +27,15 @@ export default createHandler({
     const sort = query.sort === 'recent' ? 'recent' : 'relevant'
     const skip = (page - 1) * PAGE_SIZE
 
-    const where = {
-      gigId,
-      ...(rating ? { rating } : {}),
-      ...(searchTxt
-        ? {
-            OR: [
-              { text: { contains: searchTxt, mode: 'insensitive' } },
-              { reviewer: { fullname: { contains: searchTxt, mode: 'insensitive' } } },
-            ],
-          }
-        : {}),
-    }
-
-    const [total, reviews] = await Promise.all([
-      prisma.review.count({ where }),
-      sort === 'recent'
-        ? prisma.review.findMany({
-            where,
-            include: { reviewer: { select: REVIEWER_SELECT } },
-            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-            skip,
-            take: PAGE_SIZE,
-          })
-        : getRelevantPage({ gigId, rating, searchTxt, skip }),
+    const whereSql = getWhereSql({ gigId, rating, searchTxt })
+    const [[{ total }], reviews] = await Promise.all([
+      prisma.$queryRaw`
+        SELECT COUNT(*)::int AS "total"
+        FROM "Review" r
+        JOIN "User" u ON u."id" = r."reviewerId"
+        WHERE ${whereSql}
+      `,
+      getReviewsPage({ whereSql, sort, skip }),
     ])
 
     return res.status(200).json({
@@ -61,22 +46,31 @@ export default createHandler({
   },
 })
 
-// "Most relevant" = longest text first, then newest. Prisma cannot order by length(), so the
-// page of ids is read with SQL (ORDER BY ... LIMIT ... OFFSET) and only those reviews are loaded.
-async function getRelevantPage({ gigId, rating, searchTxt, skip }) {
+// The search is done with ILIKE and an escaped pattern, so % and _ are plain text (Prisma's
+// `contains` does not escape them). The count and the page use the same conditions.
+function getWhereSql({ gigId, rating, searchTxt }) {
   const conditions = [Prisma.sql`r."gigId" = ${gigId}::uuid`]
   if (rating) conditions.push(Prisma.sql`r."rating" = ${rating}`)
   if (searchTxt) {
     const pattern = `%${escapeLike(searchTxt)}%`
     conditions.push(Prisma.sql`(r."text" ILIKE ${pattern} OR u."fullname" ILIKE ${pattern})`)
   }
+  return Prisma.join(conditions, ' AND ')
+}
 
+// "Most relevant" = longest text first, then newest. Prisma cannot order by length(), so the
+// page of ids is read with SQL (ORDER BY ... LIMIT ... OFFSET) and only those reviews are loaded.
+async function getReviewsPage({ whereSql, sort, skip }) {
+  const orderBySql =
+    sort === 'recent'
+      ? Prisma.sql`r."createdAt" DESC, r."id" DESC`
+      : Prisma.sql`length(r."text") DESC, r."createdAt" DESC, r."id" DESC`
   const rows = await prisma.$queryRaw`
     SELECT r."id"
     FROM "Review" r
     JOIN "User" u ON u."id" = r."reviewerId"
-    WHERE ${Prisma.join(conditions, ' AND ')}
-    ORDER BY length(r."text") DESC, r."createdAt" DESC, r."id" DESC
+    WHERE ${whereSql}
+    ORDER BY ${orderBySql}
     LIMIT ${PAGE_SIZE} OFFSET ${skip}
   `
   const ids = rows.map((row) => row.id)

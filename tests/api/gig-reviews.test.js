@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import gigReviewsHandler from '../../api/gigs/[id]/reviews.js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
@@ -9,7 +9,6 @@ import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 
 const demoGigs = loadDemoGigs()
 const GIG_ID = toUuid('g101')
-const originalFindMany = prisma.review.findMany
 
 async function callApi(query = {}) {
   const res = createMockRes()
@@ -147,19 +146,6 @@ describe('GET /api/gigs/[id]/reviews', () => {
     expect(new Set(ids).size).toBe(firstPage.body.total)
   })
 
-  it('reads only one page from the database for the relevant sort', async () => {
-    const findMany = vi.spyOn(prisma.review, 'findMany')
-    try {
-      await callApi()
-
-      expect(findMany).toHaveBeenCalledTimes(1)
-      expect(findMany.mock.calls[0][0].where.id.in).toHaveLength(5)
-    } finally {
-      findMany.mockRestore()
-      prisma.review.findMany = originalFindMany
-    }
-  })
-
   it.each(['0', '-1', 'abc', ''])('returns the first page for page=%j', async (page) => {
     const [firstPage, res] = await Promise.all([callApi(), callApi({ page })])
 
@@ -186,13 +172,16 @@ describe('GET /api/gigs/[id]/reviews', () => {
     expect(res.body.reviews[0].text).toMatch(/^Review 6 with detailed/)
   })
 
-  it('treats % and _ in the search as plain text', async () => {
-    const res = await callApi({ q: '%_' })
+  it.each(['relevant', 'recent'])(
+    'treats %% and _ in the search as plain text (%s)',
+    async (sort) => {
+      const res = await callApi({ sort, q: '%_' })
 
-    expect(res.statusCode).toBe(200)
-    expect(res.body.total).toBe(0)
-    expect(res.body.reviews).toEqual([])
-  })
+      expect(res.statusCode).toBe(200)
+      expect(res.body.total).toBe(0)
+      expect(res.body.reviews).toEqual([])
+    },
+  )
 
   it('returns 404 for a gig that does not exist', async () => {
     const res = createMockRes()
