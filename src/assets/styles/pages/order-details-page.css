@@ -166,6 +166,32 @@
   border-bottom: 1px solid var(--clr-border);
 }
 
+.order-requirements-content {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  overflow-wrap: anywhere;
+}
+
+.order-requirements-content ul {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.order-missing-details {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--clr-error);
+  background-color: #fff0f0;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
 .order-details-gig {
   display: flex;
   align-items: center;

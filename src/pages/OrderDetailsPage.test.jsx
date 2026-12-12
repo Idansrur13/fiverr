@@ -31,6 +31,7 @@ function renderOrderDetails(path = '/orders/order-123', state = null) {
     <MemoryRouter initialEntries={[{ pathname: path, state }]}>
       <Routes>
         <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+        <Route path="/orders/:orderId/requirements" element={<h1>Requirements page</h1>} />
         <Route path="/gig/:gigId" element={<h1>Gig page</h1>} />
         <Route path="/orders" element={<h1>Orders page</h1>} />
       </Routes>
@@ -56,6 +57,17 @@ describe('OrderDetailsPage', () => {
     expect(screen.getByText('Seller: Seller Name')).toBeInTheDocument()
     expect(screen.getByText('Nov 25, 2026')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
+  })
+
+  it('shows Missing details for an order without requirements', async () => {
+    orderService.getById.mockResolvedValue({ ...order, status: 'PENDING' })
+    renderOrderDetails()
+
+    expect(await screen.findByText('Missing details')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Complete order requirements' })).toHaveAttribute(
+      'href',
+      '/orders/order-123/requirements',
+    )
   })
 
   it('renders the price breakdown with service fee and total', async () => {

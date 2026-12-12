@@ -53,6 +53,7 @@ async function createOrder({
   sellerId = SELLER_ID,
   status = 'PENDING',
   dueAt = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+  withRequirements = false,
 } = {}) {
   const pkg = await prisma.package.findUnique({ where: { id: PACKAGE_ID } })
   const totals = calcOrderTotal(Number(pkg.price))
@@ -65,6 +66,13 @@ async function createOrder({
       ...totals,
       status,
       dueAt,
+      ...(withRequirements
+        ? {
+            requirements: 'Initial buyer requirements.',
+            requirementFiles: [],
+            requirementsAt: new Date(),
+          }
+        : {}),
     },
     include: ORDER_INCLUDE,
   })
@@ -260,7 +268,7 @@ describe('/api/orders', () => {
   })
 
   it('lets the seller move an order to the next status', async () => {
-    const order = await createOrder()
+    const order = await createOrder({ withRequirements: true })
     signInAs(SELLER_ID)
 
     const res = await callApi(updateStatusHandler, {
@@ -291,7 +299,7 @@ describe('/api/orders', () => {
   })
 
   it('returns a conflict when the order status changes concurrently', async () => {
-    const order = await createOrder()
+    const order = await createOrder({ withRequirements: true })
     signInAs(SELLER_ID)
     const originalUpdateMany = prisma.order.updateMany
     const updateManySpy = vi.spyOn(prisma.order, 'updateMany').mockResolvedValue({ count: 0 })

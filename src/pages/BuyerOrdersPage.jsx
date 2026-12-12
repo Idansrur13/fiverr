@@ -14,9 +14,7 @@ const STATUS_TABS = [
 ]
 
 function getInitialTab(tabParam) {
-  const tab = STATUS_TABS.find(
-    (item) => item.status.toLowerCase() === tabParam?.toLowerCase(),
-  )
+  const tab = STATUS_TABS.find((item) => item.status.toLowerCase() === tabParam?.toLowerCase())
   return tab?.status || 'ACTIVE'
 }
 

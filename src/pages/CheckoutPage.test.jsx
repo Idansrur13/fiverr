@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { gigService } from '../services/gig.service'
@@ -62,6 +63,7 @@ function renderCheckout(packageId, search = '') {
     <MemoryRouter initialEntries={[{ pathname: '/checkout/g101', search, state: { packageId } }]}>
       <Routes>
         <Route path="/checkout/:gigId" element={<CheckoutPage />} />
+        <Route path="/orders/:orderId/requirements" element={<OrderPageStub />} />
         <Route path="/orders/:orderId" element={<OrderPageStub />} />
         <Route path="/gig/:gigId" element={<h1>Gig details</h1>} />
       </Routes>
@@ -227,7 +229,8 @@ describe('CheckoutPage', () => {
   it('navigates back to the gig', async () => {
     renderCheckout()
 
-    fireEvent.click(await screen.findByRole('link', { name: /Order Details/ }))
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('link', { name: /Order Details/ }))
 
     expect(await screen.findByRole('heading', { name: 'Gig details' })).toBeInTheDocument()
   })

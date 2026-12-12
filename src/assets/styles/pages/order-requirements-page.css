@@ -1,0 +1,112 @@
+.order-requirements-page {
+  display: grid;
+  gap: var(--space-lg);
+  width: min(100% - var(--layout-gutter), 760px);
+  margin: 0 auto;
+  padding-block: var(--space-xl);
+}
+
+.order-requirements-page header {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.order-requirements-page h1 {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+}
+
+.order-requirements-page header > p:last-child,
+.order-requirements-eyebrow,
+.order-requirements-file-hint {
+  color: var(--clr-text-light);
+}
+
+.order-requirements-eyebrow {
+  font-size: var(--fs-sm);
+}
+
+.order-requirements-form {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background-color: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+}
+
+.order-requirements-form label {
+  margin-top: var(--space-sm);
+  font-weight: 600;
+}
+
+.order-requirements-form textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: var(--space-md);
+  font: inherit;
+  border: 1px solid var(--clr-border-input);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.order-requirements-character-count {
+  justify-self: end;
+  color: var(--clr-text-light);
+  font-size: var(--fs-sm);
+}
+
+.order-requirements-file-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-requirements-file-list li,
+.order-requirements-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.order-requirements-file-list button,
+.order-requirements-actions button {
+  padding: var(--space-sm) var(--space-md);
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+}
+
+.order-requirements-actions {
+  justify-content: flex-end;
+  margin-top: var(--space-md);
+}
+
+.order-requirements-actions button {
+  color: var(--clr-bg);
+  background-color: var(--clr-text-dark);
+}
+
+.order-requirements-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.order-requirements-error {
+  color: var(--clr-error);
+}
+
+@media (max-width: 600px) {
+  .order-requirements-page {
+    padding-block: var(--space-lg);
+  }
+
+  .order-requirements-form {
+    padding: var(--space-md);
+  }
+}

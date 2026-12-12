@@ -169,6 +169,10 @@ export function OrderDetailsPage() {
   const hasDelivery =
     Boolean(order.deliveredAt) || (Array.isArray(order.deliveries) && order.deliveries.length > 0)
   const canWriteReview = isBuyer && order.status === 'COMPLETED' && !order.review
+  const hasRequirements = Boolean(
+    order.requirementsAt || (typeof order.requirements === 'string' && order.requirements.trim()),
+  )
+  const requirementFiles = Array.isArray(order.requirementFiles) ? order.requirementFiles : []
 
   function handleReviewSuccess(review) {
     setOrder((currentOrder) => ({ ...currentOrder, review }))
@@ -193,6 +197,34 @@ export function OrderDetailsPage() {
         <div className="order-details-main">
           <OrderTimeline status={order.status} />
           <OrderActivity order={order} />
+          <section className="order-details-card" aria-labelledby="order-requirements-title">
+            <h2 id="order-requirements-title">Requirements</h2>
+            <div className="order-requirements-content">
+              {hasRequirements ? (
+                <>
+                  <p>{order.requirements}</p>
+                  {requirementFiles.length > 0 && (
+                    <ul>
+                      {requirementFiles.map((file, index) => (
+                        <li key={file}>
+                          <a href={file} target="_blank" rel="noreferrer">
+                            Requirement file {index + 1}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="order-missing-details">Missing details</p>
+                  {isBuyer && order.status === 'PENDING' && (
+                    <Link to={`/orders/${order.id}/requirements`}>Complete order requirements</Link>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
           <section className="order-details-card" aria-labelledby="order-item-title">
             <h2 id="order-item-title">Order item</h2>
             <div className="order-details-table-wrapper">

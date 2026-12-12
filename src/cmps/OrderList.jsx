@@ -73,9 +73,7 @@ export function OrderList({ orders }) {
                 <td data-label="Seller">{order.seller?.fullname || 'Seller'}</td>
                 <td
                   data-label="Due on"
-                  className={
-                    isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
-                  }
+                  className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
                 >
                   {formatDate(order.dueAt)}
                 </td>
@@ -109,11 +107,7 @@ export function OrderList({ orders }) {
               </div>
               <div>
                 <dt>Due on</dt>
-                <dd
-                  className={
-                    isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
-                  }
-                >
+                <dd className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}>
                   {formatDate(order.dueAt)}
                 </dd>
               </div>

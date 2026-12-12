@@ -94,7 +94,7 @@ export function CheckoutPage() {
     setSubmitError(null)
     try {
       const order = await addOrder({ gig, buyer, pkg: selectedPkg })
-      navigate(`/orders/${order.id}`, { state: { paymentConfirmed: true } })
+      navigate(`/orders/${order.id}/requirements`, { state: { paymentConfirmed: true } })
     } catch (error) {
       setSubmitError(
         error?.response?.data?.error ||

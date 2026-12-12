@@ -62,7 +62,15 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
           <tbody>
             {orders.map((order) => {
               const party = isSeller ? order.buyer : order.seller
-              const nextStatuses = isSeller ? getNextStatuses(order.status) : []
+              const hasRequirements = Boolean(
+                order.requirementsAt ||
+                (typeof order.requirements === 'string' && order.requirements.trim()),
+              )
+              const nextStatuses = isSeller
+                ? getNextStatuses(order.status).filter(
+                    (status) => status !== 'IN_PROGRESS' || hasRequirements,
+                  )
+                : []
               const amount = isSeller ? order.price : (order.total ?? order.price)
 
               return (
@@ -80,15 +88,16 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                   </td>
                   <td
                     data-label="Due on"
-                    className={
-                      isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
-                    }
+                    className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
                   >
                     {formatOrderDate(order.dueAt)}
                   </td>
                   <td data-label="Total">{formatPrice(amount)}</td>
                   <td data-label="Status">
                     <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
+                    {!hasRequirements && (
+                      <span className="order-missing-details">Missing details</span>
+                    )}
                   </td>
                   <td data-label="Actions">
                     <div className="order-table-actions">
