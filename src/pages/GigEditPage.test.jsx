@@ -65,6 +65,15 @@ describe('GigEditPage', () => {
     expect(gigService.getSellerGig).not.toHaveBeenCalled()
   })
 
+  it('uses the shared page title style', async () => {
+    renderPage('/seller/gigs/new')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Create a new gig' })).toHaveClass(
+      'page-title',
+    )
+    expect(await screen.findByRole('option', { name: 'Graphics & Design' })).toBeInTheDocument()
+  })
+
   it('loads the gig, saves it with its id and navigates to /seller/gigs', async () => {
     const savedGig = { ...existingGig, title: 'I will design a minimalist logo' }
     const saveSpy = vi.spyOn(gigService, 'save').mockResolvedValue(savedGig)

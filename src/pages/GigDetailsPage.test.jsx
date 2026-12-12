@@ -122,6 +122,15 @@ describe('GigDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
   })
 
+  it('uses the gig title style, not the page title style', async () => {
+    gigService.getById.mockResolvedValue(gig)
+
+    renderWithRoute('g101')
+    const title = await screen.findByRole('heading', { level: 1, name: gig.title })
+    expect(title).toHaveClass('gig-page-title')
+    expect(title).not.toHaveClass('page-title')
+  })
+
   it('shows a not found message for an unknown gig id', async () => {
     gigService.getById.mockRejectedValue(new Error('Cannot find unknown-id in gigDB'))
     renderWithRoute('unknown-id')

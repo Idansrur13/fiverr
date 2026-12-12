@@ -62,6 +62,14 @@ describe('WishlistPage', () => {
     expect(queryGigsSpy).toHaveBeenCalled()
   })
 
+  it('uses the shared page title style', async () => {
+    renderPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'My Wishlist' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('renders an empty state', async () => {
     renderPage()
 

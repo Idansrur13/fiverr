@@ -155,9 +155,9 @@ describe('SellerProfilePage', () => {
   it('shows a not found message for an unknown user', async () => {
     renderProfile('no-such-user')
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Seller not found' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Seller not found' })).toHaveClass(
+      'page-title',
+    )
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
   })
 

@@ -23,8 +23,6 @@
 }
 
 .order-details-header h1 {
-  font-size: var(--fs-xl);
-  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -428,10 +426,6 @@
     align-items: flex-start;
     flex-direction: column;
     gap: var(--space-sm);
-  }
-
-  .order-details-header h1 {
-    font-size: var(--fs-lg);
   }
 
   .order-timeline {
