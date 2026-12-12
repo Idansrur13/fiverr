@@ -16,11 +16,11 @@ import { ReviewList } from '../cmps/ReviewList'
 import { ReviewStats } from '../cmps/ReviewStats'
 import { ComparePackages } from '../cmps/ComparePackages'
 import { RelatedGigs } from '../cmps/RelatedGigs'
-import { reviewService } from '../services/review.service'
 import { recentlyViewedService } from '../services/recently-viewed.service'
 import { categoryService } from '../services/category.service'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const REVIEW_SORT_OPTIONS = ['relevant', 'recent']
 
 export function GigDetailsPage() {
   const { gigId } = useParams()
@@ -28,11 +28,6 @@ export function GigDetailsPage() {
   const gig = useSelector((state) => state.gigModule.gig)
   const userId = useSelector((state) => state.userModule.user?.id)
   const [loadedGigId, setLoadedGigId] = useState(null)
-  const [serverReviewState, setServerReviewState] = useState({
-    gigId: null,
-    reviews: [],
-    error: '',
-  })
   const orderCardRef = useRef(null)
 
   useEffect(() => {
@@ -48,31 +43,6 @@ export function GigDetailsPage() {
     return () => {
       isCancelled = true
       store.dispatch({ type: SET_GIG, gig: null })
-    }
-  }, [gigId])
-
-  useEffect(() => {
-    let isCancelled = false
-
-    if (!UUID_REGEX.test(gigId)) return
-
-    reviewService
-      .getByGig(gigId)
-      .then((reviews) => {
-        if (!isCancelled) setServerReviewState({ gigId, reviews, error: '' })
-      })
-      .catch(() => {
-        if (!isCancelled) {
-          setServerReviewState({
-            gigId,
-            reviews: [],
-            error: 'Could not load the latest reviews.',
-          })
-        }
-      })
-
-    return () => {
-      isCancelled = true
     }
   }, [gigId])
 
@@ -93,12 +63,6 @@ export function GigDetailsPage() {
   )
   const demoReviews = demoGigs.find((demoGig) => demoGig.id === gigId)?.reviews
   const localReviews = Array.isArray(gig.reviews) ? gig.reviews : demoReviews || []
-  const serverReviews = serverReviewState.gigId === gigId ? serverReviewState.reviews : []
-  const localReviewIds = new Set(localReviews.map((review) => review.id))
-  const reviews = [
-    ...localReviews,
-    ...serverReviews.filter((review) => !localReviewIds.has(review.id)),
-  ]
   const rating = gig.rating ?? 0
   const reviewsCount = gig.reviewsCount ?? 0
 
@@ -156,18 +120,8 @@ export function GigDetailsPage() {
 
         <section id="gig-reviews" className="gig-reviews" aria-labelledby="gig-reviews-title">
           <h2 id="gig-reviews-title">Reviews</h2>
-          {serverReviewState.gigId === gigId && serverReviewState.error && (
-            <p className="gig-reviews-error" role="alert">
-              {serverReviewState.error}
-            </p>
-          )}
-          <ReviewStats
-            reviews={reviews}
-            rating={gig.rating}
-            total={gig.reviewsCount}
-            counts={gig.starCounts}
-          />
-          <ReviewList reviews={reviews} />
+          {/* key: a new gig starts with the default sort and no star filter */}
+          <GigReviews key={gigId} gig={gig} localReviews={localReviews} />
         </section>
         <RelatedGigs gig={gig} />
       </div>
@@ -181,5 +135,53 @@ export function GigDetailsPage() {
         />
       </aside>
     </section>
+  )
+}
+
+function sortLocalReviews(reviews, sort) {
+  const sortedReviews = [...reviews]
+  return sortedReviews.sort((a, b) => {
+    const dateDifference =
+      new Date(b.createdAt || b.date || 0).getTime() -
+      new Date(a.createdAt || a.date || 0).getTime()
+    if (sort === 'recent') return dateDifference
+    const textLengthDifference = (b.txt || b.text || '').length - (a.txt || a.text || '').length
+    return textLengthDifference || dateDifference
+  })
+}
+
+function GigReviews({ gig, localReviews }) {
+  const [reviewSort, setReviewSort] = useState('relevant')
+  const [selectedRating, setSelectedRating] = useState(null)
+  const isServerGig = UUID_REGEX.test(gig.id)
+  const displayedLocalReviews = isServerGig
+    ? []
+    : sortLocalReviews(
+        localReviews.filter(
+          (review) => selectedRating == null || Number(review.rating) === selectedRating,
+        ),
+        reviewSort,
+      )
+
+  return (
+    <>
+      <ReviewStats
+        reviews={localReviews}
+        rating={gig.rating}
+        total={gig.reviewsCount}
+        counts={gig.starCounts}
+        selectedRating={selectedRating}
+        onRatingChange={setSelectedRating}
+      />
+      <ReviewList
+        gigId={isServerGig ? gig.id : undefined}
+        reviews={displayedLocalReviews}
+        sort={reviewSort}
+        onSortChange={(sort) => {
+          if (REVIEW_SORT_OPTIONS.includes(sort)) setReviewSort(sort)
+        }}
+        rating={selectedRating}
+      />
+    </>
   )
 }
