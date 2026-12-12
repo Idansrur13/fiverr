@@ -23,7 +23,7 @@ export default createHandler({
       where: { gigId },
       include: { reviewer: { select: REVIEWER_SELECT } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: getLimit(getQueryValue(req.query.limit)),
+      take: getReviewsLimit(getQueryValue(req.query.limit)),
     })
 
     return res.status(200).json(reviews.map(toReviewResponse))
@@ -105,7 +105,7 @@ function getQueryValue(value) {
   return Array.isArray(value) ? value[0] : value
 }
 
-function getLimit(value) {
+export function getReviewsLimit(value) {
   const limit = Number(value)
   if (!Number.isInteger(limit) || limit < 1) return DEFAULT_REVIEWS_LIMIT
   return Math.min(limit, MAX_REVIEWS_LIMIT)

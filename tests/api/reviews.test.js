@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import reviewsHandler from '../../api/reviews.js'
+import reviewsHandler, { getReviewsLimit } from '../../api/reviews.js'
 import orderHandler from '../../api/orders/[id].js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
@@ -189,15 +189,9 @@ describe('GET /api/reviews', () => {
     expect(res.body.map((review) => review.id)).toEqual(allReviews.slice(0, 2).map(({ id }) => id))
   })
 
-  it('caps the limit at 100 and falls back to 50 for an invalid limit', async () => {
-    const gigId = toUuid('g101')
-    const findMany = vi.spyOn(prisma.review, 'findMany')
-
-    await getReviews({ gigId, limit: '5000' })
-    await getReviews({ gigId, limit: 'abc' })
-    await getReviews({ gigId })
-
-    expect(findMany.mock.calls.map(([args]) => args.take)).toEqual([100, 50, 50])
-    findMany.mockRestore()
+  it('caps the limit at 100 and falls back to 50 for an invalid limit', () => {
+    expect(['5000', '100', '20', 'abc', '0', '-3', '2.5', undefined].map(getReviewsLimit)).toEqual([
+      100, 100, 20, 50, 50, 50, 50, 50,
+    ])
   })
 })
