@@ -59,6 +59,12 @@ describe('GigPreview', () => {
     expect(screen.getByText('(124)')).toBeInTheDocument()
   })
 
+  it('shows 1k+ for a gig with more than 1,000 reviews', () => {
+    renderPreview({ ...gig, reviews: undefined, rating: 4.9, reviewsCount: 1505 })
+
+    expect(screen.getByText('(1k+)')).toBeInTheDocument()
+  })
+
   it('hides the rating when the gig has no reviews', () => {
     renderPreview({ ...gig, rating: null, reviewsCount: 0 })
     expect(screen.queryByText(/\(\d+\)/)).not.toBeInTheDocument()

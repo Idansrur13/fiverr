@@ -4,7 +4,7 @@ import { calcOrderTotal, roundToCents } from '../shared/pricing.service.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
-const PACKAGE_TIERS = [
+export const PACKAGE_TIERS = [
   {
     tier: 'BASIC',
     title: 'Basic',
