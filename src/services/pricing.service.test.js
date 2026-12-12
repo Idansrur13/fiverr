@@ -19,6 +19,19 @@ describe('pricingService', () => {
     ).toEqual({ price: 235, serviceFee: 12.93, total: 247.93, daysToMake: 6 })
   })
 
+  it('calcOrderTotal multiplies a gig price by the quantity and adds extras when there is no package', () => {
+    expect(calcOrderTotal(45, 2, [{ price: 25 }])).toEqual({
+      price: 115,
+      serviceFee: 6.33,
+      total: 121.33,
+    })
+  })
+
+  it('calcOrderTotal treats a missing or invalid quantity as 1', () => {
+    expect(calcOrderTotal(100, 0)).toEqual({ price: 100, serviceFee: 5.5, total: 105.5 })
+    expect(calcOrderTotal(100, 'abc')).toEqual({ price: 100, serviceFee: 5.5, total: 105.5 })
+  })
+
   it('roundToCents rounds half cents up', () => {
     expect(roundToCents(1.005)).toBe(1.01)
     expect(roundToCents('2.5')).toBe(2.5)
