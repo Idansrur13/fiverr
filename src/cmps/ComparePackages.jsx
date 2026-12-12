@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 const TIER_LABELS = {
   BASIC: 'Basic',
@@ -23,7 +24,7 @@ export function ComparePackages({ packages = [], selectedIdx = 0, onSelect }) {
               </th>
               {packages.map((pkg) => (
                 <th key={pkg.id || pkg.tier} scope="col">
-                  <span className="compare-packages-price">${pkg.price}</span>
+                  <span className="compare-packages-price">{formatPrice(pkg.price)}</span>
                   <span className="compare-packages-name">
                     {TIER_LABELS[pkg.tier] || pkg.title || pkg.tier}
                   </span>
@@ -69,7 +70,7 @@ export function ComparePackages({ packages = [], selectedIdx = 0, onSelect }) {
                 const packageName = TIER_LABELS[pkg.tier] || pkg.title || pkg.tier
                 return (
                   <td key={pkg.id || pkg.tier}>
-                    <span className="compare-packages-total-price">${pkg.price}</span>
+                    <span className="compare-packages-total-price">{formatPrice(pkg.price)}</span>
                     <button
                       type="button"
                       aria-label={`Select ${packageName}`}

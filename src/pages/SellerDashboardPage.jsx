@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StatCard } from '../cmps/StatCard'
 import { sellerService } from '../services/seller.service'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 const STATUS_LABELS = {
   PENDING: 'Pending',
@@ -11,7 +12,6 @@ const STATUS_LABELS = {
   CANCELLED: 'Cancelled',
 }
 
-const priceFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const dateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
 export function SellerDashboardPage() {
@@ -50,12 +50,12 @@ export function SellerDashboardPage() {
           <ul className="stat-cards" aria-label="Business summary">
             <StatCard
               label="Net income"
-              value={priceFormatter.format(stats.netIncome)}
+              value={formatPrice(stats.netIncome)}
               note="From completed orders"
             />
             <StatCard
               label="Expected income"
-              value={priceFormatter.format(stats.expectedIncome)}
+              value={formatPrice(stats.expectedIncome)}
               note="From orders in progress and delivered"
             />
             <StatCard label="Active orders" value={stats.activeOrders} />
@@ -91,7 +91,7 @@ export function SellerDashboardPage() {
                     <span className={`latest-order-status status-${order.status.toLowerCase()}`}>
                       {STATUS_LABELS[order.status]}
                     </span>
-                    <span className="latest-order-price">{priceFormatter.format(order.price)}</span>
+                    <span className="latest-order-price">{formatPrice(order.price)}</span>
                   </li>
                 ))}
               </ul>

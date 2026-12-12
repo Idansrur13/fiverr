@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { GigActionsMenu } from './GigActionsMenu'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 export function SellerGigTable({ gigs, onSetStatus, onRemoveGig }) {
   return (
@@ -37,7 +38,7 @@ export function SellerGigTable({ gigs, onSetStatus, onRemoveGig }) {
               </div>
             </td>
             <td className="num-col" data-label="Price">
-              {gig.price === null || gig.price === undefined ? '—' : `$${gig.price}`}
+              {formatPrice(gig.price)}
             </td>
             <td className="num-col" data-label="Orders">
               {gig.ordersCount || 0}
