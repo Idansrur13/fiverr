@@ -46,8 +46,8 @@ describe('RootCmp', () => {
     ['/orders', 'My Orders'],
     ['/seller/dashboard', 'Dashboard'],
     ['/seller/gigs/new', 'Create a new gig'],
-  ])('renders the protected page at %s for a logged in user', (path, heading) => {
-    store.dispatch({ type: SET_USER, user: loggedinUser })
+  ])('renders the protected page at %s for a logged in seller', (path, heading) => {
+    store.dispatch({ type: SET_USER, user: { ...loggedinUser, isSeller: true } })
     renderAt(path)
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
   })
@@ -72,6 +72,22 @@ describe('RootCmp', () => {
     expect(protectedPaths).not.toContain('/')
     expect(protectedPaths).not.toContain('/explore')
     expect(protectedPaths).not.toContain('/gig/:gigId')
+  })
+
+  it('sends a user who is not a seller from a seller page to /start_selling', () => {
+    store.dispatch({ type: SET_USER, user: { ...loggedinUser, isSeller: false } })
+    renderAt('/seller/gigs/new')
+    expect(screen.queryByRole('heading', { name: 'Create a new gig' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Work your way' })).toBeInTheDocument()
+  })
+
+  it('marks every seller page as seller only', () => {
+    routes
+      .filter((route) => route.path.startsWith('/seller/'))
+      .forEach((route) => expect(route.isSellerOnly).toBe(true))
+    const startSellingRoute = routes.find((route) => route.path === '/start_selling')
+    expect(startSellingRoute).toMatchObject({ isProtected: true })
+    expect(startSellingRoute.isSellerOnly).toBeUndefined()
   })
 
   it('renders the gig details page at /gig/123', () => {

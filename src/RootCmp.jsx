@@ -27,7 +27,7 @@ export function RootCmp() {
               path={route.path}
               element={
                 route.isProtected ? (
-                  <ProtectedRoute>
+                  <ProtectedRoute isSellerOnly={route.isSellerOnly}>
                     <route.component />
                   </ProtectedRoute>
                 ) : (
