@@ -112,7 +112,7 @@ export function CheckoutPage() {
   return (
     <section className="checkout-page">
       <header className="checkout-page-header">
-        <h1>Checkout</h1>
+        <h1 className="page-title">Checkout</h1>
         <p>Review your order and choose a demo payment method.</p>
       </header>
 

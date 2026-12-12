@@ -6,6 +6,10 @@
   background-color: var(--clr-bg);
 }
 
+.app-header:not(.with-categories) {
+  box-shadow: inset 0 -1px 0 var(--clr-divider);
+}
+
 .app-header .header-content {
   display: flex;
   align-items: center;

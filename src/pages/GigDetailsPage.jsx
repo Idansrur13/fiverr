@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Home } from 'lucide-react'
@@ -11,36 +11,23 @@ import { GigGallery } from '../cmps/GigGallery'
 import { SellerOverview } from '../cmps/SellerOverview'
 import { AboutSeller } from '../cmps/AboutSeller'
 import { OrderCard } from '../cmps/OrderCard'
-import { WishlistButton } from '../cmps/WishlistButton'
+import { GigSaveShare } from '../cmps/GigSaveShare'
 import { ReviewList } from '../cmps/ReviewList'
 import { ReviewStats } from '../cmps/ReviewStats'
-import { ReviewsSort } from '../cmps/ReviewsSort'
 import { ComparePackages } from '../cmps/ComparePackages'
 import { RelatedGigs } from '../cmps/RelatedGigs'
-import { reviewService } from '../services/review.service'
+import { recentlyViewedService } from '../services/recently-viewed.service'
+import { categoryService } from '../services/category.service'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const REVIEW_SORT_OPTIONS = ['relevant', 'recent']
-
-function formatCategoryName(slug) {
-  return slug
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-}
 
 export function GigDetailsPage() {
   const { gigId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const gig = useSelector((state) => state.gigModule.gig)
+  const userId = useSelector((state) => state.userModule.user?.id)
   const [loadedGigId, setLoadedGigId] = useState(null)
-  const [reviewSort, setReviewSort] = useState('relevant')
-  const [selectedRating, setSelectedRating] = useState(null)
-  const [serverReviewSummary, setServerReviewSummary] = useState({
-    gigId: null,
-    reviews: [],
-    total: 0,
-  })
   const orderCardRef = useRef(null)
 
   useEffect(() => {
@@ -59,10 +46,10 @@ export function GigDetailsPage() {
     }
   }, [gigId])
 
-  const handleReviewsChange = useCallback(
-    ({ reviews, total }) => setServerReviewSummary({ gigId, reviews, total }),
-    [gigId],
-  )
+  // A gig a logged in user opens goes to the home page's "Recently viewed" (#148)
+  useEffect(() => {
+    if (userId && gig?.id === gigId) recentlyViewedService.add(userId, gig)
+  }, [userId, gig, gigId])
 
   if (loadedGigId !== gigId) return <div className="loader">Loading...</div>
   if (gig?.id !== gigId) return <div className="error-msg">Gig not found</div>
@@ -76,22 +63,8 @@ export function GigDetailsPage() {
   )
   const demoReviews = demoGigs.find((demoGig) => demoGig.id === gigId)?.reviews
   const localReviews = Array.isArray(gig.reviews) ? gig.reviews : demoReviews || []
-  const isServerGig = UUID_REGEX.test(gigId)
-  const displayedLocalReviews = sortLocalReviews(
-    localReviews.filter(
-      (review) => selectedRating == null || Number(review.rating) === selectedRating,
-    ),
-    reviewSort,
-  )
-  const reviewStatsReviews =
-    isServerGig && serverReviewSummary.gigId === gigId
-      ? serverReviewSummary.reviews
-      : localReviews
-  const reviewStatsTotal =
-    isServerGig && serverReviewSummary.gigId === gigId
-      ? serverReviewSummary.total
-      : localReviews.length
-  const { avg: rating, total: reviewsCount } = reviewService.getStats(localReviews)
+  const rating = gig.rating ?? 0
+  const reviewsCount = gig.reviewsCount ?? 0
 
   function selectPackage(tier) {
     const nextParams = new URLSearchParams(searchParams)
@@ -107,27 +80,35 @@ export function GigDetailsPage() {
   return (
     <section className="gig-details-page">
       <div className="gig-details-main">
-        {category && (
-          <nav className="gig-breadcrumbs" aria-label="Breadcrumb">
-            <Link to="/" aria-label="Home">
-              <Home size={16} />
-            </Link>
-            <span className="separator"> / </span>
-            <Link to={`/explore?category=${category}`}>{formatCategoryName(category)}</Link>
-          </nav>
-        )}
-
-        <div className="gig-details-title-row">
-          <h1>{title}</h1>
-          <WishlistButton gigId={gig.id} />
+        <div className="gig-details-top">
+          {category && (
+            <nav className="gig-breadcrumbs" aria-label="Breadcrumb">
+              <Link to="/" aria-label="Home">
+                <Home size={16} />
+              </Link>
+              <span className="separator" aria-hidden="true">
+                /
+              </span>
+              <Link to={`/explore?category=${category}`}>
+                {categoryService.getCategoryName(category)}
+              </Link>
+            </nav>
+          )}
         </div>
-        <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
+
+        <div className="gig-overview">
+          <h1 className="gig-page-title">{title}</h1>
+          <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
+        </div>
+
         <GigGallery images={images} />
 
         <section className="gig-about">
           <h2>About this gig</h2>
           <p>{description}</p>
         </section>
+
+        <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
 
         {packages.length > 1 && (
           <ComparePackages
@@ -137,35 +118,15 @@ export function GigDetailsPage() {
           />
         )}
 
-        <AboutSeller owner={owner} rating={rating} reviewsCount={reviewsCount} />
-
         <section id="gig-reviews" className="gig-reviews" aria-labelledby="gig-reviews-title">
           <h2 id="gig-reviews-title">Reviews</h2>
-          <ReviewStats
-            reviews={reviewStatsReviews}
-            total={reviewStatsTotal}
-            selectedRating={selectedRating}
-            onRatingChange={setSelectedRating}
-          />
-          <div className="review-list-toolbar">
-            <ReviewsSort
-              sort={reviewSort}
-              onSortChange={(sort) => {
-                if (REVIEW_SORT_OPTIONS.includes(sort)) setReviewSort(sort)
-              }}
-            />
-          </div>
-          <ReviewList
-            gigId={isServerGig ? gigId : undefined}
-            reviews={displayedLocalReviews}
-            sort={reviewSort}
-            rating={selectedRating}
-            onReviewsChange={handleReviewsChange}
-          />
+          {/* key: a new gig starts with the default sort and no star filter */}
+          <GigReviews key={gigId} gig={gig} localReviews={localReviews} />
         </section>
         <RelatedGigs gig={gig} />
       </div>
       <aside className="gig-details-sidebar">
+        <GigSaveShare gig={gig} />
         <OrderCard
           gig={gig}
           cardRef={orderCardRef}
@@ -187,4 +148,40 @@ function sortLocalReviews(reviews, sort) {
     const textLengthDifference = (b.txt || b.text || '').length - (a.txt || a.text || '').length
     return textLengthDifference || dateDifference
   })
+}
+
+function GigReviews({ gig, localReviews }) {
+  const [reviewSort, setReviewSort] = useState('relevant')
+  const [selectedRating, setSelectedRating] = useState(null)
+  const isServerGig = UUID_REGEX.test(gig.id)
+  const displayedLocalReviews = isServerGig
+    ? []
+    : sortLocalReviews(
+        localReviews.filter(
+          (review) => selectedRating == null || Number(review.rating) === selectedRating,
+        ),
+        reviewSort,
+      )
+
+  return (
+    <>
+      <ReviewStats
+        reviews={localReviews}
+        rating={gig.rating}
+        total={gig.reviewsCount}
+        counts={gig.starCounts}
+        selectedRating={selectedRating}
+        onRatingChange={setSelectedRating}
+      />
+      <ReviewList
+        gigId={isServerGig ? gig.id : undefined}
+        reviews={displayedLocalReviews}
+        sort={reviewSort}
+        onSortChange={(sort) => {
+          if (REVIEW_SORT_OPTIONS.includes(sort)) setReviewSort(sort)
+        }}
+        rating={selectedRating}
+      />
+    </>
+  )
 }

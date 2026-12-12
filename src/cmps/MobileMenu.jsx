@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { categoryService } from '../services/category.service'
-import { utilService } from '../services/util.service'
 
 const CATEGORIES = categoryService.getCategories()
 // The same width where the header shows ☰ (app-header.css)
@@ -112,6 +111,17 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
                     Wishlist
                   </Link>
                 </li>
+                {/* On mobile the header's icons row is hidden, so its links are here */}
+                <li>
+                  <Link to="/inbox" onClick={() => onClose()}>
+                    Messages
+                  </Link>
+                </li>
+                {/* Like the bell's panel on desktop; Soli fills it with order updates in #156 */}
+                <li className="mobile-menu-notifications">
+                  <span>Notifications</span>
+                  <span className="mobile-menu-note">No notifications yet</span>
+                </li>
               </>
             )}
           </ul>
@@ -119,7 +129,7 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
           <ul className="mobile-menu-links">
             {CATEGORIES.map(({ name, slug }) => (
               <li key={slug}>
-                <Link to={utilService.getExploreUrl({ category: slug })} onClick={() => onClose()}>
+                <Link to={categoryService.getCategoryUrl(slug)} onClick={() => onClose()}>
                   {name}
                 </Link>
               </li>

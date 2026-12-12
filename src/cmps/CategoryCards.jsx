@@ -10,9 +10,7 @@ import {
   PenTool,
   Sparkles,
 } from 'lucide-react'
-import { setFilterBy } from '../store/gig.actions'
 import { categoryService } from '../services/category.service'
-import { utilService } from '../services/util.service'
 
 // The icons are UI, so they live here and category.service stays data only
 const CATEGORY_ICONS = {
@@ -31,10 +29,9 @@ const CATEGORIES = categoryService.getCategories()
 export function CategoryCards() {
   const navigate = useNavigate()
 
+  // A main category opens its landing page, like fiverr.com (#147)
   function onCardClick(slug) {
-    setFilterBy({ category: slug, txt: '' })
-    // The filter goes in the URL, which is what Explore reads (#28)
-    navigate(utilService.getExploreUrl({ category: slug }))
+    navigate(categoryService.getCategoryUrl(slug))
   }
 
   return (

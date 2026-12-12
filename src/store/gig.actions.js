@@ -7,6 +7,7 @@ import {
   SET_GIG,
   SET_GIGS,
   SET_GIGS_PAGE,
+  SET_GIGS_LOADING,
   UPDATE_GIG,
 } from './gig.reducer'
 
@@ -24,9 +25,17 @@ export async function loadGigs(filterBy = store.getState().gigModule.filterBy) {
 // write `gigs`, so the latest request of either one wins.
 export async function loadGigsPage(filterBy) {
   const requestId = ++lastLoadGigsRequestId
-  const gigsPage = await gigService.queryPage(filterBy)
-  if (requestId === lastLoadGigsRequestId) store.dispatch({ type: SET_GIGS_PAGE, gigsPage })
-  return gigsPage
+  store.dispatch({ type: SET_GIGS_LOADING, isLoading: true })
+  try {
+    const gigsPage = await gigService.queryPage(filterBy)
+    if (requestId === lastLoadGigsRequestId) store.dispatch({ type: SET_GIGS_PAGE, gigsPage })
+    return gigsPage
+  } catch (err) {
+    if (requestId === lastLoadGigsRequestId) {
+      store.dispatch({ type: SET_GIGS_LOADING, isLoading: false })
+    }
+    throw err
+  }
 }
 
 export async function loadSellerGigs(filterBy) {

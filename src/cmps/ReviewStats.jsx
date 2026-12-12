@@ -8,14 +8,20 @@ const RATING_BREAKDOWN_FIELDS = [
   ['value', 'Value of delivery'],
 ]
 
+// The stats come from the whole gig (rating, total and counts from the API, #196), so they do not
+// change with the loaded reviews page or the selected star filter.
 export function ReviewStats({
   reviews = [],
-  total: totalOverride,
+  rating,
+  total: reviewsCount,
+  counts: starCounts,
   selectedRating = null,
   onRatingChange,
 }) {
-  const { avg, total: reviewTotal, counts } = reviewService.getStats(reviews)
-  const total = totalOverride ?? reviewTotal
+  const stats = reviewService.getStats(reviews)
+  const avg = rating ?? stats.avg
+  const total = reviewsCount ?? stats.total
+  const counts = starCounts ?? stats.counts
   const breakdown = getRatingBreakdown(reviews)
   const filledStars = Math.min(5, Math.max(0, Math.round(avg)))
 

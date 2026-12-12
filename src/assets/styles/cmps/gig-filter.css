@@ -1,8 +1,8 @@
+/* fiverr.com's filter buttons and panels (#93) */
 .gig-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-block-end: var(--space-md);
+  gap: 12px;
 }
 
 .gig-filter-item {
@@ -12,22 +12,35 @@
 .gig-filter-btn {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--clr-border);
+  gap: var(--space-sm);
+  height: 48px;
+  padding: 10px 20px;
+  border: 1px solid var(--clr-divider);
   border-radius: var(--radius-md);
+  background-color: var(--clr-bg);
+  font-size: var(--fs-md);
+  line-height: 26px;
   font-weight: 600;
   color: var(--clr-text-dark);
 }
 
-.gig-filter-btn:hover,
-.gig-filter-btn[aria-expanded='true'] {
-  border-color: var(--clr-text-dark);
+.gig-filter-btn svg {
+  transition: transform 0.2s;
 }
 
+/* Open: a light grey background, like hover (not a dark border) */
+.gig-filter-btn:hover,
+.gig-filter-btn[aria-expanded='true'] {
+  background-color: var(--clr-bg-hover);
+}
+
+.gig-filter-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* A filter that's applied */
 .gig-filter-btn.active {
   border-color: var(--clr-text-dark);
-  background-color: var(--clr-bg-light);
 }
 
 .gig-filter-backdrop {
@@ -39,67 +52,113 @@
   top: calc(100% + var(--space-sm));
   left: 0;
   z-index: 10;
-  width: 300px;
-  padding: var(--space-lg);
-  border: 1px solid var(--clr-border);
+  width: 320px;
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border: 1px solid var(--clr-divider);
   border-radius: var(--radius-md);
   background-color: var(--clr-bg);
   box-shadow: var(--shadow-card);
 }
 
-.filter-panel-title {
-  margin-block-end: var(--space-md);
-  font-size: var(--fs-md);
-}
-
 .filter-panel-form {
   display: flex;
   flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.filter-panel-options {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-md);
-}
-
-.budget-filter-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
-}
-
-.budget-filter-fields label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.budget-filter-fields input {
-  width: 100%;
-  padding: var(--space-sm);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-sm);
-}
-
-.delivery-filter-options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
   border: none;
 }
 
-.delivery-filter-options label {
+/* A styled radio: a 22px circle with a dark dot when checked */
+.filter-radio {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 12px;
   cursor: pointer;
 }
 
-.delivery-filter-options input {
-  accent-color: var(--clr-text-dark);
+.filter-radio input {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--clr-border-radio);
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
 }
 
-.filter-panel-error {
+.filter-radio input::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--clr-text-dark);
+  transform: scale(0);
+  transition: transform 0.1s;
+}
+
+.filter-radio input:checked {
+  border-color: var(--clr-text-dark);
+}
+
+.filter-radio input:checked::before {
+  transform: scale(1);
+}
+
+.filter-radio input:focus-visible {
+  outline: 2px solid var(--clr-text-dark);
+  outline-offset: 2px;
+}
+
+.filter-radio-label {
   font-size: var(--fs-sm);
-  color: var(--clr-error);
+  font-weight: 600;
+  color: var(--clr-text);
+}
+
+.filter-radio-hint {
+  font-size: var(--fs-sm);
+  color: var(--clr-text-light);
+}
+
+.budget-filter-up-to {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-inline-start: 34px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--clr-text);
+}
+
+.budget-filter-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 12px;
+  border: 1px solid var(--clr-border-input);
+  border-radius: var(--radius-md);
+  color: var(--clr-text-light);
+}
+
+.budget-filter-input:focus-within {
+  border-color: var(--clr-text-dark);
+}
+
+.budget-filter-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-size: var(--fs-md);
+  color: var(--clr-text-dark);
 }
 
 .filter-panel-actions {
@@ -107,19 +166,25 @@
   justify-content: space-between;
   align-items: center;
   padding-block-start: var(--space-md);
-  border-top: 1px solid var(--clr-border);
+  border-top: 1px solid var(--clr-divider);
 }
 
 .filter-panel-clear {
+  font-size: var(--fs-md);
   font-weight: 600;
+  color: var(--clr-text-muted);
+}
+
+.filter-panel-clear:hover {
   color: var(--clr-text-dark);
 }
 
 .filter-panel-apply {
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
   background-color: var(--clr-text-dark);
   color: var(--clr-bg);
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 
@@ -148,4 +213,40 @@
     border: none;
     border-radius: calc(var(--radius-md) * 2) calc(var(--radius-md) * 2) 0 0;
   }
+}
+
+/* Seller details (#144): checkboxes, the section titles and "+ N more" */
+.filter-radio input[type='checkbox'] {
+  border-radius: var(--radius-sm);
+}
+
+.filter-radio input[type='checkbox']::before {
+  border-radius: 2px;
+}
+
+.filter-panel-options legend {
+  margin-block-end: var(--space-sm);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.seller-details-filter {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+
+/* A long panel scrolls, and Clear all / Apply stay at its bottom */
+.seller-details-filter .filter-panel-actions {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--clr-bg);
+}
+
+.filter-panel-more {
+  align-self: flex-start;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  text-decoration: underline;
 }

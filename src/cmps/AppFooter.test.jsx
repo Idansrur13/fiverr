@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useLocation, useParams } from 'react-router-dom'
 import { AppFooter } from './AppFooter'
 
 const CATEGORY_NAMES = [
@@ -14,6 +14,10 @@ const CATEGORY_NAMES = [
   'Business',
   'AI Services',
 ]
+
+function CategoryStub() {
+  return <h1>Category page {useParams().slug}</h1>
+}
 
 function ExploreStub() {
   return <h1>Explore page {useLocation().search}</h1>
@@ -31,6 +35,7 @@ function renderFooter({ isMobile = false } = {}) {
       <Routes>
         <Route path="/" element={<h1>Home page</h1>} />
         <Route path="/explore" element={<ExploreStub />} />
+        <Route path="/categories/:slug" element={<CategoryStub />} />
       </Routes>
       <AppFooter />
     </MemoryRouter>,
@@ -87,15 +92,13 @@ describe('AppFooter', () => {
     expect(screen.getByRole('button', { name: '$ USD' })).toBeInTheDocument()
   })
 
-  it('navigates to explore filtered by category', async () => {
+  it('navigates to the category page', async () => {
     const user = userEvent.setup()
     renderFooter()
 
     await user.click(screen.getByRole('link', { name: 'Music & Audio' }))
 
-    expect(
-      screen.getByRole('heading', { name: 'Explore page ?category=music-audio' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Category page music-audio' })).toBeInTheDocument()
   })
 
   it('toggles a column on mobile', async () => {

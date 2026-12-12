@@ -61,6 +61,9 @@ describe('ProtectedRoute', () => {
 
     expect(screen.getByRole('dialog', { name: 'Sign in to your account' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'My Orders' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in to continue' })).toHaveClass(
+      'page-title',
+    )
   })
 
   it('shows the page after signing in from the modal', async () => {

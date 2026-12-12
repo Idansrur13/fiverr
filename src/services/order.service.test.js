@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { httpService } from './http.service'
 import { getNextStatuses, isValidStatusTransition, orderService } from './order.service'
 import { storageService } from './storage.service'
 
@@ -177,5 +178,71 @@ describe('orderService', () => {
       'Cannot change order status from PENDING to COMPLETED',
     )
     await expect(storageService.get('orderDB', savedOrder.id)).resolves.toEqual(savedOrder)
+  })
+
+  describe('with database ids', () => {
+    const dbBuyerId = '11111111-1111-4111-8111-111111111111'
+    const dbGig = { ...gig, id: '22222222-2222-4222-8222-222222222222' }
+    const dbPkg = { ...pkg, id: '33333333-3333-4333-8333-333333333333' }
+    const dbOrderId = '44444444-4444-4444-8444-444444444444'
+
+    it('lists the orders from the api together with the local orders of the user', async () => {
+      const dbOrder = { id: dbOrderId, buyerId: dbBuyerId, status: 'COMPLETED', createdAt: 300 }
+      const get = vi.spyOn(httpService, 'get').mockResolvedValue({ orders: [dbOrder] })
+      const localOrder = await storageService.post('orderDB', {
+        buyerId: dbBuyerId,
+        status: 'PENDING',
+        createdAt: 100,
+      })
+
+      const orders = await orderService.query({ buyerId: dbBuyerId })
+      const pendingOrders = await orderService.query({ buyerId: dbBuyerId, status: 'PENDING' })
+
+      expect(get).toHaveBeenCalledWith('orders', { role: 'buyer' })
+      expect(orders.map((order) => order.id)).toEqual([dbOrderId, localOrder.id])
+      expect(orders.counts).toMatchObject({ PENDING: 1, COMPLETED: 1 })
+      expect(pendingOrders.map((order) => order.id)).toEqual([localOrder.id])
+    })
+
+    it('asks the api for the seller orders', async () => {
+      const get = vi.spyOn(httpService, 'get').mockResolvedValue({ orders: [] })
+
+      await orderService.query({ sellerId: dbBuyerId })
+
+      expect(get).toHaveBeenCalledWith('orders', { role: 'seller' })
+    })
+
+    it('does not call the api for a local user', async () => {
+      const get = vi.spyOn(httpService, 'get')
+
+      await orderService.query({ buyerId: buyer.id })
+
+      expect(get).not.toHaveBeenCalled()
+    })
+
+    it('creates an order of a database gig through the api with only the ids', async () => {
+      const created = { id: dbOrderId, status: 'PENDING' }
+      const post = vi.spyOn(httpService, 'post').mockResolvedValue(created)
+
+      await expect(orderService.add({ gig: dbGig, buyer, pkg: dbPkg })).resolves.toBe(created)
+      expect(post).toHaveBeenCalledWith('orders', { gigId: dbGig.id, packageId: dbPkg.id })
+      await expect(storageService.query('orderDB')).resolves.toEqual([])
+    })
+
+    it('gets a database order from the api', async () => {
+      const dbOrder = { id: dbOrderId, status: 'PENDING' }
+      const get = vi.spyOn(httpService, 'get').mockResolvedValue(dbOrder)
+
+      await expect(orderService.getById(dbOrderId)).resolves.toBe(dbOrder)
+      expect(get).toHaveBeenCalledWith(`orders/${dbOrderId}`)
+    })
+
+    it('updates the status of a database order through the api', async () => {
+      const updated = { id: dbOrderId, status: 'IN_PROGRESS' }
+      const patch = vi.spyOn(httpService, 'patch').mockResolvedValue(updated)
+
+      await expect(orderService.updateStatus(dbOrderId, 'IN_PROGRESS')).resolves.toBe(updated)
+      expect(patch).toHaveBeenCalledWith(`orders/${dbOrderId}/status`, { status: 'IN_PROGRESS' })
+    })
   })
 })

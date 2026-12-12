@@ -1,7 +1,24 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { httpService } from './http.service'
 import { reviewService } from './review.service'
 
 describe('reviewService', () => {
+  it('add sends the review of a database order to the api', async () => {
+    const orderId = '44444444-4444-4444-8444-444444444444'
+    const review = { id: 'review-1', orderId, rating: 5 }
+    const post = vi.spyOn(httpService, 'post').mockResolvedValue(review)
+
+    await expect(
+      reviewService.add({ orderId, rating: 5, text: 'Great work, thanks!' }),
+    ).resolves.toBe(review)
+    expect(post).toHaveBeenCalledWith('reviews', {
+      orderId,
+      rating: 5,
+      text: 'Great work, thanks!',
+    })
+    post.mockRestore()
+  })
+
   it('getStats returns the average rating rounded to 1 decimal', () => {
     const reviews = [{ rating: 5 }, { rating: 4 }, { rating: 4 }]
 
@@ -12,6 +29,23 @@ describe('reviewService', () => {
     const reviews = [{ rating: 5 }, { rating: 5 }, { rating: 4 }, { rating: 2 }, { rating: 1 }]
 
     expect(reviewService.getStats(reviews).counts).toEqual({ 5: 2, 4: 1, 3: 0, 2: 1, 1: 1 })
+  })
+
+  it('addRating adds the rating and the reviews count to a gig', () => {
+    const gig = { id: 'g1', reviews: [{ rating: 5 }, { rating: 4 }] }
+
+    expect(reviewService.addRating(gig)).toEqual({ ...gig, rating: 4.5, reviewsCount: 2 })
+    expect(reviewService.addRating({ id: 'g2' })).toEqual({
+      id: 'g2',
+      rating: null,
+      reviewsCount: 0,
+    })
+  })
+
+  it('addRating keeps the rating a gig already has', () => {
+    const gig = { id: 'g1', rating: 4.8, reviewsCount: 1200 }
+
+    expect(reviewService.addRating(gig)).toBe(gig)
   })
 
   it('getStats returns zeros for no reviews', () => {
