@@ -127,7 +127,7 @@ describe('GigDetailsPage', () => {
 
     renderWithRoute('g101')
     const title = await screen.findByRole('heading', { level: 1, name: gig.title })
-    expect(title).toHaveClass('gig-title')
+    expect(title).toHaveClass('gig-page-title')
     expect(title).not.toHaveClass('page-title')
   })
 

@@ -125,7 +125,7 @@ export function GigDetailsPage() {
         </div>
 
         <div className="gig-overview">
-          <h1 className="gig-title">{title}</h1>
+          <h1 className="gig-page-title">{title}</h1>
           <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
         </div>
 
