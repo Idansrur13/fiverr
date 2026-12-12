@@ -81,4 +81,21 @@ describe('WishlistPage', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText('Your wishlist is empty')).not.toBeInTheDocument()
   })
+
+  it('does not show the empty state while the wishlist loads', async () => {
+    act(() => {
+      store.dispatch({ type: SET_WISHLIST, gigIds: [], isLoaded: false })
+    })
+    vi.spyOn(wishlistService, 'queryGigs').mockResolvedValue(savedGigs)
+    renderPage()
+
+    expect(await screen.findByText('Loading…')).toBeInTheDocument()
+    expect(screen.queryByText('Your wishlist is empty')).not.toBeInTheDocument()
+
+    // The hearts' ids arrive
+    act(() => {
+      store.dispatch({ type: SET_WISHLIST, gigIds: savedGigs.map((gig) => gig.id) })
+    })
+    expect(await screen.findAllByRole('article')).toHaveLength(savedGigs.length)
+  })
 })

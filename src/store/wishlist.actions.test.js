@@ -86,4 +86,22 @@ describe('wishlist actions', () => {
     await expect(toggleWishlist('gig-1')).rejects.toThrow('Network Error')
     expect(store.getState().wishlistModule.gigIds).toEqual(['gig-1'])
   })
+
+  it('reverts only the gig that failed', async () => {
+    store.dispatch({ type: SET_USER, user: maya })
+    let failA
+    vi.spyOn(wishlistService, 'add').mockImplementation((gigId) =>
+      gigId === 'gig-a'
+        ? new Promise((resolve, reject) => (failA = () => reject(new Error('Network Error'))))
+        : Promise.resolve({ gigId }),
+    )
+
+    // A is slow and fails; B, clicked meanwhile, is saved
+    const savingA = toggleWishlist('gig-a')
+    await toggleWishlist('gig-b')
+    failA()
+    await expect(savingA).rejects.toThrow('Network Error')
+
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-b'])
+  })
 })

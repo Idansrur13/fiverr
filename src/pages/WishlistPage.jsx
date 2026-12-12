@@ -6,6 +6,7 @@ import { wishlistService } from '../services/wishlist.service'
 
 export function WishlistPage() {
   const gigIds = useSelector((storeState) => storeState.wishlistModule.gigIds)
+  const isWishlistLoaded = useSelector((storeState) => storeState.wishlistModule.isLoaded)
   const userId = useSelector((storeState) => storeState.userModule.user?.id)
   // status: 'loading' | 'ready' | 'error'
   const [result, setResult] = useState({ status: 'loading', gigs: [] })
@@ -33,12 +34,14 @@ export function WishlistPage() {
   const savedGigs = gigs.filter((gig) => gigIds.includes(gig.id))
 
   function renderContent() {
-    if (!gigIds.length) return <WishlistEmpty />
-    if (status === 'loading') return <p className="wishlist-page-status">Loading…</p>
     if (status === 'error') {
       return (
         <p className="wishlist-page-status error">Couldn't load your wishlist. Please try again.</p>
       )
+    }
+    // "Empty" only once both the page's gigs and the hearts' ids arrived (no flash on refresh)
+    if (status === 'loading' || !isWishlistLoaded) {
+      return <p className="wishlist-page-status">Loading…</p>
     }
     return savedGigs.length ? <GigList gigs={savedGigs} /> : <WishlistEmpty />
   }
