@@ -1,6 +1,7 @@
 .order-details-page {
   display: grid;
   gap: var(--space-lg);
+  width: 100%;
   max-width: 1280px;
   min-width: 0;
   margin-inline: auto;
