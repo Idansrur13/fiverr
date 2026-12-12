@@ -60,6 +60,14 @@ describe('OrderDetailsPage', () => {
     expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
   })
 
+  it('uses the shared page title style', async () => {
+    renderOrderDetails('/orders/order-123')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Logo design' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('renders the price breakdown with service fee and total', async () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()
@@ -285,7 +293,7 @@ describe('OrderDetailsPage', () => {
     })
   })
 
-  it('shows a revision message in the seller activity', async () => {
+  it('shows the revision request to the seller next to Deliver now', async () => {
     vi.spyOn(userService, 'getLoggedinUser').mockReturnValue({
       id: 'seller-1',
       fullname: 'Seller Name',
@@ -299,7 +307,11 @@ describe('OrderDetailsPage', () => {
     })
     renderOrderDetails()
 
-    expect(await screen.findByText(message)).toBeInTheDocument()
+    const note = await screen.findByRole('note')
+    expect(within(note).getByText('Revision requested')).toBeInTheDocument()
+    expect(within(note).getByText(message)).toBeInTheDocument()
+    expect(screen.getAllByText(message)).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Deliver now' })).toBeInTheDocument()
   })
 
   it('hides the countdown for a delivered order', async () => {

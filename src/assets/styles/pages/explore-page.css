@@ -2,15 +2,10 @@
 /* A category page title (and "Explore") */
 .explore-page h1 {
   margin-block-end: var(--space-lg);
-  font-size: var(--fs-xl);
-  line-height: 36px;
-  font-weight: 700;
-  color: var(--clr-text-dark);
 }
 
 /* "Results for <b>logo</b>": lighter, and only the search word is bold */
 .explore-page h1.explore-page-search-title {
-  font-size: 28px;
   font-weight: 400;
 }
 

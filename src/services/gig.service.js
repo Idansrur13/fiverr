@@ -1,5 +1,6 @@
 import { httpService } from './http.service'
 import { storageService } from './storage.service'
+import { reviewService } from './review.service'
 
 const STORAGE_KEY = 'gigDB'
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -18,6 +19,7 @@ const MAX_REVISIONS = 100
 export const gigService = {
   query,
   queryPage,
+  getSuggestions,
   getPriceRanges,
   getFilterOptions,
   querySellerGigs,
@@ -39,14 +41,16 @@ async function query(filterBy = {}) {
   const gigs = await storageService.query(STORAGE_KEY)
   const search = txt.trim().toLowerCase()
 
-  return gigs.filter(
-    (gig) =>
-      (!search || gig.title.toLowerCase().includes(search)) &&
-      (!category || gig.category === category) &&
-      (!minPrice || gig.price >= +minPrice) &&
-      (!maxPrice || gig.price <= +maxPrice) &&
-      (!daysToMake || gig.daysToMake <= +daysToMake),
-  )
+  return gigs
+    .filter(
+      (gig) =>
+        (!search || gig.title.toLowerCase().includes(search)) &&
+        (!category || gig.category === category) &&
+        (!minPrice || gig.price >= +minPrice) &&
+        (!maxPrice || gig.price <= +maxPrice) &&
+        (!daysToMake || gig.daysToMake <= +daysToMake),
+    )
+    .map(reviewService.addRating)
 }
 
 const EXPLORE_PARAMS = [
@@ -81,7 +85,7 @@ function getApiParams(filterBy, keys) {
 // comes from the local demo data, for the pages that aren't on the API yet.
 function getById(gigId) {
   if (UUID_REGEX.test(gigId)) return httpService.get(`gigs/${gigId}`)
-  return storageService.get(STORAGE_KEY, gigId)
+  return storageService.get(STORAGE_KEY, gigId).then(reviewService.addRating)
 }
 
 function querySellerGigs({ status } = {}) {
@@ -121,6 +125,11 @@ function getPriceRanges(filterBy = {}) {
 // The Seller details panel's languages and countries with their gig counts
 function getFilterOptions(filterBy = {}) {
   return httpService.get('gigs/filter-options', getApiParams(filterBy, ['txt', 'category']))
+}
+
+// What the search box suggests while typing (GET /api/gigs/suggestions)
+function getSuggestions(txt) {
+  return httpService.get('gigs/suggestions', { txt })
 }
 
 function getDefaultFilter() {

@@ -5,12 +5,14 @@ import {
   isValidStatusTransition,
 } from '../../shared/order-status.js'
 import { calcOrderTotal } from '../../shared/pricing.service.js'
+import { httpService } from './http.service'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
 
 export { getNextStatuses, isValidStatusTransition }
 
 const STORAGE_KEY = 'orderDB'
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export const orderService = {
   query,
@@ -21,16 +23,22 @@ export const orderService = {
 }
 
 async function query({ buyerId, sellerId, role, status } = {}) {
-  const orders = await storageService.query(STORAGE_KEY)
   const resolvedRole = role || (sellerId ? 'seller' : 'buyer')
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const userOrders = orders.filter((order) =>
-    resolvedRole === 'seller'
-      ? (order.sellerId || order.seller?.id) === userId
-      : (order.buyerId || order.buyer?.id) === userId,
-  )
+  const [localOrders, dbOrders] = await Promise.all([
+    storageService.query(STORAGE_KEY),
+    isDbId(userId) ? queryDbOrders(resolvedRole) : [],
+  ])
+  const userOrders = [
+    ...dbOrders,
+    ...localOrders.filter((order) =>
+      resolvedRole === 'seller'
+        ? (order.sellerId || order.seller?.id) === userId
+        : (order.buyerId || order.buyer?.id) === userId,
+    ),
+  ]
   const counts = getOrderCounts(userOrders)
   const filteredOrders = userOrders.filter((order) => {
     if (!status) return true
@@ -44,7 +52,16 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   return sortedOrders
 }
 
+async function queryDbOrders(role) {
+  const { orders } = await httpService.get('orders', { role })
+  return orders
+}
+
 async function add({ gig, buyer, pkg = null }) {
+  if (isDbId(gig.id) && isDbId(pkg?.id)) {
+    return httpService.post('orders', { gigId: gig.id, packageId: pkg.id })
+  }
+
   const now = Date.now()
   const orderPrice = Number((pkg || gig).price)
   const totals = calcOrderTotal(orderPrice)
@@ -74,16 +91,26 @@ async function add({ gig, buyer, pkg = null }) {
 }
 
 function getById(orderId) {
-  return storageService.get(STORAGE_KEY, orderId).then((order) => ({
+  if (isDbId(orderId)) return httpService.get(`orders/${orderId}`).then(normalizeOrder)
+  return storageService.get(STORAGE_KEY, orderId).then(normalizeOrder)
+}
+
+function normalizeOrder(order) {
+  return {
     ...order,
     deliveries: [...(order.deliveries || [])].sort(
       (first, second) => getTimestamp(second.createdAt) - getTimestamp(first.createdAt),
     ),
     revisionsUsed: order.revisionsUsed || 0,
-  }))
+  }
 }
 
 async function updateStatus(orderId, status, role, { message } = {}) {
+  if (isDbId(orderId)) {
+    const body = typeof message === 'string' ? { status, message } : { status }
+    return httpService.patch(`orders/${orderId}/status`, body).then(normalizeOrder)
+  }
+
   const order = await getById(orderId)
   const resolvedRole = role || getOrderRole(order)
   if (!isValidStatusTransition(order.status, status, resolvedRole)) {
@@ -120,6 +147,10 @@ async function updateStatus(orderId, status, role, { message } = {}) {
 }
 
 async function addDelivery(orderId, { message, files = [] }) {
+  if (isDbId(orderId)) {
+    return httpService.post(`orders/${orderId}/deliveries`, { message, files }).then(normalizeOrder)
+  }
+
   const order = await getById(orderId)
   if (getOrderRole(order) !== 'seller') throw new Error('Only the seller can deliver this order')
   if (order.status !== 'IN_PROGRESS') throw new Error('Only orders in progress can be delivered')
@@ -151,6 +182,10 @@ function getOrderRole(order) {
   if (userId && userId === (order.sellerId || order.seller?.id)) return 'seller'
   if (userId && userId === (order.buyerId || order.buyer?.id)) return 'buyer'
   return null
+}
+
+function isDbId(id) {
+  return typeof id === 'string' && UUID_REGEX.test(id)
 }
 
 function getTimestamp(value) {

@@ -9,6 +9,7 @@ import { ReviewForm } from '../cmps/ReviewForm'
 import { ReviewPreview } from '../cmps/ReviewPreview'
 import { orderService } from '../services/order.service'
 import { userService } from '../services/user.service'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 function getErrorMessage(error) {
   const status = error?.status || error?.response?.status
@@ -27,12 +28,6 @@ function getErrorMessage(error) {
 
 function getPartyId(order, role) {
   return order[`${role}Id`] || order[role]?.id
-}
-
-function formatCurrency(value) {
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) return '$0.00'
-  return `$${(Math.round((amount + Number.EPSILON) * 100) / 100).toFixed(2)}`
 }
 
 function formatDate(value) {
@@ -130,7 +125,7 @@ export function OrderDetailsPage() {
   if (!orderIdFromUrl) {
     return (
       <section className="order-details-page">
-        <h1>Order details</h1>
+        <h1 className="page-title">Order details</h1>
         <p className="order-details-error" role="alert">
           Order not found.
         </p>
@@ -152,7 +147,7 @@ export function OrderDetailsPage() {
   if (loadState.error) {
     return (
       <section className="order-details-page">
-        <h1>Order details</h1>
+        <h1 className="page-title">Order details</h1>
         <p className="order-details-error" role="alert">
           {loadState.error}
         </p>
@@ -222,7 +217,7 @@ export function OrderDetailsPage() {
       <header className="order-details-header">
         <div>
           <p className="order-details-eyebrow">Order details</p>
-          <h1>{order.gig?.title || 'Your order'}</h1>
+          <h1 className="page-title">{order.gig?.title || 'Your order'}</h1>
           <p className="order-details-number">Order #{order.id}</p>
         </div>
       </header>
@@ -250,9 +245,9 @@ export function OrderDetailsPage() {
                     <td>{itemName}</td>
                     <td>{quantity}</td>
                     <td>{deliveryDays}</td>
-                    <td>{formatCurrency(price)}</td>
-                    <td>{formatCurrency(serviceFee)}</td>
-                    <td>{formatCurrency(total)}</td>
+                    <td>{formatPrice(price, { withCents: true })}</td>
+                    <td>{formatPrice(serviceFee, { withCents: true })}</td>
+                    <td>{formatPrice(total, { withCents: true })}</td>
                   </tr>
                 </tbody>
               </table>
@@ -261,6 +256,12 @@ export function OrderDetailsPage() {
           <DeliveryList deliveries={deliveries} />
           {isSeller && order.status === 'IN_PROGRESS' && (
             <section className="order-details-card order-delivery-actions">
+              {order.revisionMessage && (
+                <div className="order-revision-request" role="note">
+                  <h2>Revision requested</h2>
+                  <p>{order.revisionMessage}</p>
+                </div>
+              )}
               {!isDeliveryFormOpen ? (
                 <button
                   type="button"
@@ -374,15 +375,15 @@ export function OrderDetailsPage() {
             </div>
             <div>
               <dt>Item</dt>
-              <dd>{formatCurrency(price)}</dd>
+              <dd>{formatPrice(price, { withCents: true })}</dd>
             </div>
             <div>
               <dt>Service fee</dt>
-              <dd>{formatCurrency(serviceFee)}</dd>
+              <dd>{formatPrice(serviceFee, { withCents: true })}</dd>
             </div>
             <div className="order-details-summary-total">
               <dt>Total</dt>
-              <dd>{formatCurrency(total)}</dd>
+              <dd>{formatPrice(total, { withCents: true })}</dd>
             </div>
           </dl>
           <DeliveryCountdown dueAt={order.dueAt} status={order.status} hasDelivery={hasDelivery} />

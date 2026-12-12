@@ -335,12 +335,7 @@ describe('/api/orders', () => {
       )
     } finally {
       updateManySpy.mockRestore()
-      Object.defineProperty(prisma.order, 'updateMany', {
-        configurable: true,
-        enumerable: true,
-        value: originalUpdateMany,
-        writable: true,
-      })
+      prisma.order.updateMany = originalUpdateMany
     }
   })
 

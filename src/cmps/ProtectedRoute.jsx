@@ -22,7 +22,7 @@ export function ProtectedRoute({ children }) {
 
   return (
     <section className="protected-route">
-      <h1>Sign in to continue</h1>
+      <h1 className="page-title">Sign in to continue</h1>
       <p>You need to be signed in to see this page.</p>
       <div className="protected-route-actions">
         <button

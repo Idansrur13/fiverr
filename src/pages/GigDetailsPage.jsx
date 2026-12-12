@@ -17,6 +17,7 @@ import { ReviewStats } from '../cmps/ReviewStats'
 import { ComparePackages } from '../cmps/ComparePackages'
 import { RelatedGigs } from '../cmps/RelatedGigs'
 import { reviewService } from '../services/review.service'
+import { recentlyViewedService } from '../services/recently-viewed.service'
 import { categoryService } from '../services/category.service'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -25,6 +26,7 @@ export function GigDetailsPage() {
   const { gigId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const gig = useSelector((state) => state.gigModule.gig)
+  const userId = useSelector((state) => state.userModule.user?.id)
   const [loadedGigId, setLoadedGigId] = useState(null)
   const [serverReviewState, setServerReviewState] = useState({
     gigId: null,
@@ -74,6 +76,11 @@ export function GigDetailsPage() {
     }
   }, [gigId])
 
+  // A gig a logged in user opens goes to the home page's "Recently viewed" (#148)
+  useEffect(() => {
+    if (userId && gig?.id === gigId) recentlyViewedService.add(userId, gig)
+  }, [userId, gig, gigId])
+
   if (loadedGigId !== gigId) return <div className="loader">Loading...</div>
   if (gig?.id !== gigId) return <div className="error-msg">Gig not found</div>
 
@@ -92,7 +99,8 @@ export function GigDetailsPage() {
     ...localReviews,
     ...serverReviews.filter((review) => !localReviewIds.has(review.id)),
   ]
-  const { avg: rating, total: reviewsCount } = reviewService.getStats(reviews)
+  const rating = gig.rating ?? 0
+  const reviewsCount = gig.reviewsCount ?? 0
 
   function selectPackage(tier) {
     const nextParams = new URLSearchParams(searchParams)
@@ -125,7 +133,7 @@ export function GigDetailsPage() {
         </div>
 
         <div className="gig-overview">
-          <h1>{title}</h1>
+          <h1 className="gig-page-title">{title}</h1>
           <SellerOverview owner={owner} rating={rating} reviewsCount={reviewsCount} />
         </div>
 
@@ -153,7 +161,12 @@ export function GigDetailsPage() {
               {serverReviewState.error}
             </p>
           )}
-          <ReviewStats reviews={reviews} />
+          <ReviewStats
+            reviews={reviews}
+            rating={gig.rating}
+            total={gig.reviewsCount}
+            counts={gig.starCounts}
+          />
           <ReviewList reviews={reviews} />
         </section>
         <RelatedGigs gig={gig} />

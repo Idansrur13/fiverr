@@ -113,6 +113,16 @@ describe('OrdersDropdown', () => {
     expect(screen.queryByText('I will write your blog posts')).not.toBeInTheDocument()
   })
 
+  it('shows a whole dollar total with cents and a thousands separator, like My Orders', async () => {
+    vi.spyOn(orderService, 'query').mockResolvedValue([{ ...storedOrders[0], total: 1200 }])
+    const user = renderDropdown()
+
+    await user.click(screen.getByRole('button', { name: 'Orders' }))
+
+    const logoOrder = await screen.findByRole('link', { name: /modern minimalist logo/ })
+    expect(within(logoOrder).getByText('$1,200.00')).toBeInTheDocument()
+  })
+
   it('renders an empty state when there are no orders', async () => {
     vi.spyOn(orderService, 'query').mockResolvedValue([])
     const user = renderDropdown()

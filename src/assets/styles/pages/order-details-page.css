@@ -1,6 +1,7 @@
 .order-details-page {
   display: grid;
   gap: var(--space-lg);
+  width: 100%;
   max-width: 1280px;
   min-width: 0;
   margin-inline: auto;
@@ -23,8 +24,6 @@
 }
 
 .order-details-header h1 {
-  font-size: var(--fs-xl);
-  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -286,6 +285,27 @@
   background-color: var(--clr-bg);
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-sm);
+}
+
+.order-revision-request {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background-color: var(--clr-bg-light);
+  border-left: 3px solid var(--clr-primary);
+  border-radius: var(--radius-sm);
+}
+
+.order-revision-request > h2 {
+  margin: 0;
+  color: var(--clr-text-dark);
+  font-size: var(--fs-sm);
+}
+
+.order-revision-request > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .delivery-list > h2,
@@ -563,10 +583,6 @@
     align-items: flex-start;
     flex-direction: column;
     gap: var(--space-sm);
-  }
-
-  .order-details-header h1 {
-    font-size: var(--fs-lg);
   }
 
   .order-timeline {

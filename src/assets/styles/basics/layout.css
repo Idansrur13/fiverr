@@ -20,5 +20,7 @@
 }
 
 .main-content {
+  min-height: calc(100vh - var(--app-header-height, 0px));
+  min-height: calc(100dvh - var(--app-header-height, 0px));
   padding-block: var(--space-xl);
 }

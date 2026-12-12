@@ -175,7 +175,7 @@ describe('ExplorePage', () => {
     renderPage('/explore?txt=logo')
 
     const title = screen.getByRole('heading', { level: 1, name: 'Results for logo' })
-    expect(title).toHaveClass('explore-page-search-title')
+    expect(title).toHaveClass('page-title', 'explore-page-search-title')
     // Like fiverr.com: only the search word is bold, and there are no quotes
     expect(title.querySelector('b')).toHaveTextContent(/^logo$/)
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
@@ -187,6 +187,7 @@ describe('ExplorePage', () => {
 
     const title = screen.getByRole('heading', { level: 1, name: 'Music & Audio' })
     // A category title is the bold one; only a search title is lighter (fiverr.com)
+    expect(title).toHaveClass('page-title')
     expect(title).not.toHaveClass('explore-page-search-title')
     const musicGigs = demoGigs.filter((gig) => gig.category === 'music-audio')
     const previews = await screen.findAllByRole('article')
@@ -283,7 +284,7 @@ describe('ExplorePage', () => {
     // Start on a gig page, so Explore mounts fresh after the search, like in Idan's report
     renderPage('/gig/g101', { withHeader: true })
 
-    await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
+    await user.type(screen.getByRole('combobox'), 'logo{Enter}')
 
     expect(getUrlSearch()).toBe('?txt=logo')
     expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()

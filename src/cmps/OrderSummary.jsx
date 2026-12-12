@@ -1,4 +1,4 @@
-import { SERVICE_FEE_RATE } from '../../shared/pricing.service'
+import { SERVICE_FEE_RATE, formatPrice } from '../../shared/pricing.service'
 
 const SERVICE_FEE_LABEL = new Intl.NumberFormat('en-US', {
   style: 'percent',
@@ -41,15 +41,15 @@ export function OrderSummary({ gig, pkg = null, price, serviceFee, total }) {
         </div>
         <div>
           <dt>Price</dt>
-          <dd>${price.toFixed(2)}</dd>
+          <dd>{formatPrice(price, { withCents: true })}</dd>
         </div>
         <div>
           <dt>Service fee ({SERVICE_FEE_LABEL})</dt>
-          <dd>${serviceFee.toFixed(2)}</dd>
+          <dd>{formatPrice(serviceFee, { withCents: true })}</dd>
         </div>
         <div className="order-summary-total">
           <dt>Total</dt>
-          <dd>${total.toFixed(2)}</dd>
+          <dd>{formatPrice(total, { withCents: true })}</dd>
         </div>
       </dl>
     </section>

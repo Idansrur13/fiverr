@@ -26,7 +26,9 @@ function assertTestDatabase() {
     databaseNames.add(dbName)
   }
   if (databaseNames.size !== 1) {
-    throw new Error('API tests require DATABASE_URL and DIRECT_URL to point to the same test database')
+    throw new Error(
+      'API tests require DATABASE_URL and DIRECT_URL to point to the same test database',
+    )
   }
 }
 

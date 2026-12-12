@@ -66,7 +66,7 @@ afterAll(async () => {
 })
 
 describe('GET /api/gigs/[id]', () => {
-  it('returns an active gig with its packages, seller and reviews', async () => {
+  it('returns an active gig with its packages and seller, without the reviews', async () => {
     const res = await getGig(toUuid(demoGig.id))
 
     expect(res.statusCode).toBe(200)
@@ -93,15 +93,33 @@ describe('GET /api/gigs/[id]', () => {
         'username',
       ].sort(),
     )
-    // The same review shape as the demo data, newest first
-    expect(res.body.reviews).toHaveLength(demoGig.reviews.length)
-    expect(Object.keys(res.body.reviews[0]).sort()).toEqual([
-      'by',
-      'createdAt',
-      'id',
-      'rating',
-      'txt',
-    ])
+    expect(res.body).not.toHaveProperty('reviews')
+  })
+
+  it('returns the star breakdown on the gig details', async () => {
+    const res = await getGig(toUuid(demoGig.id))
+    const ratings = demoGig.reviews.map((review) => review.rating)
+    const avg = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+    const starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+    ratings.forEach((rating) => (starCounts[rating] += 1))
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.rating).toBe(Math.round(avg * 10) / 10)
+    expect(res.body.reviewsCount).toBe(ratings.length)
+    expect(res.body.starCounts).toEqual(starCounts)
+    expect(res.body.owner.rating).toBe(res.body.rating)
+  })
+
+  it('returns a null rating and 0 reviews for a gig without reviews', async () => {
+    signInAs(gigOwnerId)
+    const res = await getGig(PAUSED_GIG_ID, VALID_TOKEN)
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body).toMatchObject({
+      rating: null,
+      reviewsCount: 0,
+      starCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    })
   })
 
   it('returns 404 for a paused, unknown or not uuid gig', async () => {

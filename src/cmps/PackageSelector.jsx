@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Check, Clock } from 'lucide-react'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 const TIER_LABELS = {
   BASIC: 'Basic',
@@ -67,7 +68,7 @@ export function PackageSelector({ packages, selectedIdx, onSelect }) {
         aria-labelledby={hasTabs ? `package-tab-${selectedIdx}` : undefined}
       >
         {title && <h2 className="package-selector-title">{title}</h2>}
-        <p className="package-selector-price">${price}</p>
+        <p className="package-selector-price">{formatPrice(price)}</p>
         {description && <p className="package-selector-description">{description}</p>}
         <p className="package-selector-delivery">
           <Clock size={16} />

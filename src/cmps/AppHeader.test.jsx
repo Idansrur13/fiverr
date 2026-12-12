@@ -91,7 +91,7 @@ describe('AppHeader', () => {
 
   it('shows the full search placeholder on large screens', () => {
     renderHeaderAt('/explore')
-    expect(screen.getByRole('searchbox', { name: 'Search services' })).toHaveAttribute(
+    expect(screen.getByRole('combobox', { name: 'Search services' })).toHaveAttribute(
       'placeholder',
       'What service are you looking for today?',
     )
@@ -105,7 +105,7 @@ describe('AppHeader', () => {
       removeEventListener: () => {},
     }))
     renderHeaderAt('/explore')
-    expect(screen.getByRole('searchbox', { name: 'Search services' })).toHaveAttribute(
+    expect(screen.getByRole('combobox', { name: 'Search services' })).toHaveAttribute(
       'placeholder',
       'Find services',
     )

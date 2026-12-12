@@ -19,8 +19,7 @@ export default createHandler({
     if (!order) throw new HttpError(404, 'Order not found')
 
     const nextStatus = req.body?.status
-    const role =
-      order.sellerId === user.id ? 'seller' : order.buyerId === user.id ? 'buyer' : null
+    const role = order.sellerId === user.id ? 'seller' : order.buyerId === user.id ? 'buyer' : null
     if (!role) throw new HttpError(403, 'You are not allowed to update this order')
 
     if (!getNextStatuses(order.status, role).includes(nextStatus)) {

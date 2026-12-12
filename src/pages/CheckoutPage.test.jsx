@@ -92,6 +92,14 @@ describe('CheckoutPage', () => {
     expect(gigService.getById).toHaveBeenCalledWith('g101')
   })
 
+  it('uses the shared page title style', async () => {
+    renderCheckout()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Checkout' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('shows "Gig not found" when the gig does not exist', async () => {
     gigService.getById.mockRejectedValue(new Error('Cannot find g101 in gigDB'))
     renderCheckout()

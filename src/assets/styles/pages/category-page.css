@@ -1,0 +1,124 @@
+/* A main category's landing page (#147), like fiverr.com/categories/<slug> */
+.category-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.category-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block-end: calc(-1 * var(--space-lg));
+  font-size: var(--fs-sm);
+  color: var(--clr-text-light);
+}
+
+.category-breadcrumbs a {
+  display: inline-flex;
+  color: var(--clr-text-dark);
+}
+
+/* The banner: a dark gradient per category (no image files), white text */
+.category-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 200px;
+  padding: var(--space-xl) var(--space-lg);
+  border-radius: calc(var(--radius-md) * 2);
+  background: linear-gradient(135deg, var(--clr-bg-dark), var(--clr-bg-darker));
+  color: var(--clr-bg);
+  text-align: center;
+}
+
+.category-hero h1 {
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+  color: var(--clr-bg);
+}
+
+.category-hero p {
+  font-size: var(--fs-lg);
+  color: color-mix(in srgb, var(--clr-bg) 85%, transparent);
+}
+
+.category-hero-programming-tech,
+.category-hero-ai-services {
+  background: linear-gradient(135deg, var(--clr-text-dark), var(--clr-bg-darker));
+}
+
+.category-hero-digital-marketing,
+.category-hero-business {
+  background: linear-gradient(
+    135deg,
+    var(--clr-bg-darker),
+    color-mix(in srgb, var(--clr-primary) 55%, var(--clr-bg-darker))
+  );
+}
+
+.category-hero-video-animation,
+.category-hero-music-audio {
+  background: linear-gradient(135deg, var(--clr-bg-service), var(--clr-text-dark));
+}
+
+.category-page h2 {
+  font-size: 24px;
+  line-height: 32px;
+  color: var(--clr-text-dark);
+}
+
+/* Most popular: small cards that scroll sideways on a phone */
+.category-popular ul {
+  display: flex;
+  gap: var(--space-md);
+  margin-block-start: var(--space-md);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-popular ul::-webkit-scrollbar {
+  display: none;
+}
+
+.category-popular li {
+  flex-shrink: 0;
+}
+
+.category-popular a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--clr-divider);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.category-popular a:hover {
+  background-color: var(--clr-bg-hover);
+}
+
+.category-top-gigs-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-block-end: var(--space-lg);
+}
+
+.category-see-all {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  text-decoration: underline;
+}
+
+.category-status.error {
+  color: var(--clr-error);
+}

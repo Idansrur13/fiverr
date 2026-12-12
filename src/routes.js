@@ -1,5 +1,6 @@
 import { HomePage } from './pages/HomePage'
 import { ExplorePage } from './pages/ExplorePage'
+import { CategoryPage } from './pages/CategoryPage'
 import { SellerProfilePage } from './pages/SellerProfilePage'
 import { GigDetailsPage } from './pages/GigDetailsPage'
 import { CheckoutPage } from './pages/CheckoutPage'
@@ -16,6 +17,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 export const routes = [
   { path: '/', component: HomePage },
   { path: '/explore', component: ExplorePage },
+  { path: '/categories/:slug', component: CategoryPage },
   { path: '/user/:userId', component: SellerProfilePage },
   { path: '/gig/:gigId', component: GigDetailsPage },
   { path: '/checkout/:gigId', component: CheckoutPage, isProtected: true },

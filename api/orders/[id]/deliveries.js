@@ -30,7 +30,8 @@ export default createHandler({
       select: { id: true, sellerId: true, status: true },
     })
     if (!order) throw new HttpError(404, 'Order not found')
-    if (order.sellerId !== user.id) throw new HttpError(403, 'Only the seller can deliver this order')
+    if (order.sellerId !== user.id)
+      throw new HttpError(403, 'Only the seller can deliver this order')
     if (order.status !== 'IN_PROGRESS') {
       throw new HttpError(400, 'Only orders in progress can be delivered')
     }
