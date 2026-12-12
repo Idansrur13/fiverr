@@ -55,7 +55,22 @@ export async function seed(prisma, demoGigs = loadDemoGigs(), { market } = {}) {
 }
 
 async function seedMarket(prisma, { users, gigs, packages, orders, reviews }, categoryIdBySlug) {
-  await createManyInChunks(prisma.user, users)
+  const takenUsernames = await prisma.user.findMany({
+    where: {
+      username: { in: users.map(({ username }) => username) },
+      id: { notIn: users.map(({ id }) => id) },
+    },
+    select: { username: true },
+  })
+  const taken = new Set(takenUsernames.map(({ username }) => username))
+  await createManyInChunks(
+    prisma.user,
+    users.map((user) =>
+      taken.has(user.username)
+        ? { ...user, username: `${user.username}_${user.id.slice(0, 6)}` }
+        : user,
+    ),
+  )
   await createManyInChunks(
     prisma.gig,
     gigs.map(({ categorySlug, ...gig }) => ({

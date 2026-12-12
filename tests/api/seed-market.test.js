@@ -154,4 +154,18 @@ describe('seed with the market data', () => {
     ])
     expect(await prisma.order.findUnique({ where: { id: realOrder.id } })).not.toBeNull()
   })
+
+  it('renames a market user whose username a real user already has', async () => {
+    await clearSeededTables(prisma)
+    const [firstBuyer] = smallMarket.users
+    await prisma.user.create({
+      data: { id: realUserId, username: firstBuyer.username, fullname: 'Real User' },
+    })
+
+    await seed(prisma, demoGigs, { market: smallMarket })
+
+    const marketUser = await prisma.user.findUnique({ where: { id: firstBuyer.id } })
+    expect(marketUser.username).toBe(`${firstBuyer.username}_${firstBuyer.id.slice(0, 6)}`)
+    expect(await prisma.review.count()).toBe(demoData.reviews.length + smallMarket.reviews.length)
+  })
 })
