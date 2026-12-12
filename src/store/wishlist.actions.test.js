@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { loadWishlist, toggleWishlist } from './wishlist.actions'
+import { loadWishlist, restoreWishlist, toggleWishlist } from './wishlist.actions'
 import { store } from './store'
 import { LOGOUT, SET_USER } from './user.reducer'
 import { SET_WISHLIST } from './wishlist.reducer'
@@ -18,7 +18,7 @@ function mockSavedIds() {
 
 describe('wishlist actions', () => {
   beforeEach(() => {
-    store.dispatch({ type: SET_WISHLIST, gigIds: [] })
+    store.dispatch({ type: SET_WISHLIST, gigIds: [], loadFailed: false })
   })
 
   afterEach(() => {
@@ -103,5 +103,29 @@ describe('wishlist actions', () => {
     await expect(savingA).rejects.toThrow('Network Error')
 
     expect(store.getState().wishlistModule.gigIds).toEqual(['gig-b'])
+  })
+
+  it('fills the hearts from the saved gigs when loading the wishlist failed', async () => {
+    vi.spyOn(wishlistService, 'query').mockRejectedValue(new Error('Network Error'))
+    store.dispatch({ type: SET_USER, user: maya })
+    await expect(loadWishlist()).rejects.toThrow('Network Error')
+    expect(store.getState().wishlistModule).toMatchObject({ gigIds: [], loadFailed: true })
+
+    restoreWishlist([{ id: 'gig-1' }, { id: 'gig-2' }])
+
+    expect(store.getState().wishlistModule).toMatchObject({
+      gigIds: ['gig-1', 'gig-2'],
+      loadFailed: false,
+    })
+  })
+
+  it('keeps the loaded hearts when the wishlist loaded', async () => {
+    mockSavedIds()
+    store.dispatch({ type: SET_USER, user: maya })
+    await loadWishlist()
+
+    restoreWishlist([{ id: 'gig-9' }])
+
+    expect(store.getState().wishlistModule.gigIds).toEqual(['gig-1'])
   })
 })

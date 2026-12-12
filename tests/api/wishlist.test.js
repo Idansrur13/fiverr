@@ -143,6 +143,24 @@ describe('/api/wishlist', () => {
     await prisma.user.delete({ where: { id: other.id } })
   })
 
+  it("does not show or delete another user's saved gigs", async () => {
+    const id = randomUUID()
+    const other = await prisma.user.create({
+      data: { id, username: `other_${id.slice(0, 8)}`, fullname: 'Noa Levi' },
+    })
+    await prisma.wishlistItem.create({ data: { userId: other.id, gigId: firstGig } })
+    await remove(firstGig)
+
+    expect((await list({ ids: '1' })).body).not.toContain(firstGig)
+    expect((await list()).body.map((gig) => gig.id)).not.toContain(firstGig)
+    expect(await prisma.wishlistItem.count({ where: { userId: other.id, gigId: firstGig } })).toBe(
+      1,
+    )
+
+    await prisma.wishlistItem.deleteMany({ where: { userId: other.id } })
+    await prisma.user.delete({ where: { id: other.id } })
+  })
+
   it('removes the saved gigs with the gig', async () => {
     await save(secondGig)
     // The gig's reviews and orders go first; its packages go with it

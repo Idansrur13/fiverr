@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { GigList } from '../cmps/GigList'
 import { wishlistService } from '../services/wishlist.service'
+import { restoreWishlist } from '../store/wishlist.actions'
 
 export function WishlistPage() {
   const gigIds = useSelector((storeState) => storeState.wishlistModule.gigIds)
@@ -19,7 +20,9 @@ export function WishlistPage() {
     wishlistService
       .queryGigs()
       .then((savedGigs) => {
-        if (!ignore) setResult({ status: 'ready', gigs: savedGigs })
+        if (ignore) return
+        restoreWishlist(savedGigs)
+        setResult({ status: 'ready', gigs: savedGigs })
       })
       .catch(() => {
         if (!ignore) setResult({ status: 'error', gigs: [] })
