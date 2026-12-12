@@ -23,7 +23,7 @@ export default createHandler({
 
     // The DB returns only the gigs whose title or one of whose tags contains the text
     // (the exact word-start match is done below, on these few rows)
-    const pattern = `%${escapeLike(txt)}%`
+    const pattern = `%${txt.split(' ').join('%')}%`
     const gigs = await prisma.$queryRaw`
       SELECT "title", "tags"
       FROM "Gig"
@@ -100,9 +100,4 @@ function normalize(text) {
     .replace(/[^a-z0-9+#&\s]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-}
-
-// The text goes into ILIKE as a value; % and _ in it must not act as wildcards
-function escapeLike(text) {
-  return text.replace(/[\\%_]/g, (char) => `\\${char}`)
 }

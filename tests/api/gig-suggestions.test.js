@@ -8,6 +8,7 @@ import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 const demoGigs = loadDemoGigs()
 const PAUSED_GIG_ID = toUuid('test-paused-suggestions-gig')
 const TAGGED_GIG_ID = toUuid('test-tagged-suggestions-gig')
+const PUNCTUATED_GIG_ID = toUuid('test-punctuated-suggestions-gig')
 
 async function getSuggestions(txt) {
   const res = createMockRes()
@@ -43,6 +44,18 @@ beforeAll(async () => {
       description: 'A site with tags',
       images: [],
       tags: ['logo design', 'web development'],
+      status: 'ACTIVE',
+    },
+  })
+  await prisma.gig.create({
+    data: {
+      id: PUNCTUATED_GIG_ID,
+      ownerId: activeGig.ownerId,
+      categoryId: activeGig.categoryId,
+      title: 'I will design your logo, business card and e-commerce banner',
+      description: 'A title with punctuation between the words',
+      images: [],
+      tags: [],
       status: 'ACTIVE',
     },
   })
@@ -103,9 +116,15 @@ describe('GET /api/gigs/suggestions', () => {
     expect(suggestions.join(' ')).not.toMatch(/develop|workflow|blog/)
   })
 
-  it('treats % and _ as plain text', async () => {
+  it('finds titles with a hyphen or a comma between the typed words', async () => {
+    expect(await getSuggestions('e-com')).toContain('e commerce banner')
+    expect(await getSuggestions('logo b')).toContain('logo business card')
+  })
+
+  it('ignores % and _ instead of using them as wildcards', async () => {
     expect(await getSuggestions('%%')).toEqual([])
     expect(await getSuggestions('__')).toEqual([])
+    expect(await getSuggestions('logo%')).toEqual(await getSuggestions('logo'))
   })
 
   it('returns an empty list for less than 2 characters', async () => {
