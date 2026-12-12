@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { SellerProfilePage } from './SellerProfilePage'
@@ -10,7 +11,9 @@ import demoGigs from '../data/gigs.json'
 
 const SELLER_ID = 'u101'
 const sellerGigs = demoGigs.filter((gig) => gig.owner.id === SELLER_ID)
+const activeGigs = sellerGigs.filter((gig) => gig.status === 'ACTIVE')
 const seller = sellerGigs[0].owner
+const sellerReviews = sellerGigs.flatMap((gig) => gig.reviews)
 
 function renderProfile(userId = SELLER_ID) {
   render(
@@ -37,55 +40,116 @@ describe('SellerProfilePage', () => {
 
   it('renders the seller details', async () => {
     renderProfile()
-    const sellerReviews = sellerGigs.flatMap((gig) => gig.reviews)
     const avgRating =
       sellerReviews.reduce((sum, review) => sum + review.rating, 0) / sellerReviews.length
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: seller.fullname }),
-    ).toBeInTheDocument()
-    const card = screen.getByRole('complementary')
-    expect(within(card).getByText('Top Rated')).toBeInTheDocument()
-    expect(within(card).getByText(avgRating.toFixed(1))).toBeInTheDocument()
-    expect(within(card).getByText(`(${sellerReviews.length} reviews)`)).toBeInTheDocument()
-    // The demo sellers have no country, languages or join date, so no empty details block
-    expect(card.querySelector('.seller-profile-details')).toBeNull()
+    const name = await screen.findByRole('heading', { level: 1, name: seller.fullname })
+    const header = name.closest('header')
+    expect(within(header).getByText(`@${SELLER_ID}`)).toBeInTheDocument()
+    // The shared level badge, like on the gig card and the gig page
+    const level = within(header).getByText('Top Rated')
+    expect(level).toHaveClass('level-badge', 'top-rated')
+    expect(within(level).getByText('◆◆◆')).toBeInTheDocument()
+    expect(within(header).getByText(avgRating.toFixed(1))).toBeInTheDocument()
+    expect(within(header).getByText(`(${sellerReviews.length} reviews)`)).toBeInTheDocument()
+    // The one-line description is the first sentence of "about"
+    expect(within(header).getByText(seller.about.split('. ')[0] + '.')).toBeInTheDocument()
   })
 
-  it('renders the seller details block when the seller has details', async () => {
+  it('renders the country and languages', async () => {
+    renderProfile()
+
+    const name = await screen.findByRole('heading', { level: 1, name: seller.fullname })
+    const header = name.closest('header')
+    expect(within(header).getByText(seller.country)).toBeInTheDocument()
+    expect(within(header).getByText(seller.languages.join(', '))).toBeInTheDocument()
+  })
+
+  it('renders the about text', async () => {
+    renderProfile()
+
+    const about = await screen.findByRole('heading', { level: 2, name: 'About me' })
+    expect(within(about.closest('section')).getByText(seller.about)).toBeInTheDocument()
+  })
+
+  it('renders a placeholder when the seller has no about text', async () => {
     vi.spyOn(userService, 'getById').mockResolvedValue({
       ...seller,
-      country: 'Israel',
-      languages: ['Hebrew', 'English'],
-      createdAt: '2024-03-10T00:00:00.000Z',
-      about: 'Brand designer.',
-      rating: 4.5,
-      reviewsCount: 8,
+      username: SELLER_ID,
+      about: '',
+      country: '',
+      languages: [],
+      rating: null,
+      reviewsCount: 0,
       gigs: [],
+      reviews: [],
     })
     renderProfile()
 
-    expect(await screen.findByText('Israel')).toBeInTheDocument()
-    expect(screen.getByText('Hebrew, English')).toBeInTheDocument()
-    expect(screen.getByText('Mar 2024')).toBeInTheDocument()
-    expect(screen.getByText('Brand designer.')).toBeInTheDocument()
+    expect(
+      await screen.findByText("This seller hasn't written about themselves yet."),
+    ).toBeInTheDocument()
     expect(screen.getByText(`${seller.fullname} has no active gigs right now.`)).toBeInTheDocument()
+    expect(document.querySelector('.seller-profile-details')).toBeNull()
   })
 
-  it('renders the seller gigs', async () => {
+  it('renders a service card for each gig', async () => {
     renderProfile()
-    const activeGigs = sellerGigs.filter((gig) => gig.status === 'ACTIVE')
 
-    expect(
-      await screen.findByRole('heading', { level: 2, name: `${seller.fullname}'s Gigs` }),
-    ).toBeInTheDocument()
-    expect(screen.getAllByRole('article')).toHaveLength(activeGigs.length)
-    activeGigs.forEach((gig) => {
-      expect(screen.getByRole('heading', { name: gig.title })).toBeInTheDocument()
+    const services = await screen.findByRole('heading', { level: 2, name: 'See my services' })
+    const cards = within(services.closest('section')).getAllByRole('article')
+    expect(cards).toHaveLength(activeGigs.length)
+    activeGigs.forEach((gig, idx) => {
+      expect(within(cards[idx]).getByRole('link', { name: gig.title })).toHaveAttribute(
+        'href',
+        `/gig/${gig.id}`,
+      )
+      expect(within(cards[idx]).getByText(`From $${gig.price}`)).toBeInTheDocument()
+      expect(within(cards[idx]).getByRole('link', { name: 'More details' })).toHaveAttribute(
+        'href',
+        `/gig/${gig.id}`,
+      )
     })
     // Gigs of other sellers never show
     const otherGig = demoGigs.find((gig) => gig.owner.id !== SELLER_ID)
-    expect(screen.queryByRole('heading', { name: otherGig.title })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: otherGig.title })).not.toBeInTheDocument()
+  })
+
+  it('renders the reviews on all the seller gigs', async () => {
+    renderProfile()
+
+    const reviews = await screen.findByRole('heading', { level: 2, name: 'Reviews' })
+    const section = reviews.closest('section')
+    expect(
+      within(section).getByText(`${sellerReviews.length} reviews for this seller`),
+    ).toBeInTheDocument()
+    expect(within(section).getByText(sellerReviews[0].txt)).toBeInTheDocument()
+  })
+
+  it('marks the clicked tab as active', async () => {
+    const user = userEvent.setup()
+    renderProfile()
+
+    const tabs = await screen.findByRole('navigation', { name: 'Profile sections' })
+    expect(within(tabs).getByRole('link', { name: 'About Me' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+
+    await user.click(within(tabs).getByRole('link', { name: 'Reviews' }))
+
+    expect(within(tabs).getByRole('link', { name: 'Reviews' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(within(tabs).getByRole('link', { name: 'About Me' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('renders the contact card with a disabled Contact me', async () => {
+    renderProfile()
+
+    const card = await screen.findByRole('complementary', { name: `Contact ${seller.fullname}` })
+    expect(within(card).getByRole('button', { name: 'Contact me' })).toBeDisabled()
   })
 
   it('shows a not found message for an unknown user', async () => {
