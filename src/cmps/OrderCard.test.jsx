@@ -61,9 +61,14 @@ function getContinueBtn() {
 }
 
 describe('OrderCard', () => {
+  it('formats the price with a thousands separator and cents only when needed', () => {
+    renderOrderCard({ ...baseGig, price: 2057.25 })
+    expect(screen.getByText('$2,057.25')).toBeInTheDocument()
+  })
+
   it('shows the gig price and delivery time when the gig has no packages', () => {
     renderOrderCard(baseGig)
-    expect(screen.getByText(`$${baseGig.price}`)).toBeInTheDocument()
+    expect(screen.getByText('$45')).toBeInTheDocument()
     expect(screen.getByText(`${baseGig.daysToMake}-day delivery`)).toBeInTheDocument()
     expect(screen.queryByRole('tablist', { name: 'Packages' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()

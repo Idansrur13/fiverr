@@ -85,7 +85,7 @@ describe('SellerDashboardPage', () => {
     const logoOrder = (await screen.findByText('I will design your logo')).closest('li')
     expect(within(logoOrder).getByText(/Liam Brooks/)).toBeInTheDocument()
     expect(within(logoOrder).getByText('In progress')).toBeInTheDocument()
-    expect(within(logoOrder).getByText('$45.00')).toBeInTheDocument()
+    expect(within(logoOrder).getByText('$45')).toBeInTheDocument()
     expect(screen.getByText('I will build your website')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View all orders' })).toHaveAttribute(
       'href',
@@ -98,7 +98,7 @@ describe('SellerDashboardPage', () => {
     renderPage()
 
     expect(await screen.findByText(/No orders yet/)).toBeInTheDocument()
-    expect(within(getStatCard('Net income')).getByText('$0.00')).toBeInTheDocument()
+    expect(within(getStatCard('Net income')).getByText('$0')).toBeInTheDocument()
     expect(within(getStatCard('Rating')).getByText('No reviews yet')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to my gigs' })).toHaveAttribute(
       'href',
