@@ -40,23 +40,23 @@ export function OrderSummary({
               ))}
             </ul>
           )}
-          <div className="order-summary-selection">
-            <p>Quantity: {quantity}</p>
-            {extras.length > 0 && (
-              <ul aria-label="Selected extras">
-                {extras.map((extra) => (
-                  <li key={extra.id}>
-                    <span>
-                      {extra.title} (+{extra.extraDays} {extra.extraDays === 1 ? 'day' : 'days'})
-                    </span>
-                    <strong>${Number(extra.price).toFixed(2)}</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
         </div>
       )}
+      <div className="order-summary-selection">
+        <p>Quantity: {quantity}</p>
+        {extras.length > 0 && (
+          <ul aria-label="Selected extras">
+            {extras.map((extra) => (
+              <li key={extra.id}>
+                <span>
+                  {extra.title} (+{extra.extraDays} {extra.extraDays === 1 ? 'day' : 'days'})
+                </span>
+                <strong>${Number(extra.price).toFixed(2)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <dl className="order-summary-totals">
         <div>
           <dt>Total delivery time</dt>

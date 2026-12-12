@@ -80,9 +80,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                   </td>
                   <td
                     data-label="Due on"
-                    className={
-                      isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
-                    }
+                    className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
                   >
                     {formatOrderDate(order.dueAt)}
                   </td>

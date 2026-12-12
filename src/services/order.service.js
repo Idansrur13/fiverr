@@ -25,11 +25,10 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const userOrders = orders.filter(
-    (order) =>
-      (resolvedRole === 'seller'
-        ? (order.sellerId || order.seller?.id) === userId
-        : (order.buyerId || order.buyer?.id) === userId),
+  const userOrders = orders.filter((order) =>
+    resolvedRole === 'seller'
+      ? (order.sellerId || order.seller?.id) === userId
+      : (order.buyerId || order.buyer?.id) === userId,
   )
   const counts = getOrderCounts(userOrders)
   const filteredOrders = userOrders.filter((order) => {
@@ -46,7 +45,6 @@ async function query({ buyerId, sellerId, role, status } = {}) {
 
 async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
   const now = Date.now()
-<<<<<<< HEAD
   if (
     !Number.isSafeInteger(Number(quantity)) ||
     Number(quantity) < 1 ||
@@ -59,12 +57,7 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
     .filter((extra) => extraIds.includes(extra.id))
     .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
   const totals = calcOrderTotal(pkg || gig, safeQuantity, selectedExtras)
-=======
-  const selectedExtras = (gig.extras || [])
-    .filter((extra) => extraIds.includes(extra.id))
-    .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
-  const totals = calcOrderTotal(pkg || gig, quantity, selectedExtras)
->>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
+
   const order = {
     buyer,
     buyerId: buyer.id,
@@ -78,11 +71,8 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
     gigId: gig.id,
     package: pkg,
     packageId: pkg?.id,
-<<<<<<< HEAD
     quantity: safeQuantity,
-=======
-    quantity: Math.max(1, Math.floor(Number(quantity) || 1)),
->>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
+
     extras: selectedExtras,
     ...totals,
     status: 'PENDING',

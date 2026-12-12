@@ -11,7 +11,6 @@ export default createHandler({
   async POST(req, res) {
     const user = await requireAppUser(req)
     const { gigId, packageId, quantity = 1, extraIds = [] } = req.body ?? {}
-<<<<<<< HEAD
     if (!isUuid(gigId) || !isUuid(packageId)) {
       throw new HttpError(400, 'gigId and packageId must be valid UUIDs')
     }
@@ -20,14 +19,8 @@ export default createHandler({
         400,
         `quantity must be a positive integer no greater than ${MAX_ORDER_QUANTITY}`,
       )
-=======
-    if (!isUuid(gigId) || (packageId != null && !isUuid(packageId))) {
-      throw new HttpError(400, 'gigId and packageId must be valid UUIDs')
     }
-    if (!Number.isSafeInteger(quantity) || quantity < 1) {
-      throw new HttpError(400, 'quantity must be a positive integer')
->>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
-    }
+
     if (!Array.isArray(extraIds) || extraIds.some((id) => !isUuid(id))) {
       throw new HttpError(400, 'extraIds must be an array of valid UUIDs')
     }
@@ -37,18 +30,16 @@ export default createHandler({
 
     const gig = await prisma.gig.findUnique({
       where: { id: gigId },
-      select: { id: true, ownerId: true, status: true, price: true, daysToMake: true },
+      select: { id: true, ownerId: true, status: true },
     })
     if (!gig || gig.status !== 'ACTIVE') throw new HttpError(404, 'Gig not found')
     if (gig.ownerId === user.id) throw new HttpError(400, 'You cannot order your own gig')
 
-    const pkg = packageId
-      ? await prisma.package.findFirst({
-          where: { id: packageId, gigId },
-          select: { id: true, price: true, daysToMake: true },
-        })
-      : null
-    if (packageId && !pkg) throw new HttpError(404, 'Package not found')
+    const pkg = await prisma.package.findFirst({
+      where: { id: packageId, gigId },
+      select: { id: true, price: true, daysToMake: true },
+    })
+    if (!pkg) throw new HttpError(404, 'Package not found')
 
     const selectedExtras = extraIds.length
       ? await prisma.gigExtra.findMany({
@@ -60,33 +51,24 @@ export default createHandler({
       throw new HttpError(400, 'One or more extras do not belong to this gig')
     }
 
-<<<<<<< HEAD
-=======
-    const pricingBase = pkg
-      ? { price: Number(pkg.price), daysToMake: pkg.daysToMake }
-      : { price: Number(gig.price), daysToMake: gig.daysToMake }
->>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
+    // A snapshot, so the order keeps its extras even if the seller edits them later
     const extrasSnapshot = selectedExtras.map((extra) => ({
       id: extra.id,
       title: extra.title,
       price: Number(extra.price),
       extraDays: extra.extraDays,
     }))
-<<<<<<< HEAD
     const { daysToMake, ...totals } = calcOrderTotal(
       { price: Number(pkg.price), daysToMake: pkg.daysToMake },
       quantity,
       extrasSnapshot,
     )
-=======
-    const { daysToMake, ...totals } = calcOrderTotal(pricingBase, quantity, extrasSnapshot)
->>>>>>> a2264fe7adfd6213e85026cb94fd6c02f1564d99
     const order = await prisma.order.create({
       data: {
         buyerId: user.id,
         sellerId: gig.ownerId,
         gigId,
-        packageId: pkg?.id,
+        packageId: pkg.id,
         quantity,
         extras: extrasSnapshot,
         ...totals,

@@ -97,8 +97,6 @@ export function buildSeedData(demoGigs) {
       categorySlug: demoGig.category,
       title: demoGig.title,
       description: demoGig.description,
-      price: roundToCents(demoGig.price),
-      daysToMake: demoGig.daysToMake,
       images: demoGig.images,
       tags: [],
       status: demoGig.status,

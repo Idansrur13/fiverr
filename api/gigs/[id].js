@@ -25,6 +25,10 @@ const PUBLIC_GIG_INCLUDE = {
     },
   },
   packages: { orderBy: { tier: 'asc' }, select: SELLER_GIG_INCLUDE.packages.select },
+  extras: {
+    orderBy: { price: 'asc' },
+    select: { id: true, title: true, description: true, price: true, extraDays: true },
+  },
   reviews: {
     orderBy: { createdAt: 'desc' },
     select: {
@@ -123,6 +127,7 @@ async function requireOwnGig(req) {
 function toPublicGig(gig) {
   const packages = gig.packages.map((pkg) => ({ ...pkg, price: Number(pkg.price) }))
   const basicPackage = packages.find((pkg) => pkg.tier === 'BASIC')
+  const extras = (gig.extras || []).map((extra) => ({ ...extra, price: Number(extra.price) }))
   const reviews = gig.reviews.map(({ id, rating, text, createdAt, reviewer }) => ({
     id,
     rating,
@@ -143,6 +148,7 @@ function toPublicGig(gig) {
     price: basicPackage?.price ?? null,
     daysToMake: basicPackage?.daysToMake ?? null,
     packages,
+    extras,
     owner: {
       ...gig.owner,
       rating: ratings.length

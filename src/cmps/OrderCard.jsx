@@ -5,13 +5,7 @@ import { findPackage } from '../services/package.service'
 import { PackageSelector } from './PackageSelector'
 import { OrderOptionsDrawer } from './OrderOptionsDrawer'
 
-export function OrderCard({
-  gig,
-  selectedIdx,
-  selectedPackageTier,
-  onPackageSelect,
-  cardRef,
-}) {
+export function OrderCard({ gig, selectedIdx, selectedPackageTier, onPackageSelect, cardRef }) {
   const continueButtonRef = useRef(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const navigate = useNavigate()
@@ -20,10 +14,7 @@ export function OrderCard({
   if (!gig) return null
 
   const packages = Array.isArray(gig.packages) ? gig.packages : []
-  const requestedPackage = findPackage(
-    packages,
-    selectedPackageTier || searchParams.get('package'),
-  )
+  const requestedPackage = findPackage(packages, selectedPackageTier || searchParams.get('package'))
   const requestedIdx = requestedPackage ? packages.indexOf(requestedPackage) : 0
   const activeIdx =
     Number.isInteger(selectedIdx) && selectedIdx >= 0 && selectedIdx < packages.length
@@ -67,11 +58,7 @@ export function OrderCard({
 
   return (
     <div className="order-card" ref={cardRef}>
-      <PackageSelector
-        packages={packages}
-        selectedIdx={activeIdx}
-        onSelect={handlePackageSelect}
-      />
+      <PackageSelector packages={packages} selectedIdx={activeIdx} onSelect={handlePackageSelect} />
       {packages.length === 0 && (
         <div className="order-card-gig-details">
           <strong>${Number(activePkg.price ?? 0)}</strong>

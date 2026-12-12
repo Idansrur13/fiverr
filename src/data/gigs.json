@@ -412,7 +412,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1769817600000
+    "createdAt": 1769817600000,
+    "packages": [
+      {
+        "id": "g104-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 380,
+        "daysToMake": 14,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g105",
@@ -805,7 +817,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1772236800000
+    "createdAt": 1772236800000,
+    "packages": [
+      {
+        "id": "g108-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 400,
+        "daysToMake": 8,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g109",
@@ -1210,7 +1234,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1774656000000
+    "createdAt": 1774656000000,
+    "packages": [
+      {
+        "id": "g112-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 110,
+        "daysToMake": 4,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g113",
@@ -1591,7 +1627,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1777075200000
+    "createdAt": 1777075200000,
+    "packages": [
+      {
+        "id": "g116-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 55,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g117",
@@ -1984,7 +2032,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1779494400000
+    "createdAt": 1779494400000,
+    "packages": [
+      {
+        "id": "g120-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 160,
+        "daysToMake": 5,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g121",
@@ -2389,7 +2449,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1781913600000
+    "createdAt": 1781913600000,
+    "packages": [
+      {
+        "id": "g124-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 45,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g125",

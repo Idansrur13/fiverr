@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
-import { calcOrderTotal } from '../../shared/pricing.service'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service'
 
 export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef }) {
   const [quantity, setQuantity] = useState(1)
@@ -43,9 +43,7 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
 
   function toggleExtra(extraId) {
     setSelectedExtraIds((current) =>
-      current.includes(extraId)
-        ? current.filter((id) => id !== extraId)
-        : [...current, extraId],
+      current.includes(extraId) ? current.filter((id) => id !== extraId) : [...current, extraId],
     )
   }
 
@@ -80,9 +78,7 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
               <h3>{pkg?.title || pkg?.tier || 'Gig'}</h3>
               <strong>${Number(activeItem.price).toFixed(2)}</strong>
             </div>
-            <p className="order-options-package-description">
-              {pkg?.description || gig?.title}
-            </p>
+            <p className="order-options-package-description">{pkg?.description || gig?.title}</p>
 
             <div className="order-options-quantity">
               <h3>Gig Quantity</h3>
@@ -99,7 +95,10 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() => setQuantity((current) => current + 1)}
+                  disabled={quantity >= MAX_ORDER_QUANTITY}
+                  onClick={() =>
+                    setQuantity((current) => Math.min(MAX_ORDER_QUANTITY, current + 1))
+                  }
                 >
                   +
                 </button>
