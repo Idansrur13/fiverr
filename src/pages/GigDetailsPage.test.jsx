@@ -25,7 +25,7 @@ vi.mock('../services/gig.service', () => ({
   },
 }))
 
-const gig = gigs.find((item) => item.id === 'g101')
+const gig = reviewService.addRating(gigs.find((item) => item.id === 'g101'))
 const relatedGig = gigs.find((item) => item.id !== gig.id && item.category === gig.category)
 const sellerRelatedGig = gigs.find((item) => item.id !== gig.id && item.owner.id === gig.owner.id)
 let intersectionObservers
@@ -122,6 +122,15 @@ describe('GigDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
   })
 
+  it('uses the gig title style, not the page title style', async () => {
+    gigService.getById.mockResolvedValue(gig)
+
+    renderWithRoute('g101')
+    const title = await screen.findByRole('heading', { level: 1, name: gig.title })
+    expect(title).toHaveClass('gig-page-title')
+    expect(title).not.toHaveClass('page-title')
+  })
+
   it('shows a not found message for an unknown gig id', async () => {
     gigService.getById.mockRejectedValue(new Error('Cannot find unknown-id in gigDB'))
     renderWithRoute('unknown-id')
@@ -145,7 +154,7 @@ describe('GigDetailsPage', () => {
     expect(screen.getByText(gig.description)).toBeInTheDocument()
 
     const breadcrumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
-    const categoryLink = within(breadcrumbs).getByRole('link', { name: 'Graphics Design' })
+    const categoryLink = within(breadcrumbs).getByRole('link', { name: 'Graphics & Design' })
     expect(categoryLink).toHaveAttribute('href', '/explore?category=graphics-design')
 
     expect(screen.getAllByText('Top Rated')).toHaveLength(2)
@@ -187,6 +196,50 @@ describe('GigDetailsPage', () => {
     expect(sidebar.querySelector('aside')).toBeNull()
   })
 
+  it('renders save and share above the order card in the sidebar', async () => {
+    gigService.getById.mockResolvedValue(gig)
+    const { container } = renderWithRoute('g101')
+
+    const shareBtn = await screen.findByRole('button', { name: 'Share this Gig' })
+    const sidebar = container.querySelector('.gig-details-sidebar')
+    const saveBtn = within(sidebar).getByRole('button', { name: 'Save to wishlist' })
+
+    expect(sidebar).toContainElement(shareBtn)
+    expect(sidebar.firstElementChild).toContainElement(saveBtn)
+    expect(
+      shareBtn.compareDocumentPosition(sidebar.querySelector('.order-card')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('opens the share dialog with links to this gig', async () => {
+    gigService.getById.mockResolvedValue(gig)
+    renderWithRoute('g101')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Share this Gig' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Share This Gig' })
+    const gigUrl = encodeURIComponent(`${window.location.origin}/gig/${gig.id}`)
+    expect(within(dialog).getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+      'href',
+      `https://www.facebook.com/sharer/sharer.php?u=${gigUrl}`,
+    )
+  })
+
+  it('renders Compare packages after About the seller', async () => {
+    gigService.getById.mockResolvedValue({ ...gig, packages })
+    renderWithRoute('g101')
+
+    const compareHeading = await screen.findByRole('heading', { name: 'Compare packages' })
+    const aboutSellerHeading = screen.getByRole('heading', {
+      name: `Get to know ${gig.owner.fullname}`,
+    })
+
+    expect(
+      aboutSellerHeading.compareDocumentPosition(compareHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('renders reviews loaded from the reviews API', async () => {
     const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
     const apiReview = {
@@ -203,6 +256,29 @@ describe('GigDetailsPage', () => {
 
     expect(await screen.findByText(apiReview.txt)).toBeInTheDocument()
     expect(reviewService.getByGig).toHaveBeenCalledWith(gigId)
+  })
+
+  it('shows the rating, the reviews count and the stars from the gig', async () => {
+    const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
+    const { reviews: _reviews, ...gigWithoutReviews } = gig
+    gigService.getById.mockResolvedValue({
+      ...gigWithoutReviews,
+      id: gigId,
+      rating: 4.8,
+      reviewsCount: 1234,
+      starCounts: { 5: 1100, 4: 100, 3: 30, 2: 4, 1: 0 },
+    })
+    vi.spyOn(reviewService, 'getByGig').mockResolvedValue([])
+
+    renderWithRoute(gigId)
+
+    expect(await screen.findByText('(1,234 reviews)')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1,234 reviews for this Gig' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rated 4.8 out of 5' })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '5 star reviews' })).toHaveAttribute(
+      'aria-valuenow',
+      '1100',
+    )
   })
 
   it('scrolls to the top when navigating to another gig', async () => {

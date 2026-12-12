@@ -67,7 +67,16 @@ describe('AboutSeller', () => {
   })
 
   it('hides the details when the seller has none', () => {
-    render(<AboutSeller owner={owner} rating={owner.rating} reviewsCount={reviews.length} />)
+    // The demo sellers have a country and languages now (#94), so this seller has them removed
+    const { country, languages, ...ownerWithoutDetails } = owner
+    expect(country && languages).toBeTruthy()
+    render(
+      <AboutSeller
+        owner={ownerWithoutDetails}
+        rating={owner.rating}
+        reviewsCount={reviews.length}
+      />,
+    )
     expect(screen.queryByText('From')).not.toBeInTheDocument()
     expect(screen.queryByText('Languages')).not.toBeInTheDocument()
     expect(screen.queryByText('Avg. response time')).not.toBeInTheDocument()

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   gigReducer,
   SET_GIGS,
+  SET_GIGS_LOADING,
   SET_GIGS_PAGE,
   ADD_GIG,
   UPDATE_GIG,
@@ -21,9 +22,18 @@ describe('gigReducer', () => {
     expect(state).toEqual({
       gigs: [],
       pageInfo: { total: 0, page: 1, pageCount: 0 },
+      isLoading: false,
       gig: null,
       filterBy: gigService.getDefaultFilter(),
     })
+  })
+
+  it('SET_GIGS_LOADING sets isLoading, and SET_GIGS_PAGE ends it', () => {
+    const loading = gigReducer(undefined, { type: SET_GIGS_LOADING, isLoading: true })
+    expect(loading.isLoading).toBe(true)
+
+    const gigsPage = { gigs, total: 14, page: 2, pageCount: 2 }
+    expect(gigReducer(loading, { type: SET_GIGS_PAGE, gigsPage }).isLoading).toBe(false)
   })
 
   it('SET_GIGS_PAGE sets the gigs of the page and the page info', () => {

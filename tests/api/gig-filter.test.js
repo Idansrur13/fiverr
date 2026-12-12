@@ -8,6 +8,28 @@ import { clearSeededTables } from './helpers.js'
 const DEFAULT_FILTER = { txt: '', category: '', minPrice: '', maxPrice: '', daysToMake: '' }
 
 describe('buildGigWhere', () => {
+  it('filters by one or more seller levels', () => {
+    expect(buildGigWhere({ level: 'TOP_RATED' })).toEqual({
+      owner: { level: { in: ['TOP_RATED'] } },
+    })
+    expect(buildGigWhere({ level: 'TOP_RATED, LEVEL_2,TOP_RATED' })).toEqual({
+      owner: { level: { in: ['TOP_RATED', 'LEVEL_2'] } },
+    })
+  })
+
+  it('filters by seller language and country', () => {
+    expect(buildGigWhere({ language: 'English,Hebrew', country: 'Israel' })).toEqual({
+      owner: { languages: { hasSome: ['English', 'Hebrew'] }, country: { in: ['Israel'] } },
+    })
+  })
+
+  it('ignores an unknown seller level', () => {
+    expect(buildGigWhere({ level: 'SUPER_STAR' })).toEqual({})
+    expect(buildGigWhere({ level: 'SUPER_STAR,LEVEL_1' })).toEqual({
+      owner: { level: { in: ['LEVEL_1'] } },
+    })
+  })
+
   it('builds an empty where for the default filter', () => {
     expect(buildGigWhere(DEFAULT_FILTER)).toEqual({})
     expect(buildGigWhere()).toEqual({})

@@ -4,7 +4,6 @@
   max-width: 560px;
   border: 1px solid var(--clr-border-input);
   border-radius: var(--radius-sm);
-  overflow: hidden;
 }
 
 .search-bar:focus-within {
@@ -33,4 +32,51 @@
 
 .search-bar button:hover {
   background-color: var(--clr-text);
+}
+
+/* The list under the box is outside the field's border, so the form doesn't clip its
+   children; the button keeps the box's right corners itself */
+.search-bar {
+  position: relative;
+}
+
+.search-bar input {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.search-bar button {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* The suggestions (#149) */
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  left: 0;
+  z-index: 30;
+  padding-block: var(--space-sm);
+  border: 1px solid var(--clr-divider);
+  border-radius: var(--radius-md);
+  background-color: var(--clr-bg);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--clr-text-dark) 12%, transparent);
+  text-align: start;
+}
+
+.search-suggestions li {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--fs-md);
+  line-height: 24px;
+  color: var(--clr-text);
+  cursor: pointer;
+}
+
+.search-suggestions li b {
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.search-suggestions li:hover,
+.search-suggestions li.active {
+  background-color: var(--clr-bg-hover);
 }

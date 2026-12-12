@@ -1,3 +1,5 @@
+import { formatPrice } from '../../shared/pricing.service'
+
 export function OrderSummary({
   gig,
   pkg = null,
@@ -26,21 +28,21 @@ export function OrderSummary({
               </small>
             )}
           </dt>
-          <dd>${packagePrice.toFixed(2)}</dd>
+          <dd>{formatPrice(packagePrice, { withCents: true })}</dd>
         </div>
         {extras.map((extra) => (
           <div key={extra.id}>
             <dt>{extra.title}</dt>
-            <dd>${Number(extra.price).toFixed(2)}</dd>
+            <dd>{formatPrice(extra.price, { withCents: true })}</dd>
           </div>
         ))}
         <div>
           <dt>Service fee</dt>
-          <dd>${serviceFee.toFixed(2)}</dd>
+          <dd>{formatPrice(serviceFee, { withCents: true })}</dd>
         </div>
         <div className="order-summary-total">
           <dt>Order total</dt>
-          <dd>${total.toFixed(2)}</dd>
+          <dd>{formatPrice(total, { withCents: true })}</dd>
         </div>
       </dl>
     </section>

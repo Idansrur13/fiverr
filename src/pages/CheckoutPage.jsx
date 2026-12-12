@@ -125,7 +125,7 @@ export function CheckoutPage() {
   return (
     <section className="checkout-page">
       <header className="checkout-page-header">
-        <h1 className="checkout-page-title visually-hidden">Checkout</h1>
+        <h1 className="page-title checkout-page-title visually-hidden">Checkout</h1>
       </header>
 
       <form className="checkout-layout" onSubmit={handleSubmit}>

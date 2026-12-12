@@ -100,6 +100,15 @@ describe('SellerOrdersPage', () => {
     expect(within(table).queryByText('Other Seller Buyer')).not.toBeInTheDocument()
   })
 
+  it('uses the shared page title style', async () => {
+    renderPage()
+
+    await screen.findByRole('table')
+    expect(screen.getByRole('heading', { level: 1, name: 'Manage Orders' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('filters orders by the selected status tab', async () => {
     const user = userEvent.setup()
     renderPage()

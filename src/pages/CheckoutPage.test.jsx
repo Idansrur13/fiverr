@@ -103,6 +103,38 @@ describe('CheckoutPage', () => {
     addOrder.mockResolvedValue({ id: 'order-123' })
   })
 
+  it('loads the gig by the id in the url', async () => {
+    renderCheckout()
+
+    expect(await screen.findByRole('heading', { name: 'Logo design gig' })).toBeInTheDocument()
+    expect(gigService.getById).toHaveBeenCalledWith('g101')
+  })
+
+  it('uses the shared page title style', async () => {
+    renderCheckout()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Checkout' })).toHaveClass(
+      'page-title',
+    )
+  })
+
+  it('shows "Gig not found" when the gig does not exist', async () => {
+    gigService.getById.mockRejectedValue(new Error('Cannot find g101 in gigDB'))
+    renderCheckout()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gig not found')
+    expect(screen.queryByRole('button', { name: /^pay/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to gig' })).toHaveAttribute('href', '/gig/g101')
+  })
+
+  it('shows a load error when the gig cannot be loaded', async () => {
+    gigService.getById.mockRejectedValue(new Error('Network error'))
+    renderCheckout()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/failed to load gig/i)
+    expect(screen.queryByRole('button', { name: /^pay/i })).not.toBeInTheDocument()
+  })
+
   it('does not show a steps bar', async () => {
     renderCheckout('basic')
 

@@ -58,6 +58,14 @@ describe('OrderDetailsPage', () => {
     expect(screen.queryByRole('heading', { name: 'Write a review' })).not.toBeInTheDocument()
   })
 
+  it('uses the shared page title style', async () => {
+    renderOrderDetails('/orders/order-123')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Logo design' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('renders the price breakdown with service fee and total', async () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()

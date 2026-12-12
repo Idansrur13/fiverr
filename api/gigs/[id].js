@@ -1,13 +1,45 @@
 import { createHandler, HttpError } from '../_lib/http.js'
 import { prisma } from '../_lib/prisma.js'
-import { requireAppUser } from '../_lib/auth.js'
+import { getBearerToken, requireAppUser, requireUser } from '../_lib/auth.js'
 import { SELLER_GIG_INCLUDE, toSellerGig } from '../_lib/seller-gig.js'
 import { validateGig } from '../_lib/validate-gig.js'
+import { getGigRatingDetails } from '../_lib/gig-ratings.js'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const FOREIGN_KEY_ERROR = 'P2003'
 
+const PUBLIC_GIG_INCLUDE = {
+  category: { select: { slug: true } },
+  owner: {
+    select: {
+      id: true,
+      username: true,
+      fullname: true,
+      imgUrl: true,
+      level: true,
+      about: true,
+      country: true,
+      languages: true,
+      createdAt: true,
+    },
+  },
+  packages: { orderBy: { tier: 'asc' }, select: SELLER_GIG_INCLUDE.packages.select },
+}
+
 export default createHandler({
+  async GET(req, res) {
+    const gigId = String(req.query.id ?? '')
+    if (!UUID_REGEX.test(gigId)) throw new HttpError(404, 'Gig not found')
+
+    const gig = await prisma.gig.findUnique({ where: { id: gigId }, include: PUBLIC_GIG_INCLUDE })
+    const isVisible = gig && (gig.status === 'ACTIVE' || (await isGigOwner(req, gig.owner.id)))
+    if (!isVisible) throw new HttpError(404, 'Gig not found')
+
+    const ratingDetails = await getGigRatingDetails(prisma, gig.id)
+
+    return res.status(200).json(toPublicGig(gig, ratingDetails))
+  },
+
   async PUT(req, res) {
     const gigId = await requireOwnGig(req)
     const { packages, ...gigData } = await validateGig(req.body)
@@ -56,6 +88,17 @@ export default createHandler({
   },
 })
 
+async function isGigOwner(req, ownerId) {
+  if (!getBearerToken(req)) return false
+  try {
+    const authUser = await requireUser(req)
+    return authUser.id === ownerId
+  } catch (err) {
+    if (err instanceof HttpError) return false
+    throw err
+  }
+}
+
 async function requireOwnGig(req) {
   const user = await requireAppUser(req)
   const gigId = String(req.query.id ?? '')
@@ -66,4 +109,27 @@ async function requireOwnGig(req) {
   if (gig.ownerId !== user.id) throw new HttpError(403, 'You can only change your own gigs')
 
   return gigId
+}
+
+function toPublicGig(gig, { rating, reviewsCount, starCounts }) {
+  const packages = gig.packages.map((pkg) => ({ ...pkg, price: Number(pkg.price) }))
+  const basicPackage = packages.find((pkg) => pkg.tier === 'BASIC')
+
+  return {
+    id: gig.id,
+    title: gig.title,
+    description: gig.description,
+    category: gig.category.slug,
+    tags: gig.tags,
+    images: gig.images,
+    status: gig.status,
+    price: basicPackage?.price ?? null,
+    daysToMake: basicPackage?.daysToMake ?? null,
+    packages,
+    owner: { ...gig.owner, rating },
+    rating,
+    reviewsCount,
+    starCounts,
+    createdAt: gig.createdAt,
+  }
 }

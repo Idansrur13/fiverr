@@ -2,24 +2,34 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { BudgetFilter } from './BudgetFilter'
 import { DeliveryFilter } from './DeliveryFilter'
+import { SellerDetailsFilter } from './SellerDetailsFilter'
+import { utilService } from '../services/util.service'
 
 const PANELS = [
   { id: 'budget', label: 'Budget', cmp: BudgetFilter },
   { id: 'delivery', label: 'Delivery time', cmp: DeliveryFilter },
+  { id: 'seller', label: 'Seller details', cmp: SellerDetailsFilter },
 ]
 
 const MOBILE_QUERY = '(max-width: 600px)'
 
-export function GigFilter({ filterBy, onSetFilter }) {
+export function GigFilter({ filterBy, priceRanges = null, filterOptions = null, onSetFilter }) {
   const [openPanelId, setOpenPanelId] = useState(null)
   const filterRef = useRef(null)
   const panelRef = useRef(null)
   const buttonRefs = useRef({})
 
+  const sellerDetailsCount = ['level', 'language', 'country'].reduce(
+    (count, key) => count + utilService.splitList(filterBy[key]).length,
+    0,
+  )
   const activePanels = {
     budget: Boolean(filterBy.minPrice || filterBy.maxPrice),
     delivery: Boolean(filterBy.daysToMake),
+    seller: sellerDetailsCount > 0,
   }
+  // Like fiverr.com: a panel with several choices shows how many are on ("Seller details (2)")
+  const buttonCounts = { seller: sellerDetailsCount }
 
   function closePanel({ returnFocus = true } = {}) {
     if (returnFocus && openPanelId) buttonRefs.current[openPanelId]?.focus()
@@ -80,7 +90,7 @@ export function GigFilter({ filterBy, onSetFilter }) {
               aria-expanded={openPanelId === id}
               onClick={() => onToggle(id)}
             >
-              {label}
+              {buttonCounts[id] ? `${label} (${buttonCounts[id]})` : label}
               <ChevronDown size={16} aria-hidden="true" />
             </button>
             {openPanelId === id && (
@@ -91,9 +101,11 @@ export function GigFilter({ filterBy, onSetFilter }) {
                   onMouseDown={() => closePanel({ returnFocus: false })}
                 />
                 <div className="filter-panel" role="dialog" aria-label={label} ref={panelRef}>
-                  <h3 className="filter-panel-title">{label}</h3>
+                  {/* No title inside the panel, like fiverr.com: the dialog is named by aria-label */}
                   <PanelCmp
                     filterBy={filterBy}
+                    priceRanges={priceRanges}
+                    filterOptions={filterOptions}
                     onSetFilter={onSetFilter}
                     onClose={() => closePanel()}
                   />
