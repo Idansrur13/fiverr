@@ -23,8 +23,13 @@ describe('GigPreview', () => {
     renderPreview()
     expect(screen.getByRole('heading', { name: gig.title })).toBeInTheDocument()
     expect(screen.getByText(gig.owner.fullname)).toBeInTheDocument()
-    expect(screen.getByText(`From $${gig.price}`)).toBeInTheDocument()
+    expect(screen.getByText('From $45')).toBeInTheDocument()
     expect(screen.getByText('Top Rated')).toBeInTheDocument()
+  })
+
+  it('formats the starting price with a thousands separator', () => {
+    renderPreview({ ...gig, price: 1500, packages: undefined })
+    expect(screen.getByText('From $1,500')).toBeInTheDocument()
   })
 
   it('renders the Top Rated badge with diamonds', () => {

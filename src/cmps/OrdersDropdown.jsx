@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { userService } from '../services/user.service'
 import { loadBuyerOrders } from '../store/order.actions'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 const STATUS_LABELS = {
   PENDING: 'Pending',
@@ -128,9 +129,4 @@ export function OrdersDropdown() {
       )}
     </div>
   )
-}
-
-function formatPrice(price) {
-  const amount = Number(price)
-  return Number.isFinite(amount) ? `$${amount.toFixed(2)}` : ''
 }

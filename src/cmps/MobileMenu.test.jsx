@@ -64,7 +64,7 @@ describe('MobileMenu', () => {
 
     expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Page /explore?category=music-audio' }),
+      screen.getByRole('heading', { name: 'Page /categories/music-audio' }),
     ).toBeInTheDocument()
   })
 

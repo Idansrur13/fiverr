@@ -79,7 +79,7 @@ describe('GET /api/users/[id]', () => {
       username: SELLER_ID,
       reviewsCount: sellerReviews.length,
     })
-    expect(res.body.rating).toBeCloseTo(avgRating)
+    expect(res.body.rating).toBe(Math.round(avgRating * 10) / 10)
   })
 
   it('returns only the active gigs of the seller', async () => {
