@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getNextStatuses } from '../services/order.service'
 import { isLateOrder } from '../../shared/order-status.js'
+import { formatPrice } from '../../shared/pricing.service.js'
 import { OrderStatusBadge } from './OrderStatusBadge'
 
 const ACTION_LABELS = {
@@ -15,13 +16,6 @@ function formatOrderDate(dateValue) {
   const date = new Date(dateValue)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(date)
-}
-
-function formatPrice(price) {
-  const amount = Number(price)
-  return Number.isFinite(amount)
-    ? `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    : '—'
 }
 
 export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {

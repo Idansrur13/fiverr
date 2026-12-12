@@ -84,7 +84,7 @@ describe('OrderTable', () => {
     expect(screen.getByRole('row', { name: /Paid gig/ })).toHaveTextContent('$105.50')
   })
 
-  it('shows the total with a thousands separator', () => {
+  it('shows the seller price with a thousands separator', () => {
     const paidOrder = {
       id: 'large-total',
       status: 'IN_PROGRESS',
@@ -94,8 +94,8 @@ describe('OrderTable', () => {
       total: 2057.25,
     }
 
-    renderOrderTable(<OrderTable orders={[paidOrder]} viewer="buyer" />)
+    renderOrderTable(<OrderTable orders={[paidOrder]} onUpdateStatus={() => {}} />)
 
-    expect(screen.getByRole('row', { name: /Large total gig/ })).toHaveTextContent('$2,057.25')
+    expect(screen.getByRole('row', { name: /Large total gig/ })).toHaveTextContent('$2,000.00')
   })
 })

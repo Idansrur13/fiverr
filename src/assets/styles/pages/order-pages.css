@@ -11,23 +11,7 @@
 }
 
 .order-status-tabs {
-  display: flex;
-  align-items: center;
   gap: var(--space-md);
-}
-
-.status-tab {
-  display: inline-flex;
-  align-items: center;
-}
-
-.tab-count {
-  box-sizing: border-box;
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  line-height: 1;
 }
 
 .orders-page-panel {
@@ -85,8 +69,8 @@
   border-bottom: 1px solid var(--clr-border);
 }
 
-.order-table-total,
-.order-table-status {
+.order-table .order-table-total,
+.order-table .order-table-status {
   text-align: end;
 }
 
@@ -226,6 +210,11 @@
     text-transform: uppercase;
     color: var(--clr-text-light);
     content: attr(data-label);
+  }
+
+  .order-table .order-table-total,
+  .order-table .order-table-status {
+    text-align: start;
   }
 
   .order-table td[data-label='Actions'] {

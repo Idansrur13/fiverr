@@ -14,3 +14,13 @@ export function calcOrderTotal(price) {
     total: roundToCents(roundedPrice + serviceFee),
   }
 }
+
+const priceFormatter = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+export function formatPrice(value, fallback = '—') {
+  const amount = Number(value)
+  return Number.isFinite(amount) ? `$${priceFormatter.format(amount)}` : fallback
+}

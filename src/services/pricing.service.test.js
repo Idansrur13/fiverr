@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calcOrderTotal, roundToCents } from '../../shared/pricing.service'
+import { calcOrderTotal, formatPrice, roundToCents } from '../../shared/pricing.service'
 
 describe('pricingService', () => {
   it('calcOrderTotal adds a 5.5% service fee', () => {
@@ -13,5 +13,12 @@ describe('pricingService', () => {
   it('roundToCents rounds half cents up', () => {
     expect(roundToCents(1.005)).toBe(1.01)
     expect(roundToCents('2.5')).toBe(2.5)
+  })
+
+  it('formatPrice adds a thousands separator and two decimals', () => {
+    expect(formatPrice(2057.25)).toBe('$2,057.25')
+    expect(formatPrice(50)).toBe('$50.00')
+    expect(formatPrice('abc')).toBe('—')
+    expect(formatPrice(undefined, '')).toBe('')
   })
 })
