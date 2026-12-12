@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, Globe } from 'lucide-react'
 import { categoryService } from '../services/category.service'
-import { utilService } from '../services/util.service'
 import { AppLogo } from './AppLogo'
 import { SocialIcon } from './SocialIcon'
 
@@ -16,7 +15,7 @@ const COLUMNS = [
     title: 'Categories',
     links: categoryService.getCategories().map(({ name, slug }) => ({
       label: name,
-      to: utilService.getExploreUrl({ category: slug }),
+      to: categoryService.getCategoryUrl(slug),
     })),
   },
   {
