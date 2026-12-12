@@ -89,7 +89,7 @@ export function OrdersDropdown() {
                 <p className="orders-dropdown-gig-title">{order.gig.title}</p>
                 <div className="orders-dropdown-meta">
                   <span className="orders-dropdown-price">
-                    {formatPrice(order.total ?? order.price)}
+                    {formatPrice(order.total ?? order.price, { withCents: true })}
                   </span>
                   <span className="orders-dropdown-status" data-status={order.status}>
                     {STATUS_LABELS[order.status] || order.status}
