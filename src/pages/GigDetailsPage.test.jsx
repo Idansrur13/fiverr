@@ -145,7 +145,7 @@ describe('GigDetailsPage', () => {
     expect(screen.getByText(gig.description)).toBeInTheDocument()
 
     const breadcrumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
-    const categoryLink = within(breadcrumbs).getByRole('link', { name: 'Graphics Design' })
+    const categoryLink = within(breadcrumbs).getByRole('link', { name: 'Graphics & Design' })
     expect(categoryLink).toHaveAttribute('href', '/explore?category=graphics-design')
 
     expect(screen.getAllByText('Top Rated')).toHaveLength(2)
@@ -185,6 +185,50 @@ describe('GigDetailsPage', () => {
     expect(orderCard).toBeInTheDocument()
     expect(orderCard.tagName).toBe('DIV')
     expect(sidebar.querySelector('aside')).toBeNull()
+  })
+
+  it('renders save and share above the order card in the sidebar', async () => {
+    gigService.getById.mockResolvedValue(gig)
+    const { container } = renderWithRoute('g101')
+
+    const shareBtn = await screen.findByRole('button', { name: 'Share this Gig' })
+    const sidebar = container.querySelector('.gig-details-sidebar')
+    const saveBtn = within(sidebar).getByRole('button', { name: 'Save to wishlist' })
+
+    expect(sidebar).toContainElement(shareBtn)
+    expect(sidebar.firstElementChild).toContainElement(saveBtn)
+    expect(
+      shareBtn.compareDocumentPosition(sidebar.querySelector('.order-card')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('opens the share dialog with links to this gig', async () => {
+    gigService.getById.mockResolvedValue(gig)
+    renderWithRoute('g101')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Share this Gig' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Share This Gig' })
+    const gigUrl = encodeURIComponent(`${window.location.origin}/gig/${gig.id}`)
+    expect(within(dialog).getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+      'href',
+      `https://www.facebook.com/sharer/sharer.php?u=${gigUrl}`,
+    )
+  })
+
+  it('renders Compare packages after About the seller', async () => {
+    gigService.getById.mockResolvedValue({ ...gig, packages })
+    renderWithRoute('g101')
+
+    const compareHeading = await screen.findByRole('heading', { name: 'Compare packages' })
+    const aboutSellerHeading = screen.getByRole('heading', {
+      name: `Get to know ${gig.owner.fullname}`,
+    })
+
+    expect(
+      aboutSellerHeading.compareDocumentPosition(compareHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('renders reviews loaded from the reviews API', async () => {

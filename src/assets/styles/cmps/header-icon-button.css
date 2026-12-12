@@ -1,0 +1,113 @@
+/* The logged in header icons (#145): bell, messages, lists, like fiverr.com */
+.header-icons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.header-icon {
+  position: relative;
+}
+
+.header-icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--clr-text-light);
+  transition: background-color 0.07s cubic-bezier(0.75, 0, 0.25, 1);
+}
+
+.header-icon-btn:hover,
+.header-icon-btn[aria-expanded='true'] {
+  background-color: var(--clr-bg-hover);
+  color: var(--clr-text-dark);
+}
+
+/* The count: a small dark bubble on the icon's top-right corner */
+.header-icon-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: var(--space-xs);
+  border: 2px solid var(--clr-bg);
+  border-radius: 9px;
+  background-color: var(--clr-error);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--clr-bg);
+}
+
+/* The tooltip with the icon's name, on hover and on keyboard focus */
+.header-icon-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  left: 50%;
+  z-index: 30;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--clr-text-dark);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--clr-bg);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+}
+
+.header-icon-btn:hover::after,
+.header-icon-btn:focus-visible::after {
+  opacity: 1;
+}
+
+/* No tooltip while the icon's own panel is open */
+.header-icon-btn[aria-expanded='true']::after {
+  opacity: 0;
+}
+
+.header-icon-panel {
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  z-index: 25;
+  width: min(380px, calc(100vw - 2 * var(--layout-gutter)));
+  border: 1px solid var(--clr-divider);
+  border-radius: var(--radius-md);
+  background-color: var(--clr-bg);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--clr-text-dark) 12%, transparent);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  color: var(--clr-text);
+  white-space: normal;
+}
+
+.header-notifications-title {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--clr-divider);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.header-notifications-empty {
+  padding: var(--space-lg) var(--space-md);
+  text-align: center;
+  color: var(--clr-text-light);
+}
+
+/* Mobile: the row doesn't squeeze in; Messages and Notifications are in the mobile menu */
+@media (max-width: 768px) {
+  .header-icons {
+    display: none;
+  }
+}

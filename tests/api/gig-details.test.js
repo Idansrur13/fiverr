@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import gigHandler from '../../api/gigs/[id].js'
 import priceRangesHandler, { getPriceRanges } from '../../api/gigs/price-ranges.js'
@@ -7,14 +7,32 @@ import { seed } from '../../prisma/seed.js'
 import { loadDemoGigs, toUuid } from '../../prisma/seed-data.js'
 import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 
+const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }))
+
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({ auth: { getUser } }),
+}))
+
+const VALID_TOKEN = 'valid-token'
 const demoGigs = loadDemoGigs()
 const [demoGig] = demoGigs
 const PAUSED_GIG_ID = toUuid('test-paused-details-gig')
 
-async function getGig(id) {
+let gigOwnerId
+
+async function getGig(id, token) {
   const res = createMockRes()
-  await gigHandler(createMockReq({ method: 'GET', query: { id } }), res)
+  const headers = token ? { authorization: `Bearer ${token}` } : {}
+  await gigHandler(createMockReq({ method: 'GET', query: { id }, headers }), res)
   return res
+}
+
+function signInAs(userId) {
+  getUser.mockImplementation(async (token) =>
+    token === VALID_TOKEN
+      ? { data: { user: { id: userId } }, error: null }
+      : { data: { user: null }, error: new Error('Invalid JWT') },
+  )
 }
 
 async function getRanges(query = {}) {
@@ -28,6 +46,7 @@ beforeAll(async () => {
   await clearSeededTables(prisma)
   await seed(prisma, demoGigs)
   const activeGig = await prisma.gig.findUnique({ where: { id: toUuid(demoGig.id) } })
+  gigOwnerId = activeGig.ownerId
   await prisma.gig.create({
     data: {
       id: PAUSED_GIG_ID,
@@ -89,6 +108,18 @@ describe('GET /api/gigs/[id]', () => {
     expect((await getGig(PAUSED_GIG_ID)).statusCode).toBe(404)
     expect((await getGig(randomUUID())).statusCode).toBe(404)
     expect((await getGig('g101')).statusCode).toBe(404)
+  })
+
+  it('returns a paused gig to its owner only', async () => {
+    signInAs(gigOwnerId)
+    const ownerRes = await getGig(PAUSED_GIG_ID, VALID_TOKEN)
+    expect(ownerRes.statusCode).toBe(200)
+    expect(ownerRes.body).toMatchObject({ id: PAUSED_GIG_ID, status: 'PAUSED' })
+
+    expect((await getGig(PAUSED_GIG_ID, 'expired-token')).statusCode).toBe(404)
+
+    signInAs(randomUUID())
+    expect((await getGig(PAUSED_GIG_ID, VALID_TOKEN)).statusCode).toBe(404)
   })
 })
 
