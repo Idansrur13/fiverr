@@ -11,7 +11,23 @@
 }
 
 .order-status-tabs {
+  display: flex;
+  align-items: center;
   gap: var(--space-md);
+}
+
+.status-tab {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tab-count {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  line-height: 1;
 }
 
 .orders-page-panel {
@@ -67,6 +83,11 @@
   padding: var(--space-md) var(--space-lg);
   vertical-align: middle;
   border-bottom: 1px solid var(--clr-border);
+}
+
+.order-table-total,
+.order-table-status {
+  text-align: end;
 }
 
 .order-table tbody tr:last-child td {
