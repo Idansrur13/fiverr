@@ -164,7 +164,6 @@
 
 .seller-profile-status h1 {
   margin-block-end: var(--space-sm);
-  color: var(--clr-text-dark);
 }
 
 .seller-profile-status.error {

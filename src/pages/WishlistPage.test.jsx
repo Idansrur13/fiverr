@@ -59,6 +59,14 @@ describe('WishlistPage', () => {
     expect(screen.queryByRole('heading', { name: otherGig.title })).not.toBeInTheDocument()
   })
 
+  it('uses the shared page title style', async () => {
+    renderPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'My Wishlist' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('renders an empty state', async () => {
     renderPage()
 

@@ -6,10 +6,6 @@
   padding-block: var(--space-xl);
 }
 
-.seller-orders-header h1 {
-  font-weight: 400;
-}
-
 .seller-order-tabs {
   display: flex;
   gap: var(--space-lg);

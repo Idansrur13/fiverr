@@ -78,6 +78,14 @@ describe('SellerDashboardPage', () => {
     expect(within(getStatCard('Rating')).getByText('10 reviews')).toBeInTheDocument()
   })
 
+  it('uses the shared page title style', async () => {
+    vi.spyOn(sellerService, 'getStats').mockResolvedValue(stats)
+    renderPage()
+
+    expect(await screen.findByRole('list', { name: 'Business summary' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toHaveClass('page-title')
+  })
+
   it('renders the latest orders', async () => {
     vi.spyOn(sellerService, 'getStats').mockResolvedValue(stats)
     renderPage()

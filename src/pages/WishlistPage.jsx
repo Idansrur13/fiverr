@@ -43,7 +43,7 @@ export function WishlistPage() {
 
   return (
     <section className="wishlist-page">
-      <h1>My Wishlist</h1>
+      <h1 className="page-title">My Wishlist</h1>
       {renderContent()}
     </section>
   )

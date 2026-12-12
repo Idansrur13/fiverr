@@ -37,7 +37,7 @@ export function SellerDashboardPage() {
 
   return (
     <section className="seller-dashboard-page">
-      <h1>Dashboard</h1>
+      <h1 className="page-title">Dashboard</h1>
 
       {errorMsg ? (
         <p className="seller-dashboard-error" role="alert">

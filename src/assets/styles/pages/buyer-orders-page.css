@@ -3,10 +3,6 @@
   margin-inline: auto;
 }
 
-.buyer-orders-header h1 {
-  font-weight: 400;
-}
-
 .buyer-orders-page .order-status-tabs {
   display: flex;
   gap: var(--space-lg);

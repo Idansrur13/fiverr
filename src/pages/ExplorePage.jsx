@@ -110,8 +110,9 @@ export function ExplorePage() {
 
   return (
     <section className="explore-page" ref={pageRef}>
-      {/* Like fiverr.com: a search title is lighter and smaller than a category title */}
-      <h1 className={filterBy.txt ? 'explore-page-search-title' : ''}>{getTitle(filterBy)}</h1>
+      <h1 className={filterBy.txt ? 'page-title explore-page-search-title' : 'page-title'}>
+        {getTitle(filterBy)}
+      </h1>
       <div className="explore-page-sticky-marker" ref={stickyMarkerRef} aria-hidden="true" />
       <div className={`explore-page-filters ${isFilterStuck ? 'stuck' : ''}`}>
         <GigFilter

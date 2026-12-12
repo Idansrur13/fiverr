@@ -123,7 +123,7 @@ export function OrderDetailsPage() {
   if (!orderIdFromUrl) {
     return (
       <section className="order-details-page">
-        <h1>Order details</h1>
+        <h1 className="page-title">Order details</h1>
         <p className="order-details-error" role="alert">
           Order not found.
         </p>
@@ -145,7 +145,7 @@ export function OrderDetailsPage() {
   if (loadState.error) {
     return (
       <section className="order-details-page">
-        <h1>Order details</h1>
+        <h1 className="page-title">Order details</h1>
         <p className="order-details-error" role="alert">
           {loadState.error}
         </p>
@@ -184,7 +184,7 @@ export function OrderDetailsPage() {
       <header className="order-details-header">
         <div>
           <p className="order-details-eyebrow">Order details</p>
-          <h1>{order.gig?.title || 'Your order'}</h1>
+          <h1 className="page-title">{order.gig?.title || 'Your order'}</h1>
           <p className="order-details-number">Order #{order.id}</p>
         </div>
       </header>

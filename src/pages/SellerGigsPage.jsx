@@ -92,7 +92,7 @@ export function SellerGigsPage() {
   return (
     <section className="seller-gigs-page">
       <header className="seller-gigs-header">
-        <h1>My Gigs</h1>
+        <h1 className="page-title">My Gigs</h1>
         <Link to="/seller/gigs/new" className="create-gig-btn">
           <Plus size={18} />
           Create a new gig

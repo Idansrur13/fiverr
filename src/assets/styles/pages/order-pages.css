@@ -6,10 +6,6 @@
   padding-block: var(--space-xl);
 }
 
-.orders-page > h1 {
-  font-weight: 400;
-}
-
 .order-status-tabs {
   gap: var(--space-md);
 }

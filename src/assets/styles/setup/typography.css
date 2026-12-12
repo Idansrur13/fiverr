@@ -22,3 +22,27 @@ h2 {
   font-size: var(--fs-lg);
   line-height: 1.4;
 }
+
+.page-title {
+  margin-block-start: 0;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.gig-title {
+  margin-block-start: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+@media (max-width: 600px) {
+  .page-title,
+  .gig-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

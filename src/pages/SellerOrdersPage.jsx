@@ -89,7 +89,7 @@ export function SellerOrdersPage() {
   return (
     <section className="seller-orders-page">
       <header className="seller-orders-header">
-        <h1>Manage Orders</h1>
+        <h1 className="page-title">Manage Orders</h1>
       </header>
 
       <div className="seller-order-tabs" role="tablist" aria-label="Order status">

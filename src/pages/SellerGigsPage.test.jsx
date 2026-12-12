@@ -87,6 +87,13 @@ describe('SellerGigsPage', () => {
     expect(gigService.querySellerGigs).toHaveBeenCalledTimes(1)
   })
 
+  it('uses the shared page title style', async () => {
+    renderPage()
+
+    await findGigRow('I will design your logo')
+    expect(screen.getByRole('heading', { level: 1, name: 'My Gigs' })).toHaveClass('page-title')
+  })
+
   it('shows an error and no other gigs when the gigs cannot be loaded', async () => {
     store.dispatch({
       type: SET_GIGS,
