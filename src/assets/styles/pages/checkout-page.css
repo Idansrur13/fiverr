@@ -11,8 +11,6 @@
 
 .checkout-page-header h1 {
   margin: 0 0 var(--space-sm);
-  color: var(--clr-text-dark);
-  font-size: var(--fs-xxl);
 }
 
 .checkout-page-header p {
@@ -280,10 +278,6 @@
 
   .checkout-page-header {
     margin-bottom: var(--space-lg);
-  }
-
-  .checkout-page-header h1 {
-    font-size: var(--fs-xl);
   }
 
   .checkout-layout {

@@ -12,10 +12,6 @@
   gap: var(--space-md);
 }
 
-.seller-gigs-header h1 {
-  font-weight: 400;
-}
-
 .create-gig-btn {
   display: inline-flex;
   align-items: center;

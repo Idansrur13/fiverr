@@ -75,7 +75,7 @@ export function SellerProfilePage() {
   if (status === 'not-found') {
     return (
       <section className="seller-profile-status">
-        <h1>Seller not found</h1>
+        <h1 className="page-title">Seller not found</h1>
         <p>This seller doesn't exist or is no longer available.</p>
       </section>
     )
