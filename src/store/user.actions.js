@@ -74,6 +74,11 @@ export async function refreshUser() {
   return setAppUser(user.id, appUser)
 }
 
+export async function becomeSeller() {
+  await userService.becomeSeller()
+  return refreshUser()
+}
+
 async function setSessionUser(sessionUser) {
   setUser(sessionUser)
   if (!sessionUser) return null

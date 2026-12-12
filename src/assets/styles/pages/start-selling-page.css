@@ -1,0 +1,208 @@
+.start-selling-page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: stretch;
+  align-self: start;
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.start-selling-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: 56px var(--space-xl);
+  border-radius: calc(var(--radius-md) * 2);
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      color-mix(in srgb, var(--clr-primary) 45%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--clr-bg-dark), var(--clr-bg-darker));
+  color: var(--clr-bg);
+}
+
+.start-selling-eyebrow {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--clr-primary);
+}
+
+.start-selling-hero .page-title {
+  font-size: var(--fs-xxl);
+  line-height: 1.1;
+  color: var(--clr-bg);
+}
+
+.start-selling-subtitle {
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--clr-bg) 85%, transparent);
+}
+
+.start-selling-perks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-sm);
+}
+
+.start-selling-perks li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 600;
+}
+
+.start-selling-perks svg {
+  flex: none;
+  color: var(--clr-primary);
+}
+
+.start-selling-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  border: 1px solid var(--clr-border);
+  border-radius: calc(var(--radius-md) * 2);
+  background-color: var(--clr-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.start-selling-steps h2 {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.start-selling-step-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.start-selling-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding-block: 20px;
+}
+
+.start-selling-step + .start-selling-step {
+  border-top: 1px solid var(--clr-border);
+}
+
+.start-selling-step-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--clr-primary) 12%, transparent);
+  color: var(--clr-primary-dark);
+}
+
+.start-selling-step h3 {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.start-selling-step-num {
+  color: var(--clr-primary-dark);
+}
+
+.start-selling-step p {
+  margin-block-start: var(--space-xs);
+  color: var(--clr-text-muted);
+}
+
+.start-selling-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  padding-block-start: var(--space-lg);
+  border-top: 1px solid var(--clr-border);
+}
+
+.start-selling-error {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--clr-error);
+}
+
+.start-selling-continue {
+  min-width: 160px;
+  padding: 12px var(--space-lg);
+  border-radius: var(--radius-sm);
+  background-color: var(--clr-primary);
+  color: var(--clr-bg);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  transition: background-color 0.2s;
+}
+
+.start-selling-continue:hover:not(:disabled) {
+  background-color: var(--clr-primary-dark);
+}
+
+.start-selling-continue:focus-visible {
+  outline: 2px solid var(--clr-text-dark);
+  outline-offset: 2px;
+}
+
+.start-selling-continue:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .start-selling-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .start-selling-hero {
+    padding: var(--space-xl) var(--space-lg);
+  }
+}
+
+@media (max-width: 600px) {
+  .start-selling-hero .page-title {
+    font-size: var(--fs-xl);
+  }
+
+  .start-selling-subtitle {
+    font-size: var(--fs-md);
+  }
+
+  .start-selling-steps {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .start-selling-steps h2 {
+    font-size: var(--fs-lg);
+    line-height: 28px;
+  }
+
+  .start-selling-step-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .start-selling-actions {
+    justify-content: stretch;
+  }
+
+  .start-selling-continue {
+    width: 100%;
+  }
+}

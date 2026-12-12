@@ -40,6 +40,7 @@ export const userService = {
   logout,
   getSessionUser,
   getMe,
+  becomeSeller,
   onAuthChange,
   getAccessToken,
   getById,
@@ -114,6 +115,10 @@ async function getSessionUser() {
 
 function getMe() {
   return httpService.get('users/me')
+}
+
+function becomeSeller() {
+  return httpService.post('users/me/seller')
 }
 
 function onAuthChange(onChange) {
