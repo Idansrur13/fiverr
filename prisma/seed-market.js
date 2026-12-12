@@ -190,8 +190,10 @@ export function buildMarketData(demoGigs, { bank = loadMarketBank(), reviewScale
         ...calcOrderTotal(gig.price),
         status: 'COMPLETED',
         createdAt: new Date(createdAt),
+        startedAt: new Date(createdAt),
         dueAt: new Date(createdAt + gig.daysToMake * DAY),
         deliveredAt: new Date(deliveredAt),
+        completedAt: new Date(reviewedAt),
       })
 
       reviews.push({

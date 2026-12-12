@@ -110,6 +110,8 @@ describe('prisma seed', () => {
     orders.forEach((order) => {
       expect(order.createdAt.getTime()).toBeGreaterThanOrEqual(order.gig.createdAt.getTime())
       expect(order.createdAt.getTime()).toBeLessThan(order.deliveredAt.getTime())
+      expect(order.startedAt).toEqual(order.createdAt)
+      expect(order.deliveredAt.getTime()).toBeLessThan(order.completedAt.getTime())
       expect(order.deliveredAt.getTime()).toBeLessThanOrEqual(order.dueAt.getTime())
     })
   })
