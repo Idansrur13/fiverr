@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-// A horizontal list with round arrows and no loop (#89), shared by Popular services and the
+// A horizontal list with round arrows and no loop (from Popular services, #89), used by the
 // logged in home page's carousels (#148): each arrow shows only when there's more to scroll
 // that way, a click moves the visible width minus one item, and touch screens use a finger.
 export function GigCarousel({ items, getKey, renderItem, itemsLabel = 'items', className = '' }) {
