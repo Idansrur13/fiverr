@@ -27,7 +27,7 @@ describe('RootCmp', () => {
   it('renders the home page at /', () => {
     renderAt('/')
     expect(
-      screen.getByRole('heading', { level: 1, name: /will take it from here/ }),
+      screen.getByRole('heading', { level: 1, name: /Hire talent obsessed with getting it right/ }),
     ).toBeInTheDocument()
   })
 
