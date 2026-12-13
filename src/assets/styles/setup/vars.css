@@ -25,6 +25,8 @@
   --clr-bg-black: #000000;
   --clr-bg-panel: #1a1a1a;
   --clr-border-panel: #404145;
+  /* The home's AI experts banner (#202): its own variable, so the badge text can change alone */
+  --clr-bg-ai-banner: #421300;
 
   --font-main: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
 
