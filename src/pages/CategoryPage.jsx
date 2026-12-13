@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Home, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { Breadcrumb } from '../cmps/Breadcrumb'
 import { CategoryHero } from '../cmps/CategoryHero'
 import { GigList } from '../cmps/GigList'
 import { GigListSkeleton } from '../cmps/GigListSkeleton'
@@ -52,13 +53,7 @@ export function CategoryPage() {
 
   return (
     <section className="category-page">
-      <nav className="category-breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/" aria-label="Home">
-          <Home size={16} />
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{category.name}</span>
-      </nav>
+      <Breadcrumb className="category-breadcrumbs" items={[{ label: category.name }]} />
 
       <CategoryHero category={category} />
 

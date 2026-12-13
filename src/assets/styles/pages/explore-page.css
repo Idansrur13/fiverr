@@ -1,7 +1,23 @@
 /* fiverr.com's search page (#93) */
-/* A category page title (and "Explore") */
+/* The top like a fiverr.com category page (#204): 24px under the header (main-content gives
+   40px), breadcrumb, 16px, title, 8px, description, then the filter row (its own 16px) */
+.explore-page {
+  margin-block-start: calc(var(--space-lg) - var(--space-xl));
+}
+
+.explore-page-breadcrumb {
+  margin-block-end: var(--space-md);
+}
+
 .explore-page h1 {
-  margin-block-end: var(--space-lg);
+  margin-block-end: var(--space-sm);
+}
+
+.explore-page-description {
+  margin-block-end: var(--space-sm);
+  font-size: var(--fs-md);
+  line-height: 24px;
+  color: var(--clr-text-muted);
 }
 
 /* "Results for <b>logo</b>": lighter, and only the search word is bold */
