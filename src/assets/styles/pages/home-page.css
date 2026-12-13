@@ -5,6 +5,11 @@
   margin-block-start: calc(-1 * var(--space-xl));
 }
 
+/* A section reached from the header's section links stops below the sticky header */
+.home-page > [id] {
+  scroll-margin-top: var(--app-header-height, 0px);
+}
+
 /* The logged in home page (#148) */
 .welcome-back {
   padding-block: var(--space-xl) 0;
