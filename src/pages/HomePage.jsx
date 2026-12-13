@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { HomeHero } from '../cmps/HomeHero'
-import { CategoryCards } from '../cmps/CategoryCards'
-import { PopularServices } from '../cmps/PopularServices'
+import { CategoryShowcase } from '../cmps/CategoryShowcase'
 import { WelcomeBack } from '../cmps/WelcomeBack'
 import { GigCarousel } from '../cmps/GigCarousel'
 import { GigPreview } from '../cmps/GigPreview'
@@ -18,8 +17,7 @@ export function HomePage() {
   return (
     <section className="home-page full main-layout">
       {isAuthChecked && (user ? <LoggedInTop user={user} /> : <HomeHero />)}
-      <CategoryCards />
-      <PopularServices />
+      <CategoryShowcase />
     </section>
   )
 }
