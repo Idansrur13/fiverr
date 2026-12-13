@@ -6,19 +6,19 @@ import { openLoginModal } from '../store/user.actions'
 // Demo freelancers (not real people), with pravatar photos like the demo data
 const STORIES = [
   {
-    name: 'Maya',
+    name: 'Maya Cohen',
     role: 'Brand designer',
     quote: 'I help small businesses look as good as the work they do.',
     imgUrl: 'https://i.pravatar.cc/600?img=47',
   },
   {
-    name: 'Daniel',
+    name: 'Daniel Levi',
     role: 'Full-stack developer',
     quote: 'Every project starts with a call, so I build what you actually need.',
     imgUrl: 'https://i.pravatar.cc/600?img=12',
   },
   {
-    name: 'Noa',
+    name: 'Noa Peretz',
     role: 'Video editor',
     quote: 'I turn hours of raw footage into a story people watch to the end.',
     imgUrl: 'https://i.pravatar.cc/600?img=45',
@@ -51,10 +51,11 @@ export function FreelancerStories() {
           <li key={name} className="freelancer-story">
             <img src={imgUrl} alt="" loading="lazy" />
             <div className="freelancer-story-text">
-              <h3>
-                {name}, <span>{role}</span>
-              </h3>
-              <p>{quote}</p>
+              <div className="freelancer-story-person">
+                <h3>{name}</h3>
+                <p>{role}</p>
+              </div>
+              <p className="freelancer-story-quote">{quote}</p>
             </div>
           </li>
         ))}

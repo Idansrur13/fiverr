@@ -36,7 +36,7 @@ const FAQS = [
 
 // The new fiverr.com home's FAQs (#202): an accordion where several answers can be open
 export function HomeFaq() {
-  const [openIdxs, setOpenIdxs] = useState(() => new Set())
+  const [openIdxs, setOpenIdxs] = useState(() => new Set([0]))
   const baseId = useId()
 
   function onToggle(idx) {

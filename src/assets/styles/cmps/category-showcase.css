@@ -8,13 +8,6 @@
   padding-block: var(--space-xl);
 }
 
-.category-showcase h2 {
-  font-size: 32px;
-  line-height: 40px;
-  font-weight: 400;
-  color: var(--clr-text-dark);
-}
-
 /* One row that scrolls sideways when the tabs don't fit */
 .category-showcase-tabs {
   display: flex;
@@ -29,13 +22,14 @@
 
 .category-showcase-tabs button {
   flex-shrink: 0;
+  height: 42px;
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--clr-border);
-  border-radius: calc(var(--radius-md) * 4);
-  background-color: var(--clr-bg);
-  font-size: var(--fs-md);
-  line-height: 24px;
-  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
   color: var(--clr-text-dark);
   white-space: nowrap;
 }
@@ -45,8 +39,7 @@
 }
 
 .category-showcase-tabs button.active {
-  border-color: var(--clr-text-dark);
-  background-color: var(--clr-text-dark);
+  background-color: var(--clr-bg-hero);
   color: var(--clr-bg);
 }
 
@@ -58,7 +51,7 @@
 /* Masonry: CSS columns, each item kept whole inside its column */
 .category-showcase-grid {
   columns: 4;
-  column-gap: var(--space-md);
+  column-gap: var(--space-lg);
 }
 
 .category-showcase-grid li {
@@ -69,7 +62,7 @@
 .category-showcase-item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   color: var(--clr-text-dark);
 }
 
@@ -87,18 +80,22 @@
 }
 
 .category-showcase-item span {
-  font-size: var(--fs-sm);
-  line-height: 20px;
-  font-weight: 600;
+  font-size: var(--fs-md);
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.category-showcase-item:hover span {
+  text-decoration: underline;
 }
 
 .category-showcase-explore {
   align-self: center;
-  padding: 12px var(--space-lg);
+  padding: 11px 20px;
   border-radius: var(--radius-md);
   background-color: var(--clr-text-dark);
   font-size: var(--fs-md);
-  line-height: 24px;
+  line-height: 26px;
   font-weight: 600;
   color: var(--clr-bg);
 }
@@ -114,9 +111,11 @@
 }
 
 @media (max-width: 599px) {
-  .category-showcase h2 {
-    font-size: 24px;
-    line-height: 32px;
+  .category-showcase-tabs button {
+    height: 38px;
+    padding-inline: 12px;
+    font-size: var(--fs-md);
+    line-height: 22px;
   }
 
   .category-showcase-grid {

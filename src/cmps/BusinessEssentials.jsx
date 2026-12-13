@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Star } from 'lucide-react'
 import { gigService } from '../services/gig.service'
 import { categoryService } from '../services/category.service'
-import { userService } from '../services/user.service'
 import { utilService } from '../services/util.service'
 
 // fiverr.com's three cards, each mapped to our categories (every tag is a category slug)
@@ -57,7 +56,9 @@ export function BusinessEssentials() {
       aria-labelledby="business-essentials-title"
     >
       <div className="business-essentials-content">
-        <h2 id="business-essentials-title">Business essentials</h2>
+        <h2 id="business-essentials-title" className="visually-hidden">
+          Business essentials
+        </h2>
         <div className="business-essentials-cards">
           {CARDS.map((card, idx) =>
             idx === openIdx ? (
@@ -143,17 +144,16 @@ function SellersList({ isLoading, status, sellers, onRetry }) {
         <li key={seller.id}>
           <Link to={`/user/${seller.id}`} className="business-essentials-seller">
             <img src={seller.imgUrl} alt="" />
-            <span className="business-essentials-seller-name">{seller.fullname}</span>
-            <span className="business-essentials-seller-level">
-              {userService.getLevelLabel(seller.level)}
+            <span className="business-essentials-seller-info">
+              <span className="business-essentials-seller-name">{seller.fullname}</span>
+              {seller.reviewsCount > 0 && (
+                <span className="business-essentials-seller-rating">
+                  <Star size={14} aria-hidden="true" />
+                  {seller.rating.toFixed(1)}
+                  <span>({formatReviewsCount(seller.reviewsCount)})</span>
+                </span>
+              )}
             </span>
-            {seller.reviewsCount > 0 && (
-              <span className="business-essentials-seller-rating">
-                <Star size={14} aria-hidden="true" />
-                {seller.rating.toFixed(1)}
-                <span>({formatReviewsCount(seller.reviewsCount)})</span>
-              </span>
-            )}
           </Link>
         </li>
       ))}

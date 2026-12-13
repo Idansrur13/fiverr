@@ -33,7 +33,9 @@ export function CategoryShowcase() {
 
   return (
     <section className="category-showcase" id="all-categories" aria-labelledby={`${baseId}-title`}>
-      <h2 id={`${baseId}-title`}>All categories</h2>
+      <h2 id={`${baseId}-title`} className="visually-hidden">
+        All categories
+      </h2>
 
       <div className="category-showcase-tabs" role="tablist" aria-label="Categories">
         {CATEGORIES.map(({ name, slug }) => {

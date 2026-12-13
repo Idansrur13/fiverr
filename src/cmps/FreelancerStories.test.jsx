@@ -36,7 +36,8 @@ describe('FreelancerStories', () => {
       screen.getByRole('region', { name: 'Hire people, not profiles' }),
     ).getAllByRole('listitem')
     expect(stories).toHaveLength(3)
-    expect(within(stories[0]).getByRole('heading', { name: 'Maya, Brand designer' })).toBeVisible()
+    expect(within(stories[0]).getByRole('heading', { name: 'Maya Cohen' })).toBeVisible()
+    expect(stories[0]).toHaveTextContent('Brand designer')
     expect(stories[0]).toHaveTextContent('I help small businesses')
   })
 
