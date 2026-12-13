@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { HomeHero } from '../cmps/HomeHero'
 import { BusinessEssentials } from '../cmps/BusinessEssentials'
 import { CategoryShowcase } from '../cmps/CategoryShowcase'
+import { FreelancerStories } from '../cmps/FreelancerStories'
 import { WelcomeBack } from '../cmps/WelcomeBack'
 import { GigCarousel } from '../cmps/GigCarousel'
 import { GigPreview } from '../cmps/GigPreview'
@@ -20,6 +21,7 @@ export function HomePage() {
       {isAuthChecked && (user ? <LoggedInTop user={user} /> : <HomeHero />)}
       <BusinessEssentials />
       <CategoryShowcase />
+      <FreelancerStories />
     </section>
   )
 }
