@@ -1,123 +1,181 @@
-/* The November 2026 fiverr.com home hero (#87): a full-width background, the content
-   stays inside the container. A static gradient instead of their video. */
+/* The new fiverr.com home hero (#198): black and full width, a centered title, and a dark
+   panel with the search and the Quick / Trending tabs */
 .home-hero {
-  padding-block: 176px var(--space-xl);
-  background:
-    radial-gradient(
-      circle at 85% 20%,
-      color-mix(in srgb, var(--clr-primary) 45%, transparent),
-      transparent 55%
-    ),
-    linear-gradient(135deg, var(--clr-bg-dark), var(--clr-bg-darker));
+  padding-block: 96px var(--space-xl);
+  background-color: var(--clr-bg-black);
   color: var(--clr-bg);
 }
 
 .home-hero-content {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  width: 100%;
+  align-items: center;
+  gap: var(--space-xl);
+  min-width: 0;
 }
 
 .home-hero h1 {
-  font-size: 54px;
-  font-weight: 300;
-  line-height: 120%;
+  max-width: 900px;
+  font-size: 44px;
+  line-height: 50px;
+  font-weight: 400;
+  text-align: center;
   color: var(--clr-bg);
 }
 
-/* Search (hero version): the dark button sits inside the field, 6px from its edge */
+.home-hero-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 900px;
+  padding: var(--space-lg);
+  border: 1px solid var(--clr-border-panel);
+  border-radius: var(--radius-lg);
+  background-color: var(--clr-bg-panel);
+}
+
+/* Search (hero version): a round field with a round button inside it */
 .home-hero .search-bar {
   position: relative;
   flex: none;
   width: 100%;
   max-width: none;
-  height: 52px;
-  border: 1px solid var(--clr-border-input);
-  border-radius: calc(var(--radius-sm) * 3);
-  background-color: var(--clr-bg);
+  height: 56px;
+  border: 1px solid var(--clr-border-panel);
+  border-radius: var(--radius-pill);
+  background-color: var(--clr-bg-black);
 }
 
 .home-hero .search-bar input {
   height: 100%;
-  padding: 10px 58px 10px var(--space-md);
+  padding: 10px 60px 10px var(--space-lg);
+  border: none;
   border-radius: inherit;
+  background-color: transparent;
   font-size: var(--fs-md);
   line-height: 24px;
-  color: var(--clr-text-dark);
+  color: var(--clr-bg);
 }
 
 .home-hero .search-bar input::placeholder {
-  color: var(--clr-text-placeholder);
+  color: color-mix(in srgb, var(--clr-bg) 55%, transparent);
 }
 
 .home-hero .search-bar button {
   position: absolute;
   top: 50%;
   right: 6px;
-  width: 40px;
-  height: 40px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border-radius: var(--radius-md);
-  background-color: var(--clr-text-dark);
-  color: var(--clr-bg);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--clr-bg);
+  color: var(--clr-bg-black);
   transform: translateY(-50%);
 }
 
 .home-hero .search-bar button:hover {
-  background-color: var(--clr-text);
+  background-color: var(--clr-divider);
 }
 
-/* Tags: one row that scrolls sideways on mobile */
-.home-hero-tags {
+.home-hero-tabs {
   display: flex;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.home-hero-tags::-webkit-scrollbar {
-  display: none;
-}
-
-.home-hero-tags li {
+.home-hero-tabs button {
   flex-shrink: 0;
-}
-
-.home-hero-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  height: 42px;
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--clr-bg);
-  border-radius: var(--radius-md);
-  background-color: color-mix(in srgb, var(--clr-bg) 10%, transparent);
-  font-size: var(--fs-md);
-  line-height: 24px;
+  padding: 6px var(--space-md);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: var(--fs-sm);
+  line-height: 20px;
   font-weight: 600;
-  color: var(--clr-bg);
+  color: color-mix(in srgb, var(--clr-bg) 65%, transparent);
   white-space: nowrap;
 }
 
-.home-hero-tag:hover {
-  background-color: color-mix(in srgb, var(--clr-bg) 20%, transparent);
+.home-hero-tabs button:hover {
+  color: var(--clr-bg);
 }
 
-/* Trusted by: the company names as muted text wordmarks */
+.home-hero-tabs button.active {
+  background-color: color-mix(in srgb, var(--clr-bg) 14%, transparent);
+  color: var(--clr-bg);
+}
+
+/* Quick search: three rows, each with a ↗ */
+.home-hero-quick button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  padding: 12px var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  font-size: var(--fs-md);
+  line-height: 24px;
+  color: color-mix(in srgb, var(--clr-bg) 85%, transparent);
+  text-align: start;
+}
+
+.home-hero-quick button:hover {
+  background-color: color-mix(in srgb, var(--clr-bg) 8%, transparent);
+  color: var(--clr-bg);
+}
+
+.home-hero-quick svg {
+  flex-shrink: 0;
+}
+
+/* Trending searches: tags that wrap */
+.home-hero-trending {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-block: var(--space-xs);
+}
+
+.home-hero-trending button {
+  padding: 6px 14px;
+  border: 1px solid var(--clr-border-panel);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--clr-bg);
+}
+
+.home-hero-trending button:hover {
+  background-color: color-mix(in srgb, var(--clr-bg) 10%, transparent);
+}
+
+/* Trusted by: the company names as light text wordmarks */
 .home-hero-trusted {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-md) 32px;
-  margin-block-start: 80px;
-  color: color-mix(in srgb, var(--clr-bg) 60%, transparent);
+  margin-block-start: 64px;
+  color: color-mix(in srgb, var(--clr-bg) 55%, transparent);
 }
 
 .home-hero-trusted ul {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-md) 32px;
 }
 
@@ -127,45 +185,38 @@
   letter-spacing: -0.02em;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 599px) {
   .home-hero {
-    padding-block-start: 64px;
+    padding-block-start: 48px;
   }
-}
 
-@media (min-width: 600px) {
   .home-hero-content {
-    max-width: 512px;
-  }
-}
-
-@media (min-width: 900px) {
-  .home-hero-content {
-    max-width: 705px;
+    gap: var(--space-lg);
   }
 
   .home-hero h1 {
-    font-size: 72px;
+    font-size: 32px;
+    line-height: 40px;
   }
 
-  /* Wider screens: the tags can wrap instead of scrolling */
-  .home-hero-tags {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-}
-
-@media (min-width: 1160px) {
-  .home-hero-content {
-    max-width: 80%;
+  .home-hero-panel {
+    padding: var(--space-md);
   }
 
   .home-hero .search-bar {
-    height: 60px;
+    height: 52px;
+  }
+
+  .home-hero .search-bar input {
+    padding-inline-start: var(--space-md);
   }
 
   .home-hero .search-bar button {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .home-hero-trusted {
+    margin-block-start: var(--space-xl);
   }
 }

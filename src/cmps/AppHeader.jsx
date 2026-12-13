@@ -15,7 +15,14 @@ import { useMediaQuery } from '../customHooks/useMediaQuery'
 
 const SHOW_SEARCH_SCROLL_Y = 150
 const COMPACT_SEARCH_QUERY = '(max-width: 899px)'
-const CATEGORY_BAR_PATHS = ['/', '/explore']
+// The guest home's sections (#170). A link to a section that isn't on the page yet does nothing.
+const HOME_SECTIONS = [
+  { label: 'Business essentials', id: 'business-essentials' },
+  { label: 'All categories', id: 'all-categories' },
+  { label: 'Freelancer stories', id: 'freelancer-stories' },
+  { label: 'AI experts', id: 'ai-experts' },
+  { label: 'FAQ', id: 'faq' },
+]
 
 export function AppHeader() {
   const { pathname } = useLocation()
@@ -23,7 +30,11 @@ export function AppHeader() {
   const isHomePage = pathname === '/'
   const isScrolledPast = useScrollPast(SHOW_SEARCH_SCROLL_Y)
   const isSearchShown = !isHomePage || isScrolledPast
-  const isCategoryBarShown = CATEGORY_BAR_PATHS.includes(pathname)
+  const isLoggedIn = useSelector((storeState) => Boolean(storeState.userModule.user))
+  const isAuthChecked = useSelector((storeState) => storeState.userModule.isAuthChecked)
+  // Home: guests get the section links (the new home, #198), logged in users the categories
+  const isHomeSectionsShown = isHomePage && isAuthChecked && !isLoggedIn
+  const isCategoryBarShown = pathname === '/explore' || (isHomePage && isLoggedIn)
   const isCompactSearch = useMediaQuery(COMPACT_SEARCH_QUERY)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuBtnRef = useRef(null)
@@ -48,6 +59,7 @@ export function AppHeader() {
     isHomePage && 'home-header',
     isHomePage && isScrolledPast && 'scrolled',
     isCategoryBarShown && 'with-categories',
+    isHomeSectionsShown && 'with-sections',
   ]
     .filter(Boolean)
     .join(' ')
@@ -56,8 +68,6 @@ export function AppHeader() {
     setIsMenuOpen(false)
     if (returnFocus) menuBtnRef.current?.focus()
   }, [])
-
-  const isLoggedIn = useSelector((storeState) => Boolean(storeState.userModule.user))
 
   return (
     <header className={headerClassName} ref={headerRef}>
@@ -102,9 +112,32 @@ export function AppHeader() {
         </nav>
       </div>
       {isCategoryBarShown && <CategoryBar />}
+      {isHomeSectionsShown && <HomeSectionLinks />}
       {isMenuOpen && (
         <MobileMenu onClose={closeMenu} isLoggedIn={isLoggedIn} onOpenLogin={openLoginModal} />
       )}
     </header>
+  )
+}
+
+function HomeSectionLinks() {
+  function onLinkClick(ev, id) {
+    ev.preventDefault()
+    const isReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(id)?.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth' })
+  }
+
+  return (
+    <nav className="home-sections" aria-label="Page sections">
+      <ul>
+        {HOME_SECTIONS.map(({ label, id }) => (
+          <li key={id}>
+            <a href={`#${id}`} onClick={(ev) => onLinkClick(ev, id)}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
