@@ -21,6 +21,8 @@
   --clr-error: #e44e4e;
   --clr-top-rated-bg: #ffe0b3;
   --clr-top-rated-text: #421300;
+  /* The home's AI experts banner (#202): its own variable, so the badge text can change alone */
+  --clr-bg-ai-banner: #421300;
 
   --font-main: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
 
