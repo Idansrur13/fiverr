@@ -10,9 +10,15 @@ import { utilService } from '../services/util.service'
 const SUGGEST_DELAY = 250
 const MIN_SUGGEST_LENGTH = 2
 
-export function SearchBar({ placeholder = 'What service are you looking for today?' }) {
+// `initialTxt` starts the field with another text than the current search (the hero's quick
+// searches), and `autoFocus` puts the cursor there so Enter searches it
+export function SearchBar({
+  placeholder = 'What service are you looking for today?',
+  initialTxt,
+  autoFocus = false,
+}) {
   const filterTxt = useSelector((storeState) => storeState.gigModule.filterBy.txt)
-  const [txt, setTxt] = useState(filterTxt)
+  const [txt, setTxt] = useState(initialTxt ?? filterTxt)
   // Suggestions only after the user types (not for the text the page opened with)
   const [hasTyped, setHasTyped] = useState(false)
   // The answer remembers which text it's for, so an answer for older text is never shown
@@ -91,6 +97,7 @@ export function SearchBar({ placeholder = 'What service are you looking for toda
         aria-activedescendant={isListShown && activeIdx >= 0 ? `${listId}-${activeIdx}` : undefined}
         placeholder={placeholder}
         autoComplete="off"
+        autoFocus={autoFocus}
         value={txt}
         onChange={onChange}
         onKeyDown={onKeyDown}
