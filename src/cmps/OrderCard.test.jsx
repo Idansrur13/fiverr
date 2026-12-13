@@ -75,6 +75,14 @@ describe('OrderCard', () => {
     expect(screen.queryByText(/revision/)).not.toBeInTheDocument()
   })
 
+  it('renders the package name and price without claiming fees are included', () => {
+    renderOrderCard()
+
+    expect(screen.getByRole('heading', { name: 'Basic' })).toBeInTheDocument()
+    expect(screen.getByText('$40')).toBeInTheDocument()
+    expect(screen.queryByText(/includes taxes and service fees/i)).not.toBeInTheDocument()
+  })
+
   it('selects the package from the url', () => {
     renderOrderCard(gigWithPackages, `/gig/${gigWithPackages.id}?package=PREMIUM`)
 
@@ -87,6 +95,19 @@ describe('OrderCard', () => {
     expect(screen.getByRole('tab', { name: 'Basic' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('$40')).toBeInTheDocument()
     expect(screen.getByText('2-day delivery')).toBeInTheDocument()
+    expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
+  })
+
+  it("opens What's Included", () => {
+    renderOrderCard()
+
+    const includesButton = screen.getByRole('button', { name: "What's Included" })
+    expect(includesButton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
+
+    fireEvent.click(includesButton)
+
+    expect(includesButton).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('1 logo concept')).toBeInTheDocument()
   })
 
@@ -97,6 +118,7 @@ describe('OrderCard', () => {
     expect(screen.getByRole('tab', { name: 'Premium' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('$150')).toBeInTheDocument()
     expect(screen.getByText('5-day delivery')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: "What's Included" }))
     expect(screen.getByText('Brand guide')).toBeInTheDocument()
     expect(screen.queryByText('1 logo concept')).not.toBeInTheDocument()
   })
