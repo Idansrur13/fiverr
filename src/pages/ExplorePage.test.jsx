@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -10,6 +10,7 @@ import { useFilterSearchParams } from '../customHooks/useFilterSearchParams'
 import { store } from '../store/store'
 import { setFilterBy } from '../store/gig.actions'
 import { gigService } from '../services/gig.service'
+import { categoryService } from '../services/category.service'
 import { httpService } from '../services/http.service'
 import demoGigs from '../data/gigs.json'
 
@@ -195,6 +196,36 @@ describe('ExplorePage', () => {
     musicGigs.forEach((gig) => {
       expect(screen.getByRole('heading', { name: gig.title })).toBeInTheDocument()
     })
+  })
+
+  it('shows the breadcrumb with the category', async () => {
+    renderPage('/explore?category=digital-marketing')
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
+    expect(within(breadcrumb).getByRole('link', { name: 'Digital Marketing' })).toHaveAttribute(
+      'href',
+      '/categories/digital-marketing',
+    )
+    await screen.findAllByRole('article')
+  })
+
+  it('shows no breadcrumb for a search without a category', async () => {
+    renderPage('/explore?txt=logo')
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
+    await screen.findAllByRole('article')
+  })
+
+  it('shows the category description under the title', async () => {
+    renderPage('/explore?category=digital-marketing')
+
+    const title = screen.getByRole('heading', { level: 1, name: 'Digital Marketing' })
+    const description = screen.getByText(categoryService.getCategory('digital-marketing').tagline)
+    expect(description).toHaveClass('explore-page-description')
+    // Right under the title
+    expect(title.nextElementSibling).toBe(description)
+    await screen.findAllByRole('article')
   })
 
   it('reads the filter from the url on load', async () => {
