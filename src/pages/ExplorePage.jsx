@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { GigList } from '../cmps/GigList'
+import { Breadcrumb } from '../cmps/Breadcrumb'
 import { GigListSkeleton } from '../cmps/GigListSkeleton'
 import { GigFilter } from '../cmps/GigFilter'
 import { SortBy } from '../cmps/SortBy'
@@ -46,6 +47,7 @@ export function ExplorePage() {
   // only on the search, the category and the delivery time (not on the page, the sort or
   // the budget itself). If they fail, the Budget panel still works with Custom only.
   const { txt, category, daysToMake } = filterBy
+  const categoryInfo = category ? categoryService.getCategory(category) : null
   useEffect(() => {
     let ignore = false
     gigService
@@ -110,9 +112,25 @@ export function ExplorePage() {
 
   return (
     <section className="explore-page" ref={pageRef}>
+      {/* Like a fiverr.com category page: the breadcrumb above the title and a short line
+          under it, only when a category is chosen (#204) */}
+      {category && (
+        <Breadcrumb
+          className="explore-page-breadcrumb"
+          items={[
+            {
+              label: categoryService.getCategoryName(category),
+              to: categoryService.getCategoryUrl(category),
+            },
+          ]}
+        />
+      )}
       <h1 className={filterBy.txt ? 'page-title explore-page-search-title' : 'page-title'}>
         {getTitle(filterBy)}
       </h1>
+      {categoryInfo && !filterBy.txt && (
+        <p className="explore-page-description">{categoryInfo.tagline}</p>
+      )}
       <div className="explore-page-sticky-marker" ref={stickyMarkerRef} aria-hidden="true" />
       <div className={`explore-page-filters ${isFilterStuck ? 'stuck' : ''}`}>
         <GigFilter
