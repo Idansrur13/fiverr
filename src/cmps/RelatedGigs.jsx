@@ -5,7 +5,6 @@ import { gigService } from '../services/gig.service'
 import { userService } from '../services/user.service'
 
 const MAX_RELATED_GIGS = 10
-const SCROLL_STEP_RATIO = 0.8
 
 function getActiveGigs(gigs) {
   return Array.isArray(gigs) ? gigs.filter((gig) => !gig.status || gig.status === 'ACTIVE') : []
@@ -102,10 +101,11 @@ function RelatedGigCarousel({ type, gig }) {
   function scroll(direction) {
     const list = listRef.current
     if (!list) return
-    list.scrollBy({
-      left: direction * list.clientWidth * SCROLL_STEP_RATIO,
-      behavior: 'smooth',
-    })
+    // One page is the cards in view plus the gap before the next card,
+    // so the next page starts exactly at a card
+    const cardsList = list.firstElementChild
+    const gap = cardsList ? parseFloat(getComputedStyle(cardsList).columnGap) || 0 : 0
+    list.scrollBy({ left: direction * (list.clientWidth + gap), behavior: 'smooth' })
   }
 
   if (hasLoaded && !hasError && gigs.length === 0) return null
