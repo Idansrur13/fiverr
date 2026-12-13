@@ -3,6 +3,9 @@ import { useSelector } from 'react-redux'
 import { HomeHero } from '../cmps/HomeHero'
 import { CategoryCards } from '../cmps/CategoryCards'
 import { PopularServices } from '../cmps/PopularServices'
+import { AiExpertsBanner } from '../cmps/AiExpertsBanner'
+import { HomeFaq } from '../cmps/HomeFaq'
+import { FindTalent } from '../cmps/FindTalent'
 import { WelcomeBack } from '../cmps/WelcomeBack'
 import { GigCarousel } from '../cmps/GigCarousel'
 import { GigPreview } from '../cmps/GigPreview'
@@ -20,6 +23,9 @@ export function HomePage() {
       {isAuthChecked && (user ? <LoggedInTop user={user} /> : <HomeHero />)}
       <CategoryCards />
       <PopularServices />
+      <AiExpertsBanner />
+      <HomeFaq />
+      <FindTalent />
     </section>
   )
 }
