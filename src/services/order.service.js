@@ -56,15 +56,16 @@ async function queryDbOrders(role) {
   return orders
 }
 
-async function add({ gig, buyer, pkg = null }) {
+async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
   if (isDbId(gig.id) && isDbId(pkg?.id)) {
     return httpService.post('orders', { gigId: gig.id, packageId: pkg.id })
   }
 
   const now = Date.now()
-  const orderPrice = Number((pkg || gig).price)
-  const totals = calcOrderTotal(orderPrice)
-  const daysToMake = Number((pkg || gig).daysToMake)
+  const selectedExtras = (gig.extras || [])
+    .filter((extra) => extraIds.includes(extra.id))
+    .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
+  const totals = calcOrderTotal(pkg || gig, quantity, selectedExtras)
   const order = {
     buyer,
     buyerId: buyer.id,
@@ -78,10 +79,12 @@ async function add({ gig, buyer, pkg = null }) {
     gigId: gig.id,
     package: pkg,
     packageId: pkg?.id,
+    quantity: Math.max(1, Math.floor(Number(quantity) || 1)),
+    extras: selectedExtras,
     ...totals,
     status: 'PENDING',
     createdAt: now,
-    dueAt: now + daysToMake * 24 * 60 * 60 * 1000,
+    dueAt: now + totals.daysToMake * 24 * 60 * 60 * 1000,
   }
 
   return storageService.post(STORAGE_KEY, order)
