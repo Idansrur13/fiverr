@@ -5,18 +5,9 @@
   gap: var(--space-xl);
 }
 
+/* The shared breadcrumb (breadcrumb.css), closer to the banner than the page's gap */
 .category-breadcrumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
   margin-block-end: calc(-1 * var(--space-lg));
-  font-size: var(--fs-sm);
-  color: var(--clr-text-light);
-}
-
-.category-breadcrumbs a {
-  display: inline-flex;
-  color: var(--clr-text-dark);
 }
 
 /* The banner: a dark gradient per category (no image files), white text */

@@ -13,6 +13,7 @@
 @import './cmps/search-bar.css';
 @import './cmps/category-bar.css';
 @import './cmps/home-hero.css';
+@import './cmps/business-essentials.css';
 @import './cmps/category-showcase.css';
 @import './cmps/gig-carousel.css';
 @import './cmps/app-footer.css';
@@ -20,6 +21,7 @@
 @import './cmps/orders-dropdown.css';
 @import './cmps/gig-form.css';
 @import './cmps/gig-list.css';
+@import './cmps/breadcrumb.css';
 @import './cmps/gig-preview.css';
 @import './cmps/wishlist-button.css';
 @import './cmps/img-carousel.css';

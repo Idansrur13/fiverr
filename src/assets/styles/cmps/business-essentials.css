@@ -1,0 +1,260 @@
+/* The new fiverr.com home's Business essentials (#199): on a dark background, one open card
+   with the top freelancers of a category and two narrow cards */
+.business-essentials {
+  padding-block: var(--space-xl) 64px;
+  background-color: var(--clr-bg-black);
+  color: var(--clr-bg);
+}
+
+.home-hero + .business-essentials {
+  margin-block-start: calc(-1 * var(--space-xl));
+}
+
+.business-essentials-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.business-essentials h2 {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  color: var(--clr-bg);
+}
+
+.business-essentials-cards {
+  display: flex;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.business-essentials-card {
+  border: 1px solid color-mix(in srgb, var(--clr-bg) 15%, transparent);
+  border-radius: calc(var(--radius-md) * 2);
+  background-color: color-mix(in srgb, var(--clr-bg) 6%, transparent);
+}
+
+/* The open card: wide, with the tags, the freelancers and Show more talent */
+.business-essentials-card.open {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+}
+
+.business-essentials-card.open h3 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--clr-bg);
+}
+
+/* A narrow card: the title on top, Show talent at the bottom */
+.business-essentials-card.closed {
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  color: var(--clr-bg);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.business-essentials-card.closed:hover {
+  background-color: color-mix(in srgb, var(--clr-bg) 12%, transparent);
+}
+
+.business-essentials-card-title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.business-essentials-show,
+.business-essentials-more {
+  display: inline-flex;
+  flex-shrink: 0;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--fs-md);
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--clr-bg);
+}
+
+.business-essentials-more {
+  align-self: flex-start;
+}
+
+.business-essentials-more:hover {
+  text-decoration: underline;
+}
+
+/* The category tags: the chosen one is white */
+.business-essentials-tags {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.business-essentials-tags::-webkit-scrollbar {
+  display: none;
+}
+
+.business-essentials-tags li {
+  flex-shrink: 0;
+}
+
+.business-essentials-tags button {
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--clr-bg) 35%, transparent);
+  border-radius: calc(var(--radius-md) * 4);
+  background-color: transparent;
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--clr-bg);
+  white-space: nowrap;
+}
+
+.business-essentials-tags button:hover {
+  border-color: var(--clr-bg);
+}
+
+.business-essentials-tags button.active {
+  border-color: var(--clr-bg);
+  background-color: var(--clr-bg);
+  color: var(--clr-text-dark);
+}
+
+/* Three freelancer cards */
+.business-essentials-sellers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.business-essentials-seller {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  color: var(--clr-bg);
+}
+
+.business-essentials-seller img {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-block-end: var(--space-xs);
+  border-radius: calc(var(--radius-md) * 1.5);
+  background-color: color-mix(in srgb, var(--clr-bg) 10%, transparent);
+  object-fit: cover;
+}
+
+.business-essentials-seller:hover .business-essentials-seller-name {
+  text-decoration: underline;
+}
+
+.business-essentials-seller-name {
+  font-size: var(--fs-md);
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.business-essentials-seller-level {
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  color: color-mix(in srgb, var(--clr-bg) 70%, transparent);
+}
+
+.business-essentials-seller-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.business-essentials-seller-rating svg {
+  fill: currentColor;
+}
+
+.business-essentials-seller-rating span {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--clr-bg) 70%, transparent);
+}
+
+/* Loading: grey boxes in the place of the freelancer cards */
+.business-essentials-skeleton {
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-md) * 1.5);
+  background-color: color-mix(in srgb, var(--clr-bg) 12%, transparent);
+  animation: business-essentials-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes business-essentials-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.business-essentials-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding-block: var(--space-lg);
+  color: color-mix(in srgb, var(--clr-bg) 80%, transparent);
+}
+
+.business-essentials-message button {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--clr-bg);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  font-weight: 600;
+  color: var(--clr-bg);
+}
+
+/* Tablet and mobile: the cards one under the other */
+@media (max-width: 899px) {
+  .business-essentials-cards {
+    flex-direction: column;
+  }
+
+  .business-essentials-card.closed {
+    flex-basis: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-md) var(--space-lg);
+  }
+}
+
+@media (max-width: 599px) {
+  .business-essentials h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .business-essentials-card.open {
+    padding: var(--space-md);
+  }
+
+  .business-essentials-sellers {
+    gap: var(--space-sm);
+  }
+
+  .business-essentials-seller-name {
+    font-size: var(--fs-sm);
+    line-height: 20px;
+  }
+}
