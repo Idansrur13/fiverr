@@ -19,6 +19,7 @@ const MAX_REVISIONS = 100
 export const gigService = {
   query,
   queryPage,
+  getTopSellers,
   getSuggestions,
   getPriceRanges,
   getFilterOptions,
@@ -69,6 +70,28 @@ const EXPLORE_PARAMS = [
 // Explore: one sorted page + the total, from GET /api/gigs (the server filters, sorts and pages)
 function queryPage(filterBy = {}) {
   return httpService.get('gigs', getApiParams(filterBy, EXPLORE_PARAMS))
+}
+
+// The home page's Business essentials (#199): the sellers of the best rated gigs in a category
+// (GET /api/gigs, sortBy=recommended = the average rating, then the reviews count). A seller
+// with several gigs counts once, with their best gig's rating and reviews count.
+async function getTopSellers(category, count = 3) {
+  const { gigs } = await queryPage({ category, sortBy: 'recommended' })
+  const sellers = []
+  const sellerIds = new Set()
+  for (const gig of gigs) {
+    if (sellers.length === count) break
+    if (sellerIds.has(gig.owner.id)) continue
+    sellerIds.add(gig.owner.id)
+    sellers.push({
+      ...gig.owner,
+      // A seller without a photo shows their gig's first image
+      imgUrl: gig.owner.imgUrl || gig.images?.[0] || '',
+      rating: gig.rating,
+      reviewsCount: gig.reviewsCount,
+    })
+  }
+  return sellers
 }
 
 // Only the filter keys the API reads, without empty values

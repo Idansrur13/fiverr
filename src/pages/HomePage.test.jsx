@@ -60,9 +60,9 @@ describe('HomePage', () => {
       screen.getByRole('heading', { level: 1, name: 'Welcome back, Maya' }),
     ).toBeInTheDocument()
     // Instead of the guest hero
-    expect(screen.queryByText(/will take it from here/)).not.toBeInTheDocument()
-    // Popular services stays under it
-    expect(screen.getByRole('heading', { name: 'Popular services' })).toBeInTheDocument()
+    expect(screen.queryByText(/Hire talent obsessed with getting it right/)).not.toBeInTheDocument()
+    // All categories stays under it
+    expect(screen.getByRole('heading', { name: 'All categories' })).toBeInTheDocument()
     await screen.findByRole('region', { name: 'Gigs you may like' })
   })
 
@@ -73,7 +73,7 @@ describe('HomePage', () => {
     renderHome()
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /will take it from here/ }),
+      screen.getByRole('heading', { level: 1, name: /Hire talent obsessed with getting it right/ }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Welcome back/)).not.toBeInTheDocument()
   })
@@ -89,9 +89,9 @@ describe('HomePage', () => {
     )
     renderHome(uncheckedStore)
 
-    expect(screen.queryByText(/will take it from here/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Hire talent obsessed with getting it right/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Welcome back/)).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Popular services' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'All categories' })).toBeInTheDocument()
   })
 
   it('hides Recently viewed when there are no views', async () => {

@@ -1,0 +1,24 @@
+/* The shared breadcrumb (#204), like fiverr.com: 14px, a home icon and "/" between items */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fs-sm);
+  line-height: 24px;
+  color: var(--clr-text-light);
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--clr-text-dark);
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  color: var(--clr-border-input);
+}
