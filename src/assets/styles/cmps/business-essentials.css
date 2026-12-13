@@ -1,10 +1,13 @@
 /* The new fiverr.com home's Business essentials (#199): on a dark background, one open card
-   with the top freelancers of a category and two narrow cards. The background has its own
-   dark color, so it works with or without the new dark hero (#198). */
+   with the top freelancers of a category and two narrow cards */
 .business-essentials {
   padding-block: var(--space-xl) 64px;
-  background-color: var(--clr-text-dark);
+  background-color: var(--clr-bg-black);
   color: var(--clr-bg);
+}
+
+.home-hero + .business-essentials {
+  margin-block-start: calc(-1 * var(--space-xl));
 }
 
 .business-essentials-content {
