@@ -3,23 +3,23 @@
 .freelancer-stories {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: 32px;
   min-width: 0;
   padding-block: var(--space-xl);
 }
 
 .freelancer-stories-header h2 {
   font-size: 40px;
-  line-height: 48px;
+  line-height: 40px;
   font-weight: 300;
   color: var(--clr-text-dark);
 }
 
 .freelancer-stories-header p {
-  margin-block-start: var(--space-sm);
+  margin-block-start: var(--space-xs);
   font-size: var(--fs-md);
   line-height: 24px;
-  color: var(--clr-text-muted);
+  color: var(--clr-text-light);
 }
 
 .freelancer-stories-list {
@@ -31,8 +31,8 @@
 .freelancer-story {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 3 / 4;
-  border-radius: calc(var(--radius-md) * 2);
+  aspect-ratio: 424 / 600;
+  border-radius: 15px;
   background-color: var(--clr-bg-light);
 }
 
@@ -52,29 +52,34 @@
 .freelancer-story-text {
   position: absolute;
   inset: auto 0 0;
-  padding: 96px var(--space-lg) var(--space-lg);
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--clr-text-dark) 95%, transparent) 40%,
-    transparent
-  );
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: 64px 20px 32px;
+  background: linear-gradient(transparent, var(--clr-overlay-dark) 94%);
   color: var(--clr-bg);
+}
+
+.freelancer-story-person {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
 }
 
 .freelancer-story-text h3 {
-  /* Set here, because typography.css gives every h3 a dark color */
-  color: var(--clr-bg);
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 22px;
+  line-height: 26px;
   font-weight: 700;
+  color: var(--clr-bg);
 }
 
-.freelancer-story-text h3 span {
-  font-weight: 400;
+.freelancer-story-person p {
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--clr-border-light);
 }
 
-.freelancer-story-text p {
-  margin-block-start: var(--space-xs);
+.freelancer-story-quote {
   font-size: var(--fs-md);
   line-height: 24px;
 }
@@ -82,7 +87,8 @@
 .freelancer-stories-cta {
   font-size: var(--fs-md);
   line-height: 24px;
-  color: var(--clr-text);
+  text-align: center;
+  color: var(--clr-text-dark);
 }
 
 .freelancer-stories-cta a {

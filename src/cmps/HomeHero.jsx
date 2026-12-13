@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Search, TrendingUp } from 'lucide-react'
 import { SearchBar } from './SearchBar'
 import { setFilterBy } from '../store/gig.actions'
 import { utilService } from '../services/util.service'
@@ -21,9 +21,12 @@ const TRENDING_SEARCHES = [
 ]
 
 const TABS = [
-  { id: 'quick', label: 'Quick search' },
-  { id: 'trending', label: 'Trending searches' },
+  { id: 'quick', label: 'Quick search', icon: <Search size={16} aria-hidden="true" /> },
+  { id: 'trending', label: 'Trending searches', icon: <TrendingUp size={16} aria-hidden="true" /> },
 ]
+
+const HERO_VIDEO_URL = '/videos/home-hero.mp4'
+const HERO_POSTER_URL = '/videos/home-hero-poster.jpg'
 
 // Text wordmarks: we don't have the companies' official logo files
 const TRUSTED_BY = ['Meta', 'Google', 'Netflix', 'P&G', 'PayPal', 'Payoneer']
@@ -54,6 +57,16 @@ export function HomeHero() {
 
   return (
     <section className="home-hero full main-layout">
+      <video
+        className="home-hero-video"
+        src={HERO_VIDEO_URL}
+        poster={HERO_POSTER_URL}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+      />
       <div className="home-hero-content">
         <h1>Hire talent obsessed with getting it right</h1>
 
@@ -65,54 +78,57 @@ export function HomeHero() {
             autoFocus={quickTxt !== null}
           />
 
-          <div className="home-hero-tabs" role="tablist" aria-label="Search ideas">
-            {TABS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`${panelId}-${id}`}
-                ref={(el) => (tabRefs.current[id] = el)}
-                aria-selected={activeTab === id}
-                aria-controls={panelId}
-                tabIndex={activeTab === id ? 0 : -1}
-                className={activeTab === id ? 'active' : ''}
-                onClick={() => setActiveTab(id)}
-                onKeyDown={onTabKeyDown}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <div className="home-hero-ideas">
+            <div className="home-hero-tabs" role="tablist" aria-label="Search ideas">
+              {TABS.map(({ id, label, icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`${panelId}-${id}`}
+                  ref={(el) => (tabRefs.current[id] = el)}
+                  aria-selected={activeTab === id}
+                  aria-controls={panelId}
+                  tabIndex={activeTab === id ? 0 : -1}
+                  className={activeTab === id ? 'active' : ''}
+                  onClick={() => setActiveTab(id)}
+                  onKeyDown={onTabKeyDown}
+                >
+                  {icon}
+                  {label}
+                </button>
+              ))}
+            </div>
 
-          <div
-            className="home-hero-tab-panel"
-            role="tabpanel"
-            id={panelId}
-            aria-labelledby={`${panelId}-${activeTab}`}
-          >
-            {activeTab === 'quick' ? (
-              <ul className="home-hero-quick" aria-label="Quick searches">
-                {QUICK_SEARCHES.map((txt) => (
-                  <li key={txt}>
-                    <button type="button" onClick={() => setQuickTxt(txt)}>
-                      {txt}
-                      <ArrowUpRight size={18} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ul className="home-hero-trending" aria-label="Trending searches">
-                {TRENDING_SEARCHES.map(({ label, txt }) => (
-                  <li key={txt}>
-                    <button type="button" onClick={() => onTrendingClick(txt)}>
-                      {label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div
+              className="home-hero-tab-panel"
+              role="tabpanel"
+              id={panelId}
+              aria-labelledby={`${panelId}-${activeTab}`}
+            >
+              {activeTab === 'quick' ? (
+                <ul className="home-hero-quick" aria-label="Quick searches">
+                  {QUICK_SEARCHES.map((txt) => (
+                    <li key={txt}>
+                      <button type="button" onClick={() => setQuickTxt(txt)}>
+                        {txt}
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="home-hero-trending" aria-label="Trending searches">
+                  {TRENDING_SEARCHES.map(({ label, txt }) => (
+                    <li key={txt}>
+                      <button type="button" onClick={() => onTrendingClick(txt)}>
+                        {label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </div>
       </div>

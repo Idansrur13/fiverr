@@ -101,8 +101,9 @@ describe('BusinessEssentials', () => {
     expect(sellers).toHaveLength(3)
     expect(sellers[0]).toHaveAttribute('href', `/user/${first.owner.id}`)
     expect(new Set(sellers.map((link) => link.getAttribute('href'))).size).toBe(3)
-    // The level as a label, not the raw value
+    expect(sellers[0]).toHaveTextContent(first.owner.fullname)
     expect(sellers[0]).not.toHaveTextContent(first.owner.level)
+    expect(sellers[0]).not.toHaveTextContent(/Level|Top Rated|New Seller/)
   })
 
   it('formats the reviews count like 1.3k', async () => {

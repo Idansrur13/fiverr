@@ -39,6 +39,28 @@ describe('HomeHero', () => {
     setFilterBy(gigService.getDefaultFilter())
   })
 
+  it('plays the background video muted and on a loop, hidden from screen readers', () => {
+    renderHero()
+    const video = document.querySelector('.home-hero-video')
+
+    expect(video).toHaveAttribute('src', '/videos/home-hero.mp4')
+    expect(video).toHaveAttribute('poster', '/videos/home-hero-poster.jpg')
+    expect(video.muted).toBe(true)
+    expect(video.autoplay).toBe(true)
+    expect(video.loop).toBe(true)
+    expect(video).toHaveAttribute('playsinline')
+    expect(video).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('names each tab by its text only, with the icon hidden', () => {
+    renderHero()
+
+    for (const name of ['Quick search', 'Trending searches']) {
+      const tab = screen.getByRole('tab', { name })
+      expect(tab.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+
   it('renders the new title', () => {
     renderHero()
     expect(
