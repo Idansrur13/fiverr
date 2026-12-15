@@ -70,11 +70,24 @@ describe('GET /api/gigs', () => {
         imgUrl: demoGig.owner.imgUrl,
         level: demoGig.owner.level,
       },
-      reviews: expect.any(Array),
+      rating: expect.any(Number),
+      reviewsCount: demoGig.reviews.length,
     })
-    expect(gig.reviews.map((review) => review.rating).sort()).toEqual(
-      demoGig.reviews.map((review) => review.rating).sort(),
-    )
+  })
+
+  it('returns rating and reviewsCount for every gig without the reviews array', async () => {
+    const gigs = await getGigs()
+
+    expect(gigs).toHaveLength(demoGigs.length)
+    gigs.forEach((gig) => {
+      const demoGig = demoGigs.find(({ id }) => toUuid(id) === gig.id)
+      const ratings = demoGig.reviews.map((review) => review.rating)
+      const avg = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+
+      expect(gig).not.toHaveProperty('reviews')
+      expect(gig.reviewsCount).toBe(ratings.length)
+      expect(gig.rating).toBe(Math.round(avg * 10) / 10)
+    })
   })
 
   it('filters gigs by txt and category together', async () => {

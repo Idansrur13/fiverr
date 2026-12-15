@@ -75,7 +75,7 @@ export function SellerProfilePage() {
   if (status === 'not-found') {
     return (
       <section className="seller-profile-status">
-        <h1>Seller not found</h1>
+        <h1 className="page-title">Seller not found</h1>
         <p>This seller doesn't exist or is no longer available.</p>
       </section>
     )
@@ -106,7 +106,7 @@ export function SellerProfilePage() {
                 <p className="seller-profile-rating">
                   <Star size={16} className="seller-profile-star" aria-hidden="true" />
                   <strong>{rating.toFixed(1)}</strong>
-                  <span>({reviewsCount} reviews)</span>
+                  <span>({reviewsCount.toLocaleString('en-US')} reviews)</span>
                 </p>
               )}
             </div>
@@ -187,7 +187,8 @@ export function SellerProfilePage() {
               <Star size={18} className="seller-profile-star" aria-hidden="true" />
               <strong>{rating.toFixed(1)}</strong>
               <span>
-                {reviewsCount} {reviewsCount === 1 ? 'review' : 'reviews'} for this seller
+                {reviewsCount.toLocaleString('en-US')} {reviewsCount === 1 ? 'review' : 'reviews'}{' '}
+                for this seller
               </span>
             </p>
           )}

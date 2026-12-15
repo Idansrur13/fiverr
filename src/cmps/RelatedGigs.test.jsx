@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RelatedGigs } from './RelatedGigs'
 import { gigService } from '../services/gig.service'
 import { userService } from '../services/user.service'
+import { httpService } from '../services/http.service'
 
 vi.mock('./GigPreview', () => ({
   GigPreview: ({ gig }) => (
@@ -156,5 +157,43 @@ describe('RelatedGigs', () => {
     })
 
     expect(within(carousel).getByRole('button', { name: 'Previous gigs' })).toBeDisabled()
+  })
+
+  it('shows the other gigs of a seller from the DB instead of the error', async () => {
+    const dbSeller = {
+      id: 'd738356c-ef63-5b1b-95d2-e67eede4aec0',
+      fullname: 'Ravi King',
+    }
+    const dbGig = {
+      id: '11111111-1111-4111-8111-111111111111',
+      title: 'Ravi current gig',
+      category: 'graphics-design',
+      owner: dbSeller,
+    }
+    // The real getById, so the request goes through the API
+    userService.getById.mockRestore()
+    const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue({
+      ...dbSeller,
+      gigs: [
+        { ...dbGig, status: 'ACTIVE' },
+        {
+          id: '22222222-2222-4222-8222-222222222222',
+          title: 'Ravi other gig',
+          status: 'ACTIVE',
+          owner: dbSeller,
+        },
+      ],
+    })
+
+    renderRelatedGigs(dbGig)
+    await triggerObservers()
+
+    const sellerCarousel = await screen.findByRole('region', {
+      name: 'More services by Ravi King',
+    })
+    expect(getSpy).toHaveBeenCalledWith(`users/${dbSeller.id}`)
+    expect(await within(sellerCarousel).findByText('Ravi other gig')).toBeInTheDocument()
+    expect(within(sellerCarousel).queryByText('Ravi current gig')).not.toBeInTheDocument()
+    expect(within(sellerCarousel).queryByRole('alert')).not.toBeInTheDocument()
   })
 })

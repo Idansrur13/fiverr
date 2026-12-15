@@ -1,0 +1,90 @@
+/* The new fiverr.com home's "Find freelance talent, your way" (#202): two light grey cards */
+.find-talent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-block: var(--space-xl);
+}
+
+.find-talent > h2 {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 300;
+  text-align: center;
+  color: var(--clr-text-dark);
+}
+
+.find-talent-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  gap: var(--space-lg);
+}
+
+.find-talent-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  min-width: 0;
+  padding: var(--space-xl);
+  border-radius: 12px;
+  background-color: var(--clr-bg-hover);
+}
+
+.find-talent-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.find-talent-card h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--clr-text-dark);
+}
+
+.find-talent-card h3 svg {
+  flex-shrink: 0;
+}
+
+.find-talent-card p {
+  font-size: var(--fs-md);
+  line-height: 24px;
+  color: var(--clr-text-light);
+}
+
+.find-talent-card .search-bar {
+  width: 100%;
+  max-width: none;
+  background-color: var(--clr-bg);
+}
+
+.find-talent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  text-decoration: underline;
+}
+
+@media (max-width: 899px) {
+  .find-talent-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .find-talent > h2 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+
+@media (max-width: 599px) {
+  .find-talent-card {
+    padding: var(--space-lg);
+  }
+}

@@ -82,6 +82,8 @@
   font-size: var(--fs-md);
   /* set here, so it doesn't depend on the h3 line height in typography.css (#82) */
   line-height: 24px;
+  /* Always room for two lines, so the rating and the price line up in a row of cards (#204) */
+  min-height: 48px;
   font-weight: 400;
   color: var(--clr-text);
 }

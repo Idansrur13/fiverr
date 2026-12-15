@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
+  becomeSeller,
   closeLoginModal,
   login,
   logout,
@@ -109,6 +110,20 @@ describe('user actions', () => {
       imgUrl: 'https://img.test/maya.png',
       email: 'maya@test.com',
     })
+  })
+
+  it('becomeSeller makes the user a seller and reloads the app user', async () => {
+    auth.signInWithPassword.mockResolvedValue({ data: { user: maya }, error: null })
+    httpService.get.mockResolvedValue({ ...mayaAppUser, isSeller: false })
+    await login({ email: 'maya@test.com', password: 'secret123' })
+    const postSpy = vi.spyOn(httpService, 'post').mockResolvedValue({ ...mayaAppUser })
+    httpService.get.mockResolvedValue({ ...mayaAppUser })
+
+    await becomeSeller()
+
+    expect(postSpy).toHaveBeenCalledWith('users/me/seller')
+    expect(store.getState().userModule.user).toMatchObject({ id: 'auth-1', isSeller: true })
+    postSpy.mockRestore()
   })
 
   it('opens and closes the login modal', () => {

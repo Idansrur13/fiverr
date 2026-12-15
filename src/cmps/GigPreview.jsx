@@ -3,13 +3,11 @@ import { Star } from 'lucide-react'
 import { ImgCarousel } from './ImgCarousel'
 import { WishlistButton } from './WishlistButton'
 import { LevelBadge } from './LevelBadge'
+import { formatPrice } from '../../shared/pricing.service.js'
+import { utilService } from '../services/util.service'
 
 export function GigPreview({ gig }) {
-  const { id, title, price, packages = [], images = [], owner, reviews = [] } = gig
-  const reviewsCount = reviews.length
-  const rating = reviewsCount
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount
-    : 0
+  const { id, title, price, packages = [], images = [], owner, rating, reviewsCount = 0 } = gig
 
   const startingPrice =
     price ??
@@ -38,10 +36,14 @@ export function GigPreview({ gig }) {
           <p className="gig-preview-rating">
             <Star size={16} className="gig-preview-star" aria-hidden="true" />
             <span className="gig-preview-rating-value">{rating.toFixed(1)}</span>
-            <span className="gig-preview-reviews-count">({reviewsCount})</span>
+            <span className="gig-preview-reviews-count">
+              ({utilService.formatReviewsCount(reviewsCount)})
+            </span>
           </p>
         )}
-        {startingPrice != null && <p className="gig-preview-price">From ${startingPrice}</p>}
+        {startingPrice != null && (
+          <p className="gig-preview-price">From {formatPrice(startingPrice)}</p>
+        )}
       </Link>
     </article>
   )

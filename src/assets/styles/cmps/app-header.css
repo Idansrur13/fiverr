@@ -6,7 +6,7 @@
   background-color: var(--clr-bg);
 }
 
-.app-header:not(.with-categories) {
+.app-header:not(.with-categories, .with-sections) {
   box-shadow: inset 0 -1px 0 var(--clr-divider);
 }
 
@@ -164,8 +164,9 @@
   }
 }
 
-/* Second row: the category links, full width, with fiverr's 1px line */
-.app-header > .category-bar {
+/* Second row: the category links (or the home's section links), full width, with fiverr's
+   1px line */
+.app-header > :is(.category-bar, .home-sections) {
   grid-column: 1 / -1;
   padding-block: var(--space-sm) var(--space-md);
   padding-inline: max(var(--layout-gutter), (100% - var(--layout-max-width)) / 2);
@@ -179,6 +180,11 @@
 
   .app-header > .category-bar {
     display: none;
+  }
+
+  /* The section links stay, but their row is shorter */
+  .app-header > .home-sections {
+    padding-block: var(--space-xs) var(--space-sm);
   }
 
   .app-header .btn-menu {
@@ -267,4 +273,38 @@
     font-size: var(--fs-sm);
     line-height: 22px;
   }
+}
+/* The new home's section links (#198): one row like the header's buttons, scrolls sideways
+   when it doesn't fit */
+.home-sections ul {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-sections ul::-webkit-scrollbar {
+  display: none;
+}
+
+.home-sections li {
+  flex-shrink: 0;
+}
+
+.home-sections a {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-md);
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  white-space: nowrap;
+  transition: background-color 0.07s cubic-bezier(0.75, 0, 0.25, 1);
+}
+
+.home-sections a:hover {
+  background-color: var(--clr-bg-hover);
 }

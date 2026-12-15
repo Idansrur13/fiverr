@@ -70,6 +70,14 @@ describe('OrderDetailsPage', () => {
     )
   })
 
+  it('uses the shared page title style', async () => {
+    renderOrderDetails('/orders/order-123')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Logo design' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('renders the price breakdown with service fee and total', async () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()

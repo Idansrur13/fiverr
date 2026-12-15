@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import reviewsHandler from '../../api/reviews.js'
+import reviewsHandler, { getReviewsLimit } from '../../api/reviews.js'
 import orderHandler from '../../api/orders/[id].js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
@@ -166,5 +166,32 @@ describe('POST /api/reviews', () => {
     expect(invalidRating.statusCode).toBe(400)
     expect(shortText.statusCode).toBe(400)
     expect(longText.statusCode).toBe(400)
+  })
+})
+
+describe('GET /api/reviews', () => {
+  async function getReviews(query) {
+    return callApi(reviewsHandler, { method: 'GET', query, token: null })
+  }
+
+  it('returns only the newest reviews up to the limit', async () => {
+    const gigId = toUuid('g101')
+    const allReviews = await prisma.review.findMany({
+      where: { gigId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true },
+    })
+    expect(allReviews.length).toBeGreaterThan(2)
+
+    const res = await getReviews({ gigId, limit: '2' })
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.map((review) => review.id)).toEqual(allReviews.slice(0, 2).map(({ id }) => id))
+  })
+
+  it('caps the limit at 100 and falls back to 50 for an invalid limit', () => {
+    expect(['5000', '100', '20', 'abc', '0', '-3', '2.5', undefined].map(getReviewsLimit)).toEqual([
+      100, 100, 20, 50, 50, 50, 50, 50,
+    ])
   })
 })

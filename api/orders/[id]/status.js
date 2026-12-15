@@ -4,6 +4,13 @@ import { ORDER_INCLUDE, toOrderResponse } from '../../_lib/order-response.js'
 import { isValidStatusTransition } from '../../../shared/order-status.js'
 import { prisma } from '../../_lib/prisma.js'
 
+const STATUS_DATE_FIELDS = {
+  IN_PROGRESS: 'startedAt',
+  DELIVERED: 'deliveredAt',
+  COMPLETED: 'completedAt',
+  CANCELLED: 'cancelledAt',
+}
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default createHandler({
@@ -30,7 +37,7 @@ export default createHandler({
       where: { id: orderId, status: order.status },
       data: {
         status: nextStatus,
-        ...(nextStatus === 'DELIVERED' ? { deliveredAt: new Date() } : {}),
+        [STATUS_DATE_FIELDS[nextStatus]]: new Date(),
       },
     })
     if (result.count === 0) throw new HttpError(409, 'Order status changed by another request')
