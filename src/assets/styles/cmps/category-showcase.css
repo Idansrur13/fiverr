@@ -1,0 +1,128 @@
+/* The new fiverr.com home's All categories (#200): category tabs (the chosen one a black
+   pill) and a masonry grid of subcategory images */
+.category-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+  padding-block: var(--space-xl);
+}
+
+/* One row that scrolls sideways when the tabs don't fit */
+.category-showcase-tabs {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-showcase-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.category-showcase-tabs button {
+  flex-shrink: 0;
+  height: 42px;
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--clr-text-dark);
+  white-space: nowrap;
+}
+
+.category-showcase-tabs button:hover {
+  background-color: var(--clr-bg-hover);
+}
+
+.category-showcase-tabs button.active {
+  background-color: var(--clr-bg-hero);
+  color: var(--clr-bg);
+}
+
+.category-showcase-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Masonry: CSS columns, each item kept whole inside its column */
+.category-showcase-grid {
+  columns: 4;
+  column-gap: var(--space-lg);
+}
+
+.category-showcase-grid li {
+  break-inside: avoid;
+  margin-block-end: var(--space-lg);
+}
+
+.category-showcase-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  color: var(--clr-text-dark);
+}
+
+.category-showcase-item img {
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-md) * 2);
+  background-color: var(--clr-bg-light);
+  object-fit: cover;
+  transition: opacity 0.2s;
+}
+
+.category-showcase-item:hover img {
+  opacity: 0.9;
+}
+
+.category-showcase-item span {
+  font-size: var(--fs-md);
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.category-showcase-item:hover span {
+  text-decoration: underline;
+}
+
+.category-showcase-explore {
+  align-self: center;
+  padding: 11px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--clr-text-dark);
+  font-size: var(--fs-md);
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--clr-bg);
+}
+
+.category-showcase-explore:hover {
+  background-color: var(--clr-text);
+}
+
+@media (max-width: 1000px) {
+  .category-showcase-grid {
+    columns: 2;
+  }
+}
+
+@media (max-width: 599px) {
+  .category-showcase-tabs button {
+    height: 38px;
+    padding-inline: 12px;
+    font-size: var(--fs-md);
+    line-height: 22px;
+  }
+
+  .category-showcase-grid {
+    column-gap: 12px;
+  }
+
+  .category-showcase-grid li {
+    margin-block-end: var(--space-md);
+  }
+}

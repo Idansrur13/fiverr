@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -30,79 +30,125 @@ function getFilterBy() {
   return store.getState().gigModule.filterBy
 }
 
+function findsAGig(txt) {
+  return demoGigs.some((gig) => gig.title.toLowerCase().includes(txt.toLowerCase()))
+}
+
 describe('HomeHero', () => {
   beforeEach(() => {
     setFilterBy(gigService.getDefaultFilter())
   })
 
-  it('renders the hero search input', () => {
+  it('plays the background video muted and on a loop, hidden from screen readers', () => {
     renderHero()
-    expect(screen.getByRole('searchbox', { name: 'Search services' })).toBeInTheDocument()
+    const video = document.querySelector('.home-hero-video')
+
+    expect(video).toHaveAttribute('src', '/videos/home-hero.mp4')
+    expect(video).toHaveAttribute('poster', '/videos/home-hero-poster.jpg')
+    expect(video.muted).toBe(true)
+    expect(video.autoplay).toBe(true)
+    expect(video.loop).toBe(true)
+    expect(video).toHaveAttribute('playsinline')
+    expect(video).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('navigates to /explore with the search text on submit', async () => {
+  it('names each tab by its text only, with the icon hidden', () => {
+    renderHero()
+
+    for (const name of ['Quick search', 'Trending searches']) {
+      const tab = screen.getByRole('tab', { name })
+      expect(tab.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+
+  it('renders the new title', () => {
+    renderHero()
+    expect(
+      screen.getByRole('heading', { name: 'Hire talent obsessed with getting it right' }),
+    ).toBeInTheDocument()
+  })
+
+  it('searches from the hero and goes to explore', async () => {
     const user = userEvent.setup()
     renderHero()
 
-    await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
+    await user.type(screen.getByRole('combobox', { name: 'Search services' }), 'logo{Enter}')
 
     expect(getFilterBy().txt).toBe('logo')
-    expect(screen.getByRole('heading', { name: /^Explore page/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Explore page ?txt=logo' })).toBeInTheDocument()
   })
 
-  it('renders the tags in title case', () => {
+  it('switches between Quick search and Trending searches', async () => {
+    const user = userEvent.setup()
     renderHero()
-    const tags = within(screen.getByRole('list', { name: 'Popular searches' })).getAllByRole(
-      'button',
-    )
+    const quickTab = screen.getByRole('tab', { name: 'Quick search' })
+    const trendingTab = screen.getByRole('tab', { name: 'Trending searches' })
 
-    expect(tags.map((tag) => tag.textContent.trim())).toEqual([
-      'Logo Design',
-      'Website Development',
-      'Video Editing',
-      'WordPress',
-      'Voice Over',
-    ])
+    expect(quickTab).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('list', { name: 'Quick searches' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Trending searches' })).not.toBeInTheDocument()
+
+    await user.click(trendingTab)
+    expect(trendingTab).toHaveAttribute('aria-selected', 'true')
+    expect(quickTab).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getByRole('list', { name: 'Trending searches' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Quick searches' })).not.toBeInTheDocument()
+
+    // The arrow keys move between the tabs too
+    await user.keyboard('{ArrowLeft}')
+    expect(quickTab).toHaveAttribute('aria-selected', 'true')
+    expect(quickTab).toHaveFocus()
   })
 
-  it('searches with the tag text on tag click', async () => {
+  it('fills the search from a quick search row', async () => {
+    const user = userEvent.setup()
+    renderHero()
+    const rows = within(screen.getByRole('list', { name: 'Quick searches' })).getAllByRole('button')
+
+    expect(rows).toHaveLength(3)
+    await user.click(rows[1])
+
+    const input = screen.getByRole('combobox', { name: 'Search services' })
+    expect(input).toHaveValue(rows[1].textContent)
+    expect(input).toHaveFocus()
+    // It only fills the field: the search waits for Enter
+    expect(getFilterBy().txt).toBe('')
+
+    await user.keyboard('{Enter}')
+    expect(getFilterBy().txt).toBe('React website')
+  })
+
+  it('searches a trending tag and goes to explore', async () => {
     const user = userEvent.setup()
     setFilterBy({ category: 'music-audio' })
     renderHero()
 
-    // The label is title case, the search keeps the short text
-    await user.click(screen.getByRole('button', { name: 'Logo Design' }))
+    await user.click(screen.getByRole('tab', { name: 'Trending searches' }))
+    await user.click(screen.getByRole('button', { name: 'Pitch Deck' }))
 
-    expect(getFilterBy().txt).toBe('logo')
+    expect(getFilterBy().txt).toBe('pitch deck')
     expect(getFilterBy().category).toBe('')
-    expect(screen.getByRole('heading', { name: 'Explore page ?txt=logo' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Explore page ?txt=pitch+deck' }),
+    ).toBeInTheDocument()
   })
 
-  it('has only tags that find at least one gig in the demo data', async () => {
+  it('has only quick searches and trending tags that find a gig in the demo data', async () => {
     const user = userEvent.setup()
     renderHero()
-    const labels = within(screen.getByRole('list', { name: 'Popular searches' }))
+    const quickTexts = within(screen.getByRole('list', { name: 'Quick searches' }))
       .getAllByRole('button')
-      .map((tag) => tag.textContent.trim())
-    cleanup()
+      .map((row) => row.textContent)
+    await user.click(screen.getByRole('tab', { name: 'Trending searches' }))
+    // A tag searches its own label (in lower case), as the Pitch Deck test shows
+    const trendingLabels = within(screen.getByRole('list', { name: 'Trending searches' }))
+      .getAllByRole('button')
+      .map((tag) => tag.textContent)
 
-    expect(labels.length).toBeGreaterThan(0)
-    for (const label of labels) {
-      renderHero()
-      await user.click(screen.getByRole('button', { name: label }))
-      const { txt } = getFilterBy()
-      const matches = demoGigs.filter((gig) => gig.title.toLowerCase().includes(txt))
-      expect(matches.length, `tag "${label}" searches "${txt}"`).toBeGreaterThan(0)
-      cleanup()
+    expect(trendingLabels.length).toBeGreaterThan(0)
+    for (const txt of [...quickTexts, ...trendingLabels]) {
+      expect(findsAGig(txt), `"${txt}"`).toBe(true)
     }
-  })
-
-  it('uses the hero placeholder in the search', () => {
-    renderHero()
-    expect(screen.getByRole('searchbox')).toHaveAttribute(
-      'placeholder',
-      'Search for any service...',
-    )
   })
 
   it('renders the trusted by row', () => {

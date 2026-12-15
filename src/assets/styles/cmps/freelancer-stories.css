@@ -1,0 +1,124 @@
+/* The new fiverr.com home's "Hire people, not profiles" (#201): three tall cards with a dark
+   gradient at the bottom and white text on it */
+.freelancer-stories {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  padding-block: var(--space-xl);
+}
+
+.freelancer-stories-header h2 {
+  font-size: 40px;
+  line-height: 40px;
+  font-weight: 300;
+  color: var(--clr-text-dark);
+}
+
+.freelancer-stories-header p {
+  margin-block-start: var(--space-xs);
+  font-size: var(--fs-md);
+  line-height: 24px;
+  color: var(--clr-text-light);
+}
+
+.freelancer-stories-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.freelancer-story {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 424 / 600;
+  border-radius: 15px;
+  background-color: var(--clr-bg-light);
+}
+
+.freelancer-story img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+@media (hover: hover) {
+  .freelancer-story:hover img {
+    transform: scale(1.05);
+  }
+}
+
+.freelancer-story-text {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: 64px 20px 32px;
+  background: linear-gradient(transparent, var(--clr-overlay-dark) 94%);
+  color: var(--clr-bg);
+}
+
+.freelancer-story-person {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.freelancer-story-text h3 {
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--clr-bg);
+}
+
+.freelancer-story-person p {
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--clr-border-light);
+}
+
+.freelancer-story-quote {
+  font-size: var(--fs-md);
+  line-height: 24px;
+}
+
+.freelancer-stories-cta {
+  font-size: var(--fs-md);
+  line-height: 24px;
+  text-align: center;
+  color: var(--clr-text-dark);
+}
+
+.freelancer-stories-cta a {
+  font-weight: 600;
+  color: var(--clr-text-dark);
+  text-decoration: underline;
+}
+
+/* Tablet and mobile: a sideways row of cards (the page itself never scrolls sideways) */
+@media (max-width: 899px) {
+  .freelancer-stories-list {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .freelancer-stories-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .freelancer-story {
+    flex: 0 0 min(300px, 80%);
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 599px) {
+  .freelancer-stories-header h2 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}

@@ -1,46 +1,39 @@
-// The saved gig ids of each user, in localStorage under `wishlist_<userId>`.
-// Async like the other services, so it can move to an API without changing the callers.
-const STORAGE_KEY_PREFIX = 'wishlist_'
+import { httpService } from './http.service'
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// The logged in user's saved gigs, in the DB through /api/wishlist (#143)
 export const wishlistService = {
   query,
+  queryGigs,
   add,
   remove,
   countSaves,
 }
 
-async function query(userId) {
-  return _load(userId)
+// The saved gig ids, for the hearts on the cards
+function query() {
+  return httpService.get('wishlist', { ids: 1 })
 }
 
-async function add(userId, gigId) {
-  const gigIds = _load(userId)
-  if (gigIds.includes(gigId)) return gigIds
-  const updatedIds = [...gigIds, gigId]
-  _save(userId, updatedIds)
-  return updatedIds
+// The saved gigs in the card shape, the last saved first (the Wishlist page)
+function queryGigs() {
+  return httpService.get('wishlist')
 }
 
-async function remove(userId, gigId) {
-  const updatedIds = _load(userId).filter((id) => id !== gigId)
-  _save(userId, updatedIds)
-  return updatedIds
+function add(gigId) {
+  return httpService.post('wishlist', { gigId })
 }
 
+function remove(gigId) {
+  return httpService.delete(`wishlist/${gigId}`)
+}
+
+// How many other users saved the gig (the gig page's saves count, #192). A demo gig (g101)
+// isn't in the DB, so nobody saved it there.
 async function countSaves(gigId, excludeUserId = '') {
-  return Object.keys(localStorage).filter(
-    (key) =>
-      key.startsWith(STORAGE_KEY_PREFIX) &&
-      key !== STORAGE_KEY_PREFIX + excludeUserId &&
-      _load(key.slice(STORAGE_KEY_PREFIX.length)).includes(gigId),
-  ).length
-}
-
-function _load(userId) {
-  const stored = localStorage.getItem(STORAGE_KEY_PREFIX + userId)
-  return stored ? JSON.parse(stored) : []
-}
-
-function _save(userId, gigIds) {
-  localStorage.setItem(STORAGE_KEY_PREFIX + userId, JSON.stringify(gigIds))
+  if (!UUID_REGEX.test(gigId)) return 0
+  const params = excludeUserId ? { excludeUserId } : undefined
+  const { count } = await httpService.get(`wishlist/${gigId}`, params)
+  return count
 }

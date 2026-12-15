@@ -317,7 +317,7 @@ docker compose down
 ### הקמה (פעם אחת)
 
 1. ב-Render: **New** → **Blueprint**, ובוחרים את ה-repo. Render קורא את `render.yaml` ויוצר את השירות.
-2. ממלאים את משתני הסביבה ש-Render מבקש: `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+2. ממלאים את משתני הסביבה ש-Render מבקש: `DATABASE_URL`, `DIRECT_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 3. ב-Supabase: **Authentication** → **URL Configuration**, ומעדכנים את **Site URL** לכתובת של Render (`https://<name>.onrender.com`).
 4. משנים משתנה שמתחיל ב-`VITE_`? צריך deploy חדש, כי הוא נכנס לפרונט בזמן ה-build.
 

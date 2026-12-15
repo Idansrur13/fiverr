@@ -1,0 +1,71 @@
+/* The new fiverr.com home's FAQs (#202): the title on the left, the accordion on the right */
+.home-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 306px) minmax(0, 1fr);
+  gap: 64px;
+  padding-block: var(--space-xl);
+}
+
+.home-faq > h2 {
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 300;
+  color: var(--clr-text-dark);
+}
+
+.home-faq-list li {
+  padding-block: var(--space-lg);
+  border-block-end: 1px solid var(--clr-divider);
+}
+
+.home-faq-list li:first-child {
+  padding-block-start: 0;
+}
+
+.home-faq-list h3 {
+  font-size: inherit;
+}
+
+.home-faq-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 700;
+  color: var(--clr-text-dark);
+  text-align: start;
+}
+
+.home-faq-list button svg {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.home-faq-list button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.home-faq-list p {
+  padding: var(--space-sm) 36px 0 0;
+  font-size: var(--fs-md);
+  line-height: 24px;
+  color: var(--clr-text-light);
+}
+
+@media (max-width: 899px) {
+  .home-faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .home-faq > h2 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}

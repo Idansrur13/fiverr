@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
@@ -7,6 +7,7 @@ import { AppLoginModal } from './AppLoginModal'
 import { store } from '../store/store'
 import { SET_WISHLIST } from '../store/wishlist.reducer'
 import { CLOSE_LOGIN_MODAL, LOGOUT, SET_USER } from '../store/user.reducer'
+import { wishlistService } from '../services/wishlist.service'
 
 const gig = { id: 'g101', title: 'I will design a logo' }
 const loggedinUser = { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' }
@@ -30,10 +31,14 @@ describe('GigSaveShare', () => {
     })
   })
 
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('counts the saves of other users and adds the own save', async () => {
-    localStorage.setItem('wishlist_u1', JSON.stringify([gig.id]))
-    localStorage.setItem('wishlist_u2', JSON.stringify([gig.id, 'g102']))
-    localStorage.setItem('wishlist_u3', JSON.stringify(['g102']))
+    // Two other users saved the gig (the count comes from GET /api/wishlist/[gigId], #143)
+    const countSpy = vi.spyOn(wishlistService, 'countSaves').mockResolvedValue(2)
+    vi.spyOn(wishlistService, 'add').mockResolvedValue({ gigId: gig.id })
     renderSaveShare()
 
     expect(await screen.findByText('2')).toBeInTheDocument()
@@ -46,6 +51,7 @@ describe('GigSaveShare', () => {
     expect(
       screen.getByRole('button', { name: 'Remove from wishlist' }),
     ).toHaveAccessibleDescription('Remove from list')
+    expect(countSpy).toHaveBeenCalledWith(gig.id, loggedinUser.id)
   })
 
   it('opens the more menu and closes it on Escape', async () => {

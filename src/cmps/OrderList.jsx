@@ -78,7 +78,7 @@ export function OrderList({ orders }) {
                   {formatDate(order.dueAt)}
                 </td>
                 <td data-label="Total" className="buyer-order-total">
-                  {formatPrice(order.total ?? order.price)}
+                  {formatPrice(order.total ?? order.price, { withCents: true })}
                 </td>
                 <td data-label="Status" className="buyer-order-status">
                   <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
@@ -115,7 +115,7 @@ export function OrderList({ orders }) {
               </div>
               <div>
                 <dt>Total</dt>
-                <dd>{formatPrice(order.total ?? order.price)}</dd>
+                <dd>{formatPrice(order.total ?? order.price, { withCents: true })}</dd>
               </div>
             </dl>
             <div className="buyer-order-card-footer">

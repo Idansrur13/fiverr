@@ -1,0 +1,58 @@
+/* The new fiverr.com home's AI experts banner (#202) */
+.ai-experts-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: 64px;
+  border-radius: calc(var(--radius-md) * 2);
+  background-color: var(--clr-bg-ai-banner);
+  color: var(--clr-bg);
+}
+
+.ai-experts-banner h2 {
+  max-width: 528px;
+  font-size: 52px;
+  line-height: 55px;
+  font-weight: 300;
+  color: var(--clr-bg);
+}
+
+.ai-experts-banner p {
+  max-width: 528px;
+  font-size: var(--fs-md);
+  line-height: 24px;
+}
+
+.ai-experts-banner a {
+  margin-block-start: var(--space-md);
+  padding: 11px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--clr-bg);
+  font-size: var(--fs-md);
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--clr-text-dark);
+}
+
+.ai-experts-banner a:hover {
+  background-color: var(--clr-bg-light);
+}
+
+@media (max-width: 899px) {
+  .ai-experts-banner {
+    padding: var(--space-xl) var(--space-lg);
+  }
+
+  .ai-experts-banner h2 {
+    font-size: 36px;
+    line-height: 44px;
+  }
+}
+
+@media (max-width: 599px) {
+  .ai-experts-banner h2 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}

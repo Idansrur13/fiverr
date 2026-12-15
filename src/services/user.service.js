@@ -12,6 +12,7 @@ const DEMO_USER = {
 }
 
 const GIG_STORAGE_KEY = 'gigDB'
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const REDIRECT_ERROR_PARAMS = ['error', 'error_code', 'error_description']
 
 // One set of level texts for the whole app (cards, gig page, seller profile)
@@ -40,6 +41,7 @@ export const userService = {
   logout,
   getSessionUser,
   getMe,
+  becomeSeller,
   onAuthChange,
   getAccessToken,
   getById,
@@ -116,6 +118,10 @@ function getMe() {
   return httpService.get('users/me')
 }
 
+function becomeSeller() {
+  return httpService.post('users/me/seller')
+}
+
 function onAuthChange(onChange) {
   if (!isSupabaseConfigured()) return () => {}
   let subscription = null
@@ -167,11 +173,13 @@ function getLevelDiamonds(level) {
   return LEVEL_DIAMONDS[level] || ''
 }
 
-// A seller's public profile in the same shape as GET /api/users/[id]. Until the frontend
-// moves to the API (after #36), it's built from the local gigs: the owner of the gigs,
-// the rating over all their reviews, and their ACTIVE gigs.
+// A seller's public profile in the shape of GET /api/users/[id].
+// A seller from the DB (a UUID) comes from the API. A demo seller is built from the local
+// gigs: the owner of the gigs, the rating over all their reviews, and their ACTIVE gigs.
 // An unknown user throws an error with status 404, so the page can tell it from other errors.
 async function getById(userId) {
+  if (_isDbId(userId)) return _getDbUser(userId)
+
   const gigs = await storageService.query(GIG_STORAGE_KEY)
   const sellerGigs = gigs.filter((gig) => gig.owner?.id === userId)
   if (!sellerGigs.length) {
@@ -199,7 +207,21 @@ async function getById(userId) {
     createdAt,
     rating: total ? avg : null,
     reviewsCount: total,
-    gigs: sellerGigs.filter((gig) => gig.status === 'ACTIVE'),
+    gigs: sellerGigs.filter((gig) => gig.status === 'ACTIVE').map(reviewService.addRating),
     reviews,
   }
+}
+
+async function _getDbUser(userId) {
+  try {
+    return await httpService.get(`users/${userId}`)
+  } catch (err) {
+    // axios keeps the status on err.response; the pages read it from err.status
+    if (err.response?.status) err.status = err.response.status
+    throw err
+  }
+}
+
+function _isDbId(id) {
+  return typeof id === 'string' && UUID_REGEX.test(id)
 }

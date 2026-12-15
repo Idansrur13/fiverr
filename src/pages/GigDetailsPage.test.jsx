@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { Link, MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { GigDetailsPage } from './GigDetailsPage'
@@ -25,7 +25,7 @@ vi.mock('../services/gig.service', () => ({
   },
 }))
 
-const gig = gigs.find((item) => item.id === 'g101')
+const gig = reviewService.addRating(gigs.find((item) => item.id === 'g101'))
 const relatedGig = gigs.find((item) => item.id !== gig.id && item.category === gig.category)
 const sellerRelatedGig = gigs.find((item) => item.id !== gig.id && item.owner.id === gig.owner.id)
 let intersectionObservers
@@ -120,6 +120,15 @@ describe('GigDetailsPage', () => {
     renderWithRoute('g101')
     expect(gigService.getById).toHaveBeenCalledWith('g101')
     expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
+  })
+
+  it('uses the gig title style, not the page title style', async () => {
+    gigService.getById.mockResolvedValue(gig)
+
+    renderWithRoute('g101')
+    const title = await screen.findByRole('heading', { level: 1, name: gig.title })
+    expect(title).toHaveClass('gig-page-title')
+    expect(title).not.toHaveClass('page-title')
   })
 
   it('shows a not found message for an unknown gig id', async () => {
@@ -246,7 +255,116 @@ describe('GigDetailsPage', () => {
     renderWithRoute(gigId)
 
     expect(await screen.findByText(apiReview.txt)).toBeInTheDocument()
-    expect(reviewService.getByGig).toHaveBeenCalledWith(gigId)
+    expect(reviewService.getByGig).toHaveBeenCalledWith(gigId, {
+      sort: 'relevant',
+      rating: null,
+      q: '',
+      page: 1,
+    })
+  })
+
+  it('keeps the stars stats of the whole gig while paging and filtering the reviews', async () => {
+    const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
+    const { reviews: _reviews, ...gigWithoutReviews } = gig
+    const pageReviews = (from, rating) =>
+      Array.from({ length: 5 }, (_, idx) => ({
+        id: `api-review-${from + idx}`,
+        rating,
+        txt: `API review ${from + idx}`,
+        by: { fullname: 'API Reviewer' },
+      }))
+    gigService.getById.mockResolvedValue({
+      ...gigWithoutReviews,
+      id: gigId,
+      rating: 4.7,
+      reviewsCount: 23,
+      starCounts: { 5: 15, 4: 8, 3: 0, 2: 0, 1: 0 },
+    })
+    vi.spyOn(reviewService, 'getByGig').mockImplementation((id, { rating, page }) =>
+      Promise.resolve({
+        reviews: pageReviews(page * 10 + (rating || 0) * 100, rating || 5),
+        total: rating === 4 ? 8 : 23,
+        hasMore: true,
+      }),
+    )
+    const expectWholeGigStats = () => {
+      expect(screen.getByRole('heading', { name: '23 reviews for this Gig' })).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'Rated 4.7 out of 5' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: '5 star reviews' })).toHaveAttribute(
+        'aria-valuenow',
+        '15',
+      )
+      expect(screen.getByRole('progressbar', { name: '4 star reviews' })).toHaveAttribute(
+        'aria-valuenow',
+        '8',
+      )
+    }
+
+    renderWithRoute(gigId)
+    expect(await screen.findByText('API review 10')).toBeInTheDocument()
+    expectWholeGigStats()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show More Reviews' }))
+    expect(await screen.findByText('API review 20')).toBeInTheDocument()
+    expectWholeGigStats()
+
+    fireEvent.click(screen.getByRole('button', { name: /4 Stars/ }))
+    expect(await screen.findByText('API review 410')).toBeInTheDocument()
+    expectWholeGigStats()
+  })
+
+  it('resets the sort and the star filter when opening another gig', async () => {
+    const otherGig = gigs.find((item) => item.id !== gig.id && item.reviews?.length)
+    gigService.getById.mockImplementation((id) =>
+      Promise.resolve(reviewService.addRating(gigs.find((item) => item.id === id))),
+    )
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/gig/g101']}>
+          <Link to={`/gig/${otherGig.id}`}>Open other gig</Link>
+          <Routes>
+            <Route path="/gig/:gigId" element={<GigDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    )
+    expect(await screen.findByRole('heading', { name: gig.title })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /1 Star/ }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort By' }), {
+      target: { value: 'recent' },
+    })
+    expect(screen.getByRole('button', { name: /1 Star/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Sort By' })).toHaveValue('recent')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Open other gig' }))
+
+    expect(await screen.findByRole('heading', { name: otherGig.title })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /1 Star/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('combobox', { name: 'Sort By' })).toHaveValue('relevant')
+  })
+
+  it('shows the rating, the reviews count and the stars from the gig', async () => {
+    const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
+    const { reviews: _reviews, ...gigWithoutReviews } = gig
+    gigService.getById.mockResolvedValue({
+      ...gigWithoutReviews,
+      id: gigId,
+      rating: 4.8,
+      reviewsCount: 1234,
+      starCounts: { 5: 1100, 4: 100, 3: 30, 2: 4, 1: 0 },
+    })
+    vi.spyOn(reviewService, 'getByGig').mockResolvedValue([])
+
+    renderWithRoute(gigId)
+
+    expect(await screen.findByText('(1,234 reviews)')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1,234 reviews for this Gig' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rated 4.8 out of 5' })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '5 star reviews' })).toHaveAttribute(
+      'aria-valuenow',
+      '1100',
+    )
   })
 
   it('scrolls to the top when navigating to another gig', async () => {

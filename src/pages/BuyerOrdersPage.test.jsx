@@ -101,6 +101,14 @@ describe('BuyerOrdersPage', () => {
     expect(screen.queryByRole('row', { name: /Other buyer gig/ })).not.toBeInTheDocument()
   })
 
+  it('uses the shared page title style', async () => {
+    renderBuyerOrdersPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'My Orders' })).toHaveClass(
+      'page-title',
+    )
+  })
+
   it('groups pending and in progress orders under Active', async () => {
     renderBuyerOrdersPage()
 

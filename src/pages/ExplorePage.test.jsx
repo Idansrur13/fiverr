@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -10,6 +10,7 @@ import { useFilterSearchParams } from '../customHooks/useFilterSearchParams'
 import { store } from '../store/store'
 import { setFilterBy } from '../store/gig.actions'
 import { gigService } from '../services/gig.service'
+import { categoryService } from '../services/category.service'
 import { httpService } from '../services/http.service'
 import demoGigs from '../data/gigs.json'
 
@@ -175,7 +176,7 @@ describe('ExplorePage', () => {
     renderPage('/explore?txt=logo')
 
     const title = screen.getByRole('heading', { level: 1, name: 'Results for logo' })
-    expect(title).toHaveClass('explore-page-search-title')
+    expect(title).toHaveClass('page-title', 'explore-page-search-title')
     // Like fiverr.com: only the search word is bold, and there are no quotes
     expect(title.querySelector('b')).toHaveTextContent(/^logo$/)
     const logoGigs = demoGigs.filter((gig) => gig.title.toLowerCase().includes('logo'))
@@ -187,6 +188,7 @@ describe('ExplorePage', () => {
 
     const title = screen.getByRole('heading', { level: 1, name: 'Music & Audio' })
     // A category title is the bold one; only a search title is lighter (fiverr.com)
+    expect(title).toHaveClass('page-title')
     expect(title).not.toHaveClass('explore-page-search-title')
     const musicGigs = demoGigs.filter((gig) => gig.category === 'music-audio')
     const previews = await screen.findAllByRole('article')
@@ -194,6 +196,36 @@ describe('ExplorePage', () => {
     musicGigs.forEach((gig) => {
       expect(screen.getByRole('heading', { name: gig.title })).toBeInTheDocument()
     })
+  })
+
+  it('shows the breadcrumb with the category', async () => {
+    renderPage('/explore?category=digital-marketing')
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
+    expect(within(breadcrumb).getByRole('link', { name: 'Digital Marketing' })).toHaveAttribute(
+      'href',
+      '/categories/digital-marketing',
+    )
+    await screen.findAllByRole('article')
+  })
+
+  it('shows no breadcrumb for a search without a category', async () => {
+    renderPage('/explore?txt=logo')
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
+    await screen.findAllByRole('article')
+  })
+
+  it('shows the category description under the title', async () => {
+    renderPage('/explore?category=digital-marketing')
+
+    const title = screen.getByRole('heading', { level: 1, name: 'Digital Marketing' })
+    const description = screen.getByText(categoryService.getCategory('digital-marketing').tagline)
+    expect(description).toHaveClass('explore-page-description')
+    // Right under the title
+    expect(title.nextElementSibling).toBe(description)
+    await screen.findAllByRole('article')
   })
 
   it('reads the filter from the url on load', async () => {
@@ -283,7 +315,7 @@ describe('ExplorePage', () => {
     // Start on a gig page, so Explore mounts fresh after the search, like in Idan's report
     renderPage('/gig/g101', { withHeader: true })
 
-    await user.type(screen.getByRole('searchbox'), 'logo{Enter}')
+    await user.type(screen.getByRole('combobox'), 'logo{Enter}')
 
     expect(getUrlSearch()).toBe('?txt=logo')
     expect(screen.getByRole('heading', { level: 1, name: 'Results for logo' })).toBeInTheDocument()

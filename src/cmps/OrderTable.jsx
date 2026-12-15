@@ -85,7 +85,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                     {formatOrderDate(order.dueAt)}
                   </td>
                   <td data-label="Total" className="order-table-total">
-                    {formatPrice(amount)}
+                    {formatPrice(amount, { withCents: true })}
                   </td>
                   <td data-label="Status" className="order-table-status">
                     <OrderStatusBadge status={order.status} dueAt={order.dueAt} />

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useLocation, useParams } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { CategoryBar } from './CategoryBar'
 import { store } from '../store/store'
@@ -19,6 +19,10 @@ const CATEGORY_NAMES = [
   'AI Services',
 ]
 
+function CategoryStub() {
+  return <h1>Category page {useParams().slug}</h1>
+}
+
 function ExploreStub() {
   return <h1>Explore page {useLocation().search}</h1>
 }
@@ -31,6 +35,7 @@ function renderCategoryBar(path = '/') {
         <Routes>
           <Route path="/" element={<h1>Home page</h1>} />
           <Route path="/explore" element={<ExploreStub />} />
+          <Route path="/categories/:slug" element={<CategoryStub />} />
         </Routes>
       </MemoryRouter>
     </Provider>,
@@ -49,18 +54,14 @@ describe('CategoryBar', () => {
     })
   })
 
-  it('sets filterBy.category and navigates to /explore on click', async () => {
+  it('links a category to its category page', async () => {
     const user = userEvent.setup()
-    setFilterBy({ txt: 'logo' })
     renderCategoryBar()
 
     await user.click(screen.getByRole('button', { name: 'Programming & Tech' }))
 
-    const { filterBy } = store.getState().gigModule
-    expect(filterBy.category).toBe('programming-tech')
-    expect(filterBy.txt).toBe('')
     expect(
-      screen.getByRole('heading', { name: 'Explore page ?category=programming-tech' }),
+      screen.getByRole('heading', { name: 'Category page programming-tech' }),
     ).toBeInTheDocument()
   })
 
