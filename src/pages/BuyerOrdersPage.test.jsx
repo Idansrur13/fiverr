@@ -220,4 +220,14 @@ describe('BuyerOrdersPage', () => {
     const row = await screen.findByRole('row', { name: /Large total gig/ })
     expect(within(row).getByText('$2,057.25')).toBeInTheDocument()
   })
+
+  it('puts the due date, total and status of My Orders on the right', async () => {
+    renderBuyerOrdersPage()
+
+    await screen.findAllByRole('row')
+    expect(screen.getByRole('columnheader', { name: 'Due on' })).toHaveClass('buyer-order-due')
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toHaveClass('buyer-order-total')
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toHaveClass('buyer-order-status')
+    expect(screen.getByRole('columnheader', { name: 'Gig' })).not.toHaveClass('buyer-order-due')
+  })
 })

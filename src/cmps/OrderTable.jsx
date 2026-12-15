@@ -49,14 +49,18 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
             <tr>
               <th scope="col">{partyLabel}</th>
               <th scope="col">Gig</th>
-              <th scope="col">Due on</th>
+              <th scope="col" className="order-table-due">
+                Due on
+              </th>
               <th scope="col" className="order-table-total">
                 Total
               </th>
               <th scope="col" className="order-table-status">
                 Status
               </th>
-              <th scope="col">Actions</th>
+              <th scope="col" className="order-table-actions-cell">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -80,7 +84,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                   </td>
                   <td
                     data-label="Due on"
-                    className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
+                    className={`order-table-due order-due-date${isLateOrder(order) ? ' is-overdue' : ''}`}
                   >
                     {formatOrderDate(order.dueAt)}
                   </td>
@@ -90,7 +94,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                   <td data-label="Status" className="order-table-status">
                     <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
                   </td>
-                  <td data-label="Actions">
+                  <td data-label="Actions" className="order-table-actions-cell">
                     <div className="order-table-actions">
                       {nextStatuses.map((status) => (
                         <button

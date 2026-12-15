@@ -81,6 +81,7 @@
   border-bottom: 1px solid var(--clr-border);
 }
 
+.buyer-order-table .buyer-order-due,
 .buyer-order-table .buyer-order-total,
 .buyer-order-table .buyer-order-status {
   text-align: end;

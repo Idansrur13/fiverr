@@ -92,34 +92,35 @@
 .orders-dropdown-status {
   padding: 2px var(--space-sm);
   border-radius: var(--radius-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 
+/* The same status colors as the orders tables (#242) */
 .orders-dropdown-status[data-status='PENDING'] {
-  background-color: color-mix(in srgb, var(--clr-star) 20%, transparent);
-  color: #a15c00;
+  color: var(--clr-status-pending);
+  background-color: var(--clr-status-pending-bg);
 }
 
 .orders-dropdown-status[data-status='IN_PROGRESS'] {
-  background-color: #e8f0fe;
-  color: #1a5fd1;
+  color: var(--clr-status-in-progress);
+  background-color: var(--clr-status-in-progress-bg);
 }
 
 .orders-dropdown-status[data-status='DELIVERED'] {
-  background-color: #f1eafd;
-  color: #6b3fd1;
+  color: var(--clr-status-delivered);
+  background-color: var(--clr-status-delivered-bg);
 }
 
 .orders-dropdown-status[data-status='COMPLETED'] {
-  background-color: color-mix(in srgb, var(--clr-primary) 15%, transparent);
-  color: var(--clr-primary-dark);
+  color: var(--clr-status-completed);
+  background-color: var(--clr-status-completed-bg);
 }
 
 .orders-dropdown-status[data-status='CANCELLED'] {
-  background-color: color-mix(in srgb, var(--clr-error) 12%, transparent);
-  color: var(--clr-error);
+  color: var(--clr-status-cancelled);
+  background-color: var(--clr-status-cancelled-bg);
 }
 
 .orders-dropdown-message {

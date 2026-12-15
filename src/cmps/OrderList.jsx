@@ -46,7 +46,9 @@ export function OrderList({ orders }) {
             <tr>
               <th scope="col">Gig</th>
               <th scope="col">Seller</th>
-              <th scope="col">Due on</th>
+              <th scope="col" className="buyer-order-due">
+                Due on
+              </th>
               <th scope="col" className="buyer-order-total">
                 Total
               </th>
@@ -73,7 +75,7 @@ export function OrderList({ orders }) {
                 <td data-label="Seller">{order.seller?.fullname || 'Seller'}</td>
                 <td
                   data-label="Due on"
-                  className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
+                  className={`buyer-order-due order-due-date${isLateOrder(order) ? ' is-overdue' : ''}`}
                 >
                   {formatDate(order.dueAt)}
                 </td>
