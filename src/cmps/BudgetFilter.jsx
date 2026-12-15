@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FilterRadio } from './FilterRadio'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 // Like fiverr.com: three ranges from the results (priceRanges, see gigService.getPriceRanges)
 // and a Custom "Up to". Every choice is saved as minPrice / maxPrice, which are in the URL.
@@ -84,21 +85,21 @@ function getBudgetOptions(priceRanges) {
     {
       id: 'value',
       label: 'Value',
-      hint: `Under $${lowMax}`,
+      hint: `Under ${formatPrice(lowMax)}`,
       minPrice: '',
       maxPrice: getCentBelow(lowMax),
     },
     {
       id: 'mid-range',
       label: 'Mid-range',
-      hint: `$${lowMax}-$${highMin - 1}`,
+      hint: `${formatPrice(lowMax)}-${formatPrice(highMin - 1)}`,
       minPrice: `${lowMax}`,
       maxPrice: getCentBelow(highMin),
     },
     {
       id: 'high-end',
       label: 'High-end',
-      hint: `$${highMin} & Above`,
+      hint: `${formatPrice(highMin)} & Above`,
       minPrice: `${highMin}`,
       maxPrice: '',
     },

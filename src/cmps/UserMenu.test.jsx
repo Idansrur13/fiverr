@@ -97,11 +97,33 @@ describe('UserMenu', () => {
     expect(screen.getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders')
     // The wishlist is the heart in the header's icons row now
     expect(screen.queryByRole('link', { name: 'Wishlist' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument()
+  })
+
+  it('shows Become a Seller to a user who is not a seller', async () => {
+    const { user } = renderMenu()
+    setUser({ ...loggedinUser, isSeller: false })
+
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+
+    expect(screen.getByRole('link', { name: 'Become a Seller' })).toHaveAttribute(
+      'href',
+      '/start_selling',
+    )
+    expect(screen.queryByRole('link', { name: 'Switch to selling' })).not.toBeInTheDocument()
+  })
+
+  it('shows Switch to selling to a seller', async () => {
+    const { user } = renderMenu()
+    setUser({ ...loggedinUser, isSeller: true })
+
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+
     expect(screen.getByRole('link', { name: 'Switch to selling' })).toHaveAttribute(
       'href',
       '/seller/dashboard',
     )
-    expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Become a Seller' })).not.toBeInTheDocument()
   })
 
   it('logs out and clears the user on Logout', async () => {

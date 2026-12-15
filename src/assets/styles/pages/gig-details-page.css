@@ -231,10 +231,6 @@
 
 .gig-overview h1 {
   padding-bottom: var(--space-md);
-  color: var(--clr-text);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 36px;
   overflow-wrap: anywhere;
 }
 
@@ -347,6 +343,7 @@
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
@@ -354,9 +351,10 @@
   display: none;
 }
 
+/* Three whole cards in view, the rest scroll (a fixed width, so the grid never squeezes them) */
 .related-gigs-list {
   display: grid;
-  grid-auto-columns: minmax(0, 31%);
+  grid-auto-columns: calc((100% - 2 * var(--space-md)) / 3);
   grid-auto-flow: column;
   gap: var(--space-md);
 }
@@ -364,6 +362,7 @@
 .related-gigs-list > .gig-preview {
   width: 100%;
   min-width: 0;
+  scroll-snap-align: start;
 }
 
 .related-gigs-loading,

@@ -14,7 +14,9 @@ const STATUS_TABS = [
 ]
 
 function getInitialTab(tabParam) {
-  const tab = STATUS_TABS.find((item) => item.status.toLowerCase() === tabParam?.toLowerCase())
+  const tab = STATUS_TABS.find(
+    (item) => item.status.toLowerCase() === tabParam?.toLowerCase(),
+  )
   return tab?.status || 'ACTIVE'
 }
 
@@ -98,7 +100,7 @@ export function BuyerOrdersPage() {
   return (
     <section className="orders-page buyer-orders-page">
       <header className="buyer-orders-header">
-        <h1>My Orders</h1>
+        <h1 className="page-title">My Orders</h1>
       </header>
 
       <div className="status-tabs order-status-tabs" role="tablist" aria-label="Order status">

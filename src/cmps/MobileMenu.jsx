@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { X } from 'lucide-react'
 import { categoryService } from '../services/category.service'
-import { utilService } from '../services/util.service'
 
 const CATEGORIES = categoryService.getCategories()
 // The same width where the header shows ☰ (app-header.css)
@@ -10,6 +10,7 @@ const DESKTOP_QUERY = '(min-width: 1161px)'
 
 export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {} }) {
   const panelRef = useRef(null)
+  const isSeller = useSelector((storeState) => Boolean(storeState.userModule.user?.isSeller))
 
   // Close on a click outside the panel, or on Escape (focus goes back to the hamburger)
   useEffect(() => {
@@ -95,13 +96,26 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
                 Explore
               </Link>
             </li>
-            <li>
-              <Link to="/seller/dashboard" onClick={() => onClose()}>
-                Freelance on makerr
-              </Link>
-            </li>
+            {!isLoggedIn && (
+              <li>
+                <Link to="/seller/dashboard" onClick={() => onClose()}>
+                  Freelance on makerr
+                </Link>
+              </li>
+            )}
             {isLoggedIn && (
               <>
+                <li>
+                  {isSeller ? (
+                    <Link to="/seller/dashboard" onClick={() => onClose()}>
+                      Switch to selling
+                    </Link>
+                  ) : (
+                    <Link to="/start_selling" onClick={() => onClose()}>
+                      Become a Seller
+                    </Link>
+                  )}
+                </li>
                 <li>
                   <Link to="/orders" onClick={() => onClose()}>
                     Orders
@@ -130,7 +144,7 @@ export function MobileMenu({ onClose, isLoggedIn = false, onOpenLogin = () => {}
           <ul className="mobile-menu-links">
             {CATEGORIES.map(({ name, slug }) => (
               <li key={slug}>
-                <Link to={utilService.getExploreUrl({ category: slug })} onClick={() => onClose()}>
+                <Link to={categoryService.getCategoryUrl(slug)} onClick={() => onClose()}>
                   {name}
                 </Link>
               </li>

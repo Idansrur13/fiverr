@@ -79,7 +79,7 @@ describe('GET /api/users/[id]', () => {
       username: SELLER_ID,
       reviewsCount: sellerReviews.length,
     })
-    expect(res.body.rating).toBeCloseTo(avgRating)
+    expect(res.body.rating).toBe(Math.round(avgRating * 10) / 10)
   })
 
   it('returns only the active gigs of the seller', async () => {
@@ -91,7 +91,10 @@ describe('GET /api/users/[id]', () => {
     res.body.gigs.forEach((gig) => {
       expect(gig.owner.id).toBe(toUuid(SELLER_ID))
       expect(gig).toHaveProperty('price')
-      expect(gig).toHaveProperty('reviews')
+      expect(gig).not.toHaveProperty('reviews')
+      const demoGig = sellerGigs.find(({ id }) => toUuid(id) === gig.id)
+      expect(gig.reviewsCount).toBe(demoGig.reviews.length)
+      expect(gig.rating).toBeGreaterThanOrEqual(1)
     })
   })
 

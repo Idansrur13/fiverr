@@ -5,12 +5,14 @@ import {
   isValidStatusTransition,
 } from '../../shared/order-status.js'
 import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service.js'
+import { httpService } from './http.service'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
 
 export { getNextStatuses, isValidStatusTransition }
 
 const STORAGE_KEY = 'orderDB'
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export const orderService = {
   query,
@@ -20,16 +22,22 @@ export const orderService = {
 }
 
 async function query({ buyerId, sellerId, role, status } = {}) {
-  const orders = await storageService.query(STORAGE_KEY)
   const resolvedRole = role || (sellerId ? 'seller' : 'buyer')
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
-  const userOrders = orders.filter((order) =>
-    resolvedRole === 'seller'
-      ? (order.sellerId || order.seller?.id) === userId
-      : (order.buyerId || order.buyer?.id) === userId,
-  )
+  const [localOrders, dbOrders] = await Promise.all([
+    storageService.query(STORAGE_KEY),
+    isDbId(userId) ? queryDbOrders(resolvedRole) : [],
+  ])
+  const userOrders = [
+    ...dbOrders,
+    ...localOrders.filter((order) =>
+      resolvedRole === 'seller'
+        ? (order.sellerId || order.seller?.id) === userId
+        : (order.buyerId || order.buyer?.id) === userId,
+    ),
+  ]
   const counts = getOrderCounts(userOrders)
   const filteredOrders = userOrders.filter((order) => {
     if (!status) return true
@@ -43,8 +51,12 @@ async function query({ buyerId, sellerId, role, status } = {}) {
   return sortedOrders
 }
 
+async function queryDbOrders(role) {
+  const { orders } = await httpService.get('orders', { role })
+  return orders
+}
+
 async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
-  const now = Date.now()
   if (
     !Number.isSafeInteger(Number(quantity)) ||
     Number(quantity) < 1 ||
@@ -53,11 +65,21 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
     throw new Error(`quantity must be a positive integer no greater than ${MAX_ORDER_QUANTITY}`)
   }
   const safeQuantity = Math.floor(Number(quantity))
+
+  if (isDbId(gig.id) && isDbId(pkg?.id)) {
+    return httpService.post('orders', {
+      gigId: gig.id,
+      packageId: pkg.id,
+      quantity: safeQuantity,
+      extraIds,
+    })
+  }
+
+  const now = Date.now()
   const selectedExtras = (gig.extras || [])
     .filter((extra) => extraIds.includes(extra.id))
     .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
   const totals = calcOrderTotal(pkg || gig, safeQuantity, selectedExtras)
-
   const order = {
     buyer,
     buyerId: buyer.id,
@@ -72,7 +94,6 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
     package: pkg,
     packageId: pkg?.id,
     quantity: safeQuantity,
-
     extras: selectedExtras,
     ...totals,
     status: 'PENDING',
@@ -84,10 +105,13 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
 }
 
 function getById(orderId) {
+  if (isDbId(orderId)) return httpService.get(`orders/${orderId}`)
   return storageService.get(STORAGE_KEY, orderId)
 }
 
 async function updateStatus(orderId, status) {
+  if (isDbId(orderId)) return httpService.patch(`orders/${orderId}/status`, { status })
+
   const order = await getById(orderId)
   if (!isValidStatusTransition(order.status, status)) {
     throw new Error(`Cannot change order status from ${order.status} to ${status}`)
@@ -103,6 +127,10 @@ async function updateStatus(orderId, status) {
     ...(status === 'COMPLETED' ? { completedAt: updatedAt } : {}),
     ...(status === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
   })
+}
+
+function isDbId(id) {
+  return typeof id === 'string' && UUID_REGEX.test(id)
 }
 
 function getTimestamp(value) {

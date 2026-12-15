@@ -54,6 +54,7 @@ model User {
   conversationsAsA Conversation[] @relation("ConversationUserA")
   conversationsAsB Conversation[] @relation("ConversationUserB")
   messages         Message[]
+  wishlistItems    WishlistItem[]
 }
 
 model Category {
@@ -67,22 +68,23 @@ model Category {
 }
 
 model Gig {
-  id          String     @id @default(uuid()) @db.Uuid
-  ownerId     String     @db.Uuid
-  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  categoryId  String     @db.Uuid
-  category    Category   @relation(fields: [categoryId], references: [id])
-  title       String
-  description String
-  images      String[]
-  tags        String[]
-  status      GigStatus  @default(DRAFT)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  packages    Package[]
-  extras      GigExtra[]
-  orders      Order[]
-  reviews     Review[]
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerId       String         @db.Uuid
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  categoryId    String         @db.Uuid
+  category      Category       @relation(fields: [categoryId], references: [id])
+  title         String
+  description   String
+  images        String[]
+  tags          String[]
+  status        GigStatus      @default(DRAFT)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  packages      Package[]
+  extras        GigExtra[]
+  orders        Order[]
+  reviews       Review[]
+  wishlistItems WishlistItem[]
 
   @@index([ownerId])
   @@index([categoryId])
@@ -134,7 +136,10 @@ model Order {
   total       Decimal     @db.Decimal(10, 2)
   status      OrderStatus @default(PENDING)
   dueAt       DateTime
+  startedAt   DateTime?
   deliveredAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   review      Review?
@@ -185,4 +190,16 @@ model Message {
   readAt         DateTime?
 
   @@index([conversationId, createdAt])
+}
+
+// A gig a user saved with the heart (#143). One row per user and gig, gone with either of them.
+model WishlistItem {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gigId     String   @db.Uuid
+  gig       Gig      @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, gigId])
+  @@index([gigId])
 }

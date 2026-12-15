@@ -15,7 +15,9 @@ const STATUS_TABS = [
 ]
 
 function getInitialTab(tabParam) {
-  const tab = STATUS_TABS.find((item) => item.status.toLowerCase() === tabParam?.toLowerCase())
+  const tab = STATUS_TABS.find(
+    (item) => item.status.toLowerCase() === tabParam?.toLowerCase(),
+  )
   return tab?.status || 'ACTIVE'
 }
 
@@ -76,8 +78,9 @@ export function SellerOrdersPage() {
       if (Number.isFinite(counts?.PENDING) && Number.isFinite(counts?.IN_PROGRESS)) {
         return counts.PENDING + counts.IN_PROGRESS
       }
-      return sortedOrders.filter((order) => ['PENDING', 'IN_PROGRESS'].includes(order.status))
-        .length
+      return sortedOrders.filter((order) =>
+        ['PENDING', 'IN_PROGRESS'].includes(order.status),
+      ).length
     }
     if (status === 'LATE') return sortedOrders.filter((order) => isLateOrder(order)).length
     return sortedOrders.filter((order) => order.status === status).length
@@ -86,7 +89,7 @@ export function SellerOrdersPage() {
   return (
     <section className="seller-orders-page">
       <header className="seller-orders-header">
-        <h1>Manage Orders</h1>
+        <h1 className="page-title">Manage Orders</h1>
       </header>
 
       <div className="seller-order-tabs" role="tablist" aria-label="Order status">

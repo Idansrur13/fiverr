@@ -81,7 +81,7 @@ describe('gigService', () => {
 
     it('getById returns the matching gig', async () => {
       const gig = await gigService.getById('g2')
-      expect(gig).toEqual(testGigs[1])
+      expect(gig).toEqual({ ...testGigs[1], rating: null, reviewsCount: 0 })
     })
 
     it('getById rejects for an unknown id', async () => {

@@ -44,12 +44,10 @@ export function toOrderResponse(order) {
     review: order.review ? toReviewResponse(order.review) : null,
     quantity: order.quantity ?? 1,
     extras: order.extras ?? [],
-    package: order.package
-      ? {
-          ...order.package,
-          price: Number(order.package.price),
-        }
-      : null,
+    package: {
+      ...order.package,
+      price: Number(order.package.price),
+    },
   }
 }
 

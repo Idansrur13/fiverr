@@ -1,16 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { isLateOrder } from '../../shared/order-status.js'
 import { OrderStatusBadge } from './OrderStatusBadge'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 function formatDate(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(date)
-}
-
-function formatPrice(value) {
-  const amount = Number(value)
-  return Number.isFinite(amount) ? `$${amount.toFixed(2)}` : '—'
 }
 
 function OrderAgainLink({ gigId }) {
@@ -73,11 +69,13 @@ export function OrderList({ orders }) {
                 <td data-label="Seller">{order.seller?.fullname || 'Seller'}</td>
                 <td
                   data-label="Due on"
-                  className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
+                  className={
+                    isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
+                  }
                 >
                   {formatDate(order.dueAt)}
                 </td>
-                <td data-label="Total">{formatPrice(order.total ?? order.price)}</td>
+                <td data-label="Total">{formatPrice(order.total ?? order.price, { withCents: true })}</td>
                 <td data-label="Status">
                   <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
                 </td>
@@ -107,13 +105,17 @@ export function OrderList({ orders }) {
               </div>
               <div>
                 <dt>Due on</dt>
-                <dd className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}>
+                <dd
+                  className={
+                    isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
+                  }
+                >
                   {formatDate(order.dueAt)}
                 </dd>
               </div>
               <div>
                 <dt>Total</dt>
-                <dd>{formatPrice(order.total ?? order.price)}</dd>
+                <dd>{formatPrice(order.total ?? order.price, { withCents: true })}</dd>
               </div>
             </dl>
             <div className="buyer-order-card-footer">

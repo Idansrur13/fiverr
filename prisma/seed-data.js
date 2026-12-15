@@ -4,7 +4,7 @@ import { calcOrderTotal, roundToCents } from '../shared/pricing.service.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
-const PACKAGE_TIERS = [
+export const PACKAGE_TIERS = [
   {
     tier: 'BASIC',
     title: 'Basic',
@@ -144,8 +144,10 @@ export function buildSeedData(demoGigs) {
         ...calcOrderTotal(demoGig.price),
         status: 'COMPLETED',
         createdAt: new Date(createdAt),
+        startedAt: new Date(createdAt),
         dueAt: new Date(createdAt + demoGig.daysToMake * DAY),
         deliveredAt: new Date(deliveredAt),
+        completedAt: new Date(reviewedAt),
       })
 
       reviews.push({

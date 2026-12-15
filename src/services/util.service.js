@@ -7,6 +7,11 @@ export const utilService = {
   getFilterFromSearchParams,
   getFilterQuery,
   getExploreUrl,
+  formatReviewsCount,
+}
+
+function formatReviewsCount(count) {
+  return count >= 1000 ? `${Math.floor(count / 1000)}k+` : String(count)
 }
 
 function getFilterFromSearchParams(searchParams) {

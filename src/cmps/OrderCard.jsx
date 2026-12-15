@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { userService } from '../services/user.service'
 import { findPackage } from '../services/package.service'
 import { PackageSelector } from './PackageSelector'
 import { OrderOptionsDrawer } from './OrderOptionsDrawer'
 
-export function OrderCard({ gig, selectedIdx, selectedPackageTier, onPackageSelect, cardRef }) {
+export function OrderCard({ gig, selectedPackageTier, onPackageSelect, cardRef }) {
   const continueButtonRef = useRef(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const navigate = useNavigate()
@@ -13,28 +14,24 @@ export function OrderCard({ gig, selectedIdx, selectedPackageTier, onPackageSele
 
   if (!gig) return null
 
-  const packages = Array.isArray(gig.packages) ? gig.packages : []
-  const requestedPackage = findPackage(packages, selectedPackageTier || searchParams.get('package'))
-  const requestedIdx = requestedPackage ? packages.indexOf(requestedPackage) : 0
-  const activeIdx =
-    Number.isInteger(selectedIdx) && selectedIdx >= 0 && selectedIdx < packages.length
-      ? selectedIdx
-      : requestedIdx
-  const activePkg = packages.length > 0 ? packages[activeIdx] : gig
   const buyer = userService.getLoggedinUser()
-  const isOwnGig = buyer?.id && buyer.id === gig.owner?.id
+  const isOwnGig = buyer.id === gig.owner?.id
+  const packages = gig.packages || []
+  const selectedPkg =
+    findPackage(packages, selectedPackageTier || searchParams.get('package')) || packages[0] || null
+  const shownPackages = packages.length
+    ? packages
+    : [{ price: gig.price, daysToMake: gig.daysToMake }]
+  const selectedIdx = selectedPkg ? packages.indexOf(selectedPkg) : 0
 
-  function handlePackageSelect(idx) {
-    const tier = packages[idx]?.tier
-    if (!tier) return
-
+  function onSelectPackage(idx) {
     if (onPackageSelect) {
-      onPackageSelect(tier)
+      onPackageSelect(packages[idx].tier)
       return
     }
 
     const nextParams = new URLSearchParams(searchParams)
-    nextParams.set('package', tier)
+    nextParams.set('package', packages[idx].tier)
     setSearchParams(nextParams, { replace: true })
   }
 
@@ -46,41 +43,36 @@ export function OrderCard({ gig, selectedIdx, selectedPackageTier, onPackageSele
   function handleContinueFromDrawer({ quantity, extraIds = [] }) {
     setIsDrawerOpen(false)
     const params = new URLSearchParams()
-    if (packages.length > 0 && activePkg?.tier) params.set('package', activePkg.tier)
+    if (selectedPkg) params.set('package', selectedPkg.tier)
     params.set('quantity', String(quantity))
     if (extraIds.length > 0) params.set('extras', extraIds.join(','))
-
-    const query = params.toString()
-    navigate(`/checkout/${gig.id}${query ? `?${query}` : ''}`, {
-      state: { packageId: packages.length > 0 ? activePkg.id : undefined },
-    })
+    navigate(`/checkout/${gig.id}?${params}`, { state: { packageId: selectedPkg?.id } })
   }
 
   return (
     <div className="order-card" ref={cardRef}>
-      <PackageSelector packages={packages} selectedIdx={activeIdx} onSelect={handlePackageSelect} />
-      {packages.length === 0 && (
-        <div className="order-card-gig-details">
-          <strong>${Number(activePkg.price ?? 0)}</strong>
-          <p>{activePkg.daysToMake}-day delivery</p>
-        </div>
-      )}
+      <PackageSelector
+        packages={shownPackages}
+        selectedIdx={selectedIdx}
+        onSelect={onSelectPackage}
+      />
 
       {isOwnGig && <p className="order-card-note">You can&apos;t order your own gig</p>}
       <button
-        ref={continueButtonRef}
         type="button"
         className="order-card-continue-btn"
+        ref={continueButtonRef}
         onClick={handleOpenDrawer}
         disabled={isOwnGig}
       >
-        Continue
+        <span>Continue</span>
+        <ArrowRight size={18} />
       </button>
 
       {isDrawerOpen && (
         <OrderOptionsDrawer
           gig={gig}
-          pkg={packages.length > 0 ? activePkg : null}
+          pkg={selectedPkg}
           openerRef={continueButtonRef}
           onClose={() => setIsDrawerOpen(false)}
           onContinue={handleContinueFromDrawer}

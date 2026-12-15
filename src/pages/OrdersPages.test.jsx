@@ -48,7 +48,10 @@ describe('Orders pages', () => {
     await user.click(within(pendingRow).getByRole('button', { name: 'Approve' }))
 
     expect(await screen.findByRole('heading', { name: 'Active orders' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Active 1' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Active 1' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByRole('row', { name: /Logo design/ })).toHaveTextContent('In progress')
     expect(orderService.updateStatus).toHaveBeenCalledWith('order-1', 'IN_PROGRESS')
   })

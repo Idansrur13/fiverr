@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getNextStatuses } from '../services/order.service'
 import { isLateOrder } from '../../shared/order-status.js'
 import { OrderStatusBadge } from './OrderStatusBadge'
+import { formatPrice } from '../../shared/pricing.service.js'
 
 const ACTION_LABELS = {
   IN_PROGRESS: 'Approve',
@@ -15,11 +16,6 @@ function formatOrderDate(dateValue) {
   const date = new Date(dateValue)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(date)
-}
-
-function formatPrice(price) {
-  const amount = Number(price)
-  return Number.isFinite(amount) ? `$${amount.toFixed(2)}` : '—'
 }
 
 export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
@@ -80,11 +76,13 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                   </td>
                   <td
                     data-label="Due on"
-                    className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
+                    className={
+                      isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
+                    }
                   >
                     {formatOrderDate(order.dueAt)}
                   </td>
-                  <td data-label="Total">{formatPrice(amount)}</td>
+                  <td data-label="Total">{formatPrice(amount, { withCents: true })}</td>
                   <td data-label="Status">
                     <OrderStatusBadge status={order.status} dueAt={order.dueAt} />
                   </td>

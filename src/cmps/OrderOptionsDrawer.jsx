@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
-import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service'
+import { calcOrderTotal, formatPrice, MAX_ORDER_QUANTITY } from '../../shared/pricing.service'
 
 export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef }) {
   const [quantity, setQuantity] = useState(1)
@@ -76,7 +76,7 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
           <section className="order-options-package" aria-label="Selected package">
             <div className="order-options-package-heading">
               <h3>{pkg?.title || pkg?.tier || 'Gig'}</h3>
-              <strong>${Number(activeItem.price).toFixed(2)}</strong>
+              <strong>{formatPrice(activeItem.price, { withCents: true })}</strong>
             </div>
             <p className="order-options-package-description">{pkg?.description || gig?.title}</p>
 
@@ -127,7 +127,7 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
                         </span>
                         {extra.description && <span>{extra.description}</span>}
                         <strong className="order-options-extra-price">
-                          ${Number(extra.price).toFixed(2)}
+                          {formatPrice(extra.price, { withCents: true })}
                         </strong>
                       </span>
                       <input
@@ -151,7 +151,7 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
             className="order-options-continue"
             onClick={() => onContinue({ quantity, extraIds: selectedExtraIds, totals })}
           >
-            Continue (${totals.price.toFixed(2)})
+            Continue ({formatPrice(totals.price, { withCents: true })})
           </button>
           <p>You won&apos;t be charged yet</p>
         </footer>
