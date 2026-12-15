@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ReviewList } from './ReviewList'
+import { reviewService } from '../services/review.service'
 
 const reviews = Array.from({ length: 7 }, (_, idx) => ({
   id: `review-${idx + 1}`,
@@ -10,10 +11,12 @@ const reviews = Array.from({ length: 7 }, (_, idx) => ({
   createdAt: new Date(2026, 0, idx + 1).getTime(),
 }))
 
+const gigId = 'c174c7b5-393d-4c54-921f-dc150ae34f26'
 let originalLanguageDescriptor
 
 describe('ReviewList', () => {
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.useRealTimers()
     if (originalLanguageDescriptor) {
       Object.defineProperty(window.navigator, 'language', originalLanguageDescriptor)
@@ -29,17 +32,17 @@ describe('ReviewList', () => {
     expect(screen.getByText('Review text 1')).toBeInTheDocument()
     expect(screen.getByText('Review text 5')).toBeInTheDocument()
     expect(screen.queryByText('Review text 6')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show More Reviews' })).toBeInTheDocument()
   })
 
   it('shows more reviews on Show more', () => {
     render(<ReviewList reviews={reviews} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show More Reviews' }))
 
     expect(screen.getByText('Review text 6')).toBeInTheDocument()
     expect(screen.getByText('Review text 7')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show More Reviews' })).not.toBeInTheDocument()
   })
 
   it('renders an empty state when there are no reviews', () => {
@@ -118,7 +121,7 @@ describe('ReviewList', () => {
 
     expect(screen.getByText('Review text 7')).toBeInTheDocument()
     expect(screen.queryByText('Review text 1')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show More Reviews' })).not.toBeInTheDocument()
   })
 
   it('shows a message when no review matches the search', () => {
@@ -132,21 +135,145 @@ describe('ReviewList', () => {
     expect(screen.getByText('No reviews match your search.')).toBeInTheDocument()
   })
 
-  it('sorts the reviews by the most recent first', () => {
-    render(<ReviewList reviews={reviews} />)
+  it('has one Sort By select that reports the chosen sort', () => {
+    const onSortChange = vi.fn()
+    render(<ReviewList reviews={reviews} sort="relevant" onSortChange={onSortChange} />)
 
+    expect(screen.getAllByRole('combobox')).toHaveLength(1)
     fireEvent.change(screen.getByRole('combobox', { name: 'Sort By' }), {
       target: { value: 'recent' },
     })
 
-    const texts = screen.getAllByText(/^Review text/).map((element) => element.textContent)
-    expect(texts).toEqual([
-      'Review text 7',
-      'Review text 6',
-      'Review text 5',
-      'Review text 4',
-      'Review text 3',
-    ])
+    expect(onSortChange).toHaveBeenCalledWith('recent')
+  })
+
+  it('starts the local reviews from page 1 when the star filter changes', () => {
+    const { rerender } = render(<ReviewList reviews={reviews} rating={null} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show More Reviews' }))
+    expect(screen.getByText('Review text 7')).toBeInTheDocument()
+
+    rerender(<ReviewList reviews={reviews} rating={5} />)
+
+    expect(screen.getByText('Review text 5')).toBeInTheDocument()
+    expect(screen.queryByText('Review text 6')).not.toBeInTheDocument()
+  })
+
+  it('shows a message when no review matches the star filter', () => {
+    render(<ReviewList reviews={[]} rating={1} />)
+
+    expect(screen.getByText('No reviews match this rating.')).toBeInTheDocument()
+  })
+
+  describe('with a database gig', () => {
+    it('loads the next page on Show More Reviews', async () => {
+      const getByGig = vi
+        .spyOn(reviewService, 'getByGig')
+        .mockResolvedValueOnce({ reviews: reviews.slice(0, 5), total: 6, hasMore: true })
+        .mockResolvedValueOnce({ reviews: [reviews[5]], total: 6, hasMore: false })
+
+      render(<ReviewList gigId={gigId} />)
+
+      expect(await screen.findByText('Review text 5')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Show More Reviews' }))
+
+      expect(await screen.findByText('Review text 6')).toBeInTheDocument()
+      expect(screen.getByText('Review text 1')).toBeInTheDocument()
+      expect(getByGig).toHaveBeenLastCalledWith(gigId, {
+        sort: 'relevant',
+        rating: null,
+        q: '',
+        page: 2,
+      })
+      expect(screen.queryByRole('button', { name: 'Show More Reviews' })).not.toBeInTheDocument()
+    })
+
+    it('starts from page 1 when the sort changes', async () => {
+      const getByGig = vi
+        .spyOn(reviewService, 'getByGig')
+        .mockResolvedValueOnce({ reviews: [reviews[0]], total: 6, hasMore: true })
+        .mockResolvedValueOnce({ reviews: [reviews[1]], total: 6, hasMore: true })
+        .mockResolvedValueOnce({ reviews: [reviews[2]], total: 6, hasMore: true })
+      const { rerender } = render(<ReviewList gigId={gigId} sort="relevant" />)
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Show More Reviews' }))
+      expect(await screen.findByText('Review text 2')).toBeInTheDocument()
+      rerender(<ReviewList gigId={gigId} sort="recent" />)
+
+      expect(await screen.findByText('Review text 3')).toBeInTheDocument()
+      expect(screen.queryByText('Review text 1')).not.toBeInTheDocument()
+      expect(getByGig).toHaveBeenLastCalledWith(gigId, {
+        sort: 'recent',
+        rating: null,
+        q: '',
+        page: 1,
+      })
+    })
+
+    it('starts from page 1 when the star filter changes', async () => {
+      const getByGig = vi
+        .spyOn(reviewService, 'getByGig')
+        .mockResolvedValueOnce({ reviews: [reviews[0]], total: 6, hasMore: true })
+        .mockResolvedValueOnce({ reviews: [reviews[1]], total: 6, hasMore: true })
+        .mockResolvedValueOnce({ reviews: [reviews[2]], total: 1, hasMore: false })
+      const { rerender } = render(<ReviewList gigId={gigId} rating={null} />)
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Show More Reviews' }))
+      expect(await screen.findByText('Review text 2')).toBeInTheDocument()
+      rerender(<ReviewList gigId={gigId} rating={4} />)
+
+      expect(await screen.findByText('Review text 3')).toBeInTheDocument()
+      expect(screen.queryByText('Review text 1')).not.toBeInTheDocument()
+      expect(screen.queryByText('Review text 2')).not.toBeInTheDocument()
+      expect(getByGig).toHaveBeenLastCalledWith(gigId, {
+        sort: 'relevant',
+        rating: 4,
+        q: '',
+        page: 1,
+      })
+    })
+
+    it('sends the search to the api instead of filtering only the loaded page', async () => {
+      const getByGig = vi
+        .spyOn(reviewService, 'getByGig')
+        .mockResolvedValueOnce({ reviews: reviews.slice(0, 5), total: 7, hasMore: true })
+        .mockResolvedValueOnce({ reviews: [reviews[6]], total: 1, hasMore: false })
+      render(<ReviewList gigId={gigId} />)
+      await screen.findByText('Review text 1')
+
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search reviews' }), {
+        target: { value: ' reviewer 7 ' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+      expect(await screen.findByText('Review text 7')).toBeInTheDocument()
+      expect(screen.queryByText('Review text 1')).not.toBeInTheDocument()
+      expect(getByGig).toHaveBeenLastCalledWith(gigId, {
+        sort: 'relevant',
+        rating: null,
+        q: 'reviewer 7',
+        page: 1,
+      })
+    })
+
+    it('shows the empty state when the gig has no reviews', async () => {
+      vi.spyOn(reviewService, 'getByGig').mockResolvedValue({
+        reviews: [],
+        total: 0,
+        hasMore: false,
+      })
+      render(<ReviewList gigId={gigId} />)
+
+      expect(await screen.findByText('No reviews yet.')).toBeInTheDocument()
+    })
+
+    it('shows an error when the reviews cannot be loaded', async () => {
+      vi.spyOn(reviewService, 'getByGig').mockRejectedValue(new Error('down'))
+      render(<ReviewList gigId={gigId} />)
+
+      await waitFor(() =>
+        expect(screen.getByRole('alert')).toHaveTextContent('Could not load reviews.'),
+      )
+    })
   })
 
   it('marks a review as helpful and lets the vote be undone', () => {

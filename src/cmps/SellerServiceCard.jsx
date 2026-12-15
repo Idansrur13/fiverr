@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { categoryService } from '../services/category.service'
 import { formatPrice } from '../../shared/pricing.service.js'
+import { utilService } from '../services/util.service'
 
 // A horizontal service card on the seller's profile, like fiverr.com:
 // the image on the left, then the category, the title, the stars, the price and More details
@@ -31,7 +32,9 @@ export function SellerServiceCard({ gig }) {
               ))}
             </span>
             <strong>{rating.toFixed(1)}</strong>
-            <span className="seller-service-card-count">({reviewsCount})</span>
+            <span className="seller-service-card-count">
+              ({utilService.formatReviewsCount(reviewsCount)})
+            </span>
           </p>
         )}
         <p className="seller-service-card-price">From {formatPrice(price)}</p>

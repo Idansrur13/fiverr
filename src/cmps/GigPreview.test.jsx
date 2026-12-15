@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { GigPreview } from './GigPreview'
@@ -57,6 +57,22 @@ describe('GigPreview', () => {
 
     expect(screen.getByText('4.3')).toBeInTheDocument()
     expect(screen.getByText('(124)')).toBeInTheDocument()
+  })
+
+  it('shows 1k+ for a gig with 1,000 reviews or more', () => {
+    renderPreview({ ...gig, reviews: undefined, rating: 4.9, reviewsCount: 1000 })
+    expect(screen.getByText('(1k+)')).toBeInTheDocument()
+    cleanup()
+
+    // Up to 999 the number itself
+    renderPreview({ ...gig, reviews: undefined, rating: 4.9, reviewsCount: 999 })
+    expect(screen.getByText('(999)')).toBeInTheDocument()
+  })
+
+  it('shows 1k+ for a gig with more than 1,000 reviews', () => {
+    renderPreview({ ...gig, reviews: undefined, rating: 4.9, reviewsCount: 1505 })
+
+    expect(screen.getByText('(1k+)')).toBeInTheDocument()
   })
 
   it('hides the rating when the gig has no reviews', () => {

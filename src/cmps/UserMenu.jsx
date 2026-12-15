@@ -96,9 +96,15 @@ export function UserMenu({ onOpenLogin }) {
               </Link>
             </li>
             <li>
-              <Link to="/seller/dashboard" onClick={() => setIsOpen(false)}>
-                Switch to selling
-              </Link>
+              {user.isSeller ? (
+                <Link to="/seller/dashboard" onClick={() => setIsOpen(false)}>
+                  Switch to selling
+                </Link>
+              ) : (
+                <Link to="/start_selling" onClick={() => setIsOpen(false)}>
+                  Become a Seller
+                </Link>
+              )}
             </li>
             <li>
               <button type="button" className="user-menu-logout" onClick={onLogout}>

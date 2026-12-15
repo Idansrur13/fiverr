@@ -75,6 +75,38 @@ describe('userService', () => {
   it('getById rejects with status 404 for an unknown user', async () => {
     await expect(userService.getById('no-such-user')).rejects.toMatchObject({ status: 404 })
   })
+
+  it('getById loads a seller from the DB (a UUID) from the API', async () => {
+    const dbSellerId = 'd738356c-ef63-5b1b-95d2-e67eede4aec0'
+    const dbSeller = { id: dbSellerId, fullname: 'Ravi King', gigs: [{ id: 'db-gig' }] }
+    const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue(dbSeller)
+
+    await expect(userService.getById(dbSellerId)).resolves.toEqual(dbSeller)
+    expect(getSpy).toHaveBeenCalledWith(`users/${dbSellerId}`)
+    getSpy.mockRestore()
+  })
+
+  it('getById loads a demo seller from the local gigs without calling the server', async () => {
+    const getSpy = vi.spyOn(httpService, 'get')
+
+    const seller = await userService.getById('u101')
+
+    expect(seller.id).toBe('u101')
+    expect(getSpy).not.toHaveBeenCalled()
+    getSpy.mockRestore()
+  })
+
+  it('getById rejects with status 404 when the API does not find the seller', async () => {
+    const notFound = Object.assign(new Error('Request failed with status code 404'), {
+      response: { status: 404 },
+    })
+    const getSpy = vi.spyOn(httpService, 'get').mockRejectedValue(notFound)
+
+    await expect(userService.getById('00000000-0000-4000-8000-000000000000')).rejects.toMatchObject(
+      { status: 404 },
+    )
+    getSpy.mockRestore()
+  })
 })
 
 describe('userService auth', () => {

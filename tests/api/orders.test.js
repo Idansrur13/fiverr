@@ -351,6 +351,27 @@ describe('/api/orders', () => {
     expect(res.statusCode).toBe(403)
   })
 
+  it.each([
+    ['PENDING', 'IN_PROGRESS', 'startedAt', SELLER_ID],
+    ['DELIVERED', 'COMPLETED', 'completedAt', BUYER_ID],
+    ['PENDING', 'CANCELLED', 'cancelledAt', SELLER_ID],
+  ])('saves the date when the order moves from %s to %s', async (from, to, dateField, userId) => {
+    const order = await createOrder({ status: from })
+    signInAs(userId)
+
+    const res = await callApi(updateStatusHandler, {
+      method: 'PATCH',
+      query: { id: order.id },
+      body: { status: to },
+    })
+    const savedOrder = await prisma.order.findUnique({ where: { id: order.id } })
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.status).toBe(to)
+    expect(res.body[dateField]).toBeTruthy()
+    expect(savedOrder[dateField]).toBeInstanceOf(Date)
+  })
+
   it('saves deliveredAt when the seller submits a delivery', async () => {
     const order = await createOrder({ status: 'IN_PROGRESS' })
     signInAs(SELLER_ID)

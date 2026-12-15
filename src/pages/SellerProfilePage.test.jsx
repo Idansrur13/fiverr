@@ -6,6 +6,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { SellerProfilePage } from './SellerProfilePage'
 import { userService } from '../services/user.service'
+import { httpService } from '../services/http.service'
 import { store } from '../store/store'
 import demoGigs from '../data/gigs.json'
 
@@ -169,5 +170,49 @@ describe('SellerProfilePage', () => {
       await screen.findByText("Couldn't load this seller. Please try again."),
     ).toBeInTheDocument()
     expect(screen.queryByText('Seller not found')).not.toBeInTheDocument()
+  })
+
+  it('loads a seller from the DB from the API', async () => {
+    const dbSellerId = 'd738356c-ef63-5b1b-95d2-e67eede4aec0'
+    const dbOwner = { id: dbSellerId, fullname: 'Ravi King', imgUrl: '', level: 'LEVEL_2' }
+    const dbGig = {
+      ...activeGigs[0],
+      id: '11111111-1111-4111-8111-111111111111',
+      title: 'Ravi DB gig',
+      owner: dbOwner,
+    }
+    const getSpy = vi.spyOn(httpService, 'get').mockResolvedValue({
+      ...dbOwner,
+      username: 'raviking',
+      about: 'I design logos.',
+      country: 'India',
+      languages: ['English'],
+      createdAt: '2025-01-01T00:00:00.000Z',
+      rating: 4.8,
+      reviewsCount: 0,
+      gigs: [dbGig],
+      reviews: [],
+    })
+    renderProfile(dbSellerId)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ravi King' })).toBeInTheDocument()
+    expect(getSpy).toHaveBeenCalledWith(`users/${dbSellerId}`)
+    expect(screen.getAllByRole('link', { name: 'Ravi DB gig' })[0]).toHaveAttribute(
+      'href',
+      `/gig/${dbGig.id}`,
+    )
+  })
+
+  it('shows not found when the API does not find the seller', async () => {
+    vi.spyOn(httpService, 'get').mockRejectedValue(
+      Object.assign(new Error('Request failed with status code 404'), {
+        response: { status: 404 },
+      }),
+    )
+    renderProfile('00000000-0000-4000-8000-000000000000')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Seller not found' }),
+    ).toBeInTheDocument()
   })
 })

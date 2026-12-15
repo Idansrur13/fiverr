@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -101,6 +101,33 @@ describe('MobileMenu', () => {
     const menu = await openMenu(user)
 
     expect(within(menu).getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders')
+    store.dispatch({ type: LOGOUT })
+  })
+
+  it('shows Become a Seller or Switch to selling by the user', async () => {
+    const maya = { id: 'auth-1', email: 'maya@test.com', fullname: 'Maya Cohen', imgUrl: '' }
+    store.dispatch({ type: SET_USER, user: { ...maya, isSeller: false } })
+    const user = userEvent.setup()
+    renderHeader()
+    let menu = await openMenu(user)
+
+    expect(within(menu).getByRole('link', { name: 'Become a Seller' })).toHaveAttribute(
+      'href',
+      '/start_selling',
+    )
+    expect(within(menu).queryByRole('link', { name: 'Switch to selling' })).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    act(() => {
+      store.dispatch({ type: SET_USER, user: { ...maya, isSeller: true } })
+    })
+    menu = await openMenu(user)
+
+    expect(within(menu).getByRole('link', { name: 'Switch to selling' })).toHaveAttribute(
+      'href',
+      '/seller/dashboard',
+    )
+    expect(within(menu).queryByRole('link', { name: 'Become a Seller' })).not.toBeInTheDocument()
     store.dispatch({ type: LOGOUT })
   })
 })

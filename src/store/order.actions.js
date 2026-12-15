@@ -11,8 +11,8 @@ export async function loadOrders(filterBy, shouldDispatch = () => true) {
   return orders
 }
 
-export async function addOrder({ gig, buyer, pkg }) {
-  const order = await orderService.add({ gig, buyer, pkg })
+export async function addOrder({ gig, buyer, pkg, quantity = 1, extraIds = [] }) {
+  const order = await orderService.add({ gig, buyer, pkg, quantity, extraIds })
   store.dispatch({ type: ADD_ORDER, order })
   return order
 }

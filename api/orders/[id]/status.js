@@ -4,6 +4,13 @@ import { ORDER_INCLUDE, toOrderResponse } from '../../_lib/order-response.js'
 import { getNextStatuses } from '../../../shared/order-status.js'
 import { prisma } from '../../_lib/prisma.js'
 
+const STATUS_DATE_FIELDS = {
+  IN_PROGRESS: 'startedAt',
+  DELIVERED: 'deliveredAt',
+  COMPLETED: 'completedAt',
+  CANCELLED: 'cancelledAt',
+}
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default createHandler({
@@ -49,13 +56,11 @@ export default createHandler({
       },
       data: {
         status: nextStatus,
-        updatedAt,
-        ...(nextStatus === 'IN_PROGRESS' ? { startedAt: updatedAt } : {}),
-        ...(nextStatus === 'COMPLETED' ? { completedAt: updatedAt } : {}),
-        ...(nextStatus === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
-        ...(isRevision ? { revisionsUsed: { increment: 1 } } : {}),
+        // A revision sends the order back to IN_PROGRESS, so it keeps the first startedAt
+        ...(isRevision ? {} : { [STATUS_DATE_FIELDS[nextStatus]]: updatedAt }),
         ...(isRevision
           ? {
+              revisionsUsed: { increment: 1 },
               revisionMessage,
               revisionRequestedAt: updatedAt,
             }

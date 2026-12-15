@@ -8,7 +8,16 @@ const RATING_BREAKDOWN_FIELDS = [
   ['value', 'Value of delivery'],
 ]
 
-export function ReviewStats({ reviews = [], rating, total: reviewsCount, counts: starCounts }) {
+// The stats come from the whole gig (rating, total and counts from the API, #196), so they do not
+// change with the loaded reviews page or the selected star filter.
+export function ReviewStats({
+  reviews = [],
+  rating,
+  total: reviewsCount,
+  counts: starCounts,
+  selectedRating = null,
+  onRatingChange,
+}) {
   const stats = reviewService.getStats(reviews)
   const avg = rating ?? stats.avg
   const total = reviewsCount ?? stats.total
@@ -43,7 +52,13 @@ export function ReviewStats({ reviews = [], rating, total: reviewsCount, counts:
             const percentage = total ? (count / total) * 100 : 0
 
             return (
-              <div className="review-stats-row" key={rating}>
+              <button
+                className={`review-stats-row${selectedRating === rating ? ' is-active' : ''}`}
+                key={rating}
+                type="button"
+                aria-pressed={selectedRating === rating}
+                onClick={() => onRatingChange?.(selectedRating === rating ? null : rating)}
+              >
                 <span className={`review-stats-label${count ? '' : ' is-empty'}`}>
                   {rating} {rating === 1 ? 'Star' : 'Stars'}
                 </span>
@@ -58,7 +73,7 @@ export function ReviewStats({ reviews = [], rating, total: reviewsCount, counts:
                   <span className="review-stats-bar" style={{ width: `${percentage}%` }} />
                 </div>
                 <span className="review-stats-count">({count.toLocaleString('en-US')})</span>
-              </div>
+              </button>
             )
           })}
         </div>
