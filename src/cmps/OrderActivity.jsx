@@ -104,6 +104,7 @@ function getActivityEvents(order) {
     'Order cancelled',
     order.cancelledAt || (order.status === 'CANCELLED' && currentStatusDate),
   )
+  addEvent('revision', 'Revision requested', order.revisionRequestedAt, order.revisionMessage || '')
 
   const statusEvents = Array.isArray(order.statusHistory) ? order.statusHistory : []
   for (const event of statusEvents) {

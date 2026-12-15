@@ -26,6 +26,7 @@ export const ORDER_INCLUDE = {
       features: true,
     },
   },
+  deliveries: { orderBy: { createdAt: 'desc' } },
 }
 
 export function toOrderResponse(order) {
@@ -46,6 +47,10 @@ export function toOrderResponse(order) {
       ...order.package,
       price: Number(order.package.price),
     },
+    deliveries: (order.deliveries || []).map((delivery) => ({
+      ...delivery,
+      files: delivery.files || [],
+    })),
   }
 }
 

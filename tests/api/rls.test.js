@@ -1,7 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest'
 import { prisma } from '../../api/_lib/prisma.js'
 
-const APP_TABLES = ['User', 'Category', 'Gig', 'Package', 'Order', 'Review']
+const APP_TABLES = ['User', 'Category', 'Gig', 'Package', 'Order', 'Review', 'Delivery']
 
 async function getPublicTables() {
   return prisma.$queryRaw`

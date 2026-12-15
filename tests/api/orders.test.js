@@ -9,6 +9,7 @@ import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 import ordersHandler from '../../api/orders/index.js'
 import orderHandler from '../../api/orders/[id].js'
 import updateStatusHandler from '../../api/orders/[id]/status.js'
+import deliveryHandler from '../../api/orders/[id]/deliveries.js'
 
 const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }))
 
@@ -87,6 +88,9 @@ afterAll(async () => {
     await prisma.user.deleteMany({ where: { id: { in: [...createdUserIds] } } })
   }
   await prisma.$disconnect()
+  // The conflict test spies on prisma.order.updateMany, and restoring a spy on a Prisma model
+  // leaves it undefined for the next test files in this fork. They get a new client instead.
+  delete globalThis.prisma
 })
 
 describe('/api/orders', () => {
@@ -271,7 +275,29 @@ describe('/api/orders', () => {
 
     expect(res.statusCode).toBe(200)
     expect(res.body.status).toBe('IN_PROGRESS')
+    expect(res.body.startedAt).toBeTruthy()
     expect((await prisma.order.findUnique({ where: { id: order.id } })).status).toBe('IN_PROGRESS')
+  })
+
+  it('records completion and cancellation timestamps', async () => {
+    const deliveredOrder = await createOrder({ status: 'DELIVERED' })
+    const completedRes = await callApi(updateStatusHandler, {
+      method: 'PATCH',
+      query: { id: deliveredOrder.id },
+      body: { status: 'COMPLETED' },
+    })
+    const pendingOrder = await createOrder()
+    signInAs(SELLER_ID)
+    const cancelledRes = await callApi(updateStatusHandler, {
+      method: 'PATCH',
+      query: { id: pendingOrder.id },
+      body: { status: 'CANCELLED' },
+    })
+
+    expect(completedRes.statusCode).toBe(200)
+    expect(completedRes.body.completedAt).toBeTruthy()
+    expect(cancelledRes.statusCode).toBe(200)
+    expect(cancelledRes.body.cancelledAt).toBeTruthy()
   })
 
   it('rejects an invalid status transition', async () => {
@@ -306,7 +332,9 @@ describe('/api/orders', () => {
       expect(res.statusCode).toBe(409)
       expect(res.body).toEqual({ error: 'Order status changed by another request' })
       expect(updateManySpy).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: order.id, status: 'PENDING' } }),
+        expect.objectContaining({
+          where: expect.objectContaining({ id: order.id, status: 'PENDING' }),
+        }),
       )
     } finally {
       updateManySpy.mockRestore()
@@ -327,13 +355,12 @@ describe('/api/orders', () => {
   })
 
   it.each([
-    ['PENDING', 'IN_PROGRESS', 'startedAt'],
-    ['IN_PROGRESS', 'DELIVERED', 'deliveredAt'],
-    ['DELIVERED', 'COMPLETED', 'completedAt'],
-    ['PENDING', 'CANCELLED', 'cancelledAt'],
-  ])('saves the date when the order moves from %s to %s', async (from, to, dateField) => {
+    ['PENDING', 'IN_PROGRESS', 'startedAt', SELLER_ID],
+    ['DELIVERED', 'COMPLETED', 'completedAt', BUYER_ID],
+    ['PENDING', 'CANCELLED', 'cancelledAt', SELLER_ID],
+  ])('saves the date when the order moves from %s to %s', async (from, to, dateField, userId) => {
     const order = await createOrder({ status: from })
-    signInAs(SELLER_ID)
+    signInAs(userId)
 
     const res = await callApi(updateStatusHandler, {
       method: 'PATCH',
@@ -346,5 +373,22 @@ describe('/api/orders', () => {
     expect(res.body.status).toBe(to)
     expect(res.body[dateField]).toBeTruthy()
     expect(savedOrder[dateField]).toBeInstanceOf(Date)
+  })
+
+  it('saves deliveredAt when the seller submits a delivery', async () => {
+    const order = await createOrder({ status: 'IN_PROGRESS' })
+    signInAs(SELLER_ID)
+
+    const res = await callApi(deliveryHandler, {
+      method: 'POST',
+      query: { id: order.id },
+      body: { message: 'The completed work is ready for your review.' },
+    })
+    const savedOrder = await prisma.order.findUnique({ where: { id: order.id } })
+
+    expect(res.statusCode).toBe(201)
+    expect(res.body.status).toBe('DELIVERED')
+    expect(res.body.deliveredAt).toBeTruthy()
+    expect(savedOrder.deliveredAt).toBeInstanceOf(Date)
   })
 })

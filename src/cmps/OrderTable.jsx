@@ -8,8 +8,6 @@ import { formatPrice } from '../../shared/pricing.service.js'
 const ACTION_LABELS = {
   IN_PROGRESS: 'Approve',
   CANCELLED: 'Reject',
-  DELIVERED: 'Deliver',
-  COMPLETED: 'Complete',
 }
 
 function formatOrderDate(dateValue) {
@@ -58,7 +56,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
           <tbody>
             {orders.map((order) => {
               const party = isSeller ? order.buyer : order.seller
-              const nextStatuses = isSeller ? getNextStatuses(order.status) : []
+              const nextStatuses = isSeller ? getNextStatuses(order.status, 'seller') : []
               const amount = isSeller ? order.price : (order.total ?? order.price)
 
               return (
@@ -76,9 +74,7 @@ export function OrderTable({ orders, onUpdateStatus, viewer = 'seller' }) {
                   </td>
                   <td
                     data-label="Due on"
-                    className={
-                      isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'
-                    }
+                    className={isLateOrder(order) ? 'order-due-date is-overdue' : 'order-due-date'}
                   >
                     {formatOrderDate(order.dueAt)}
                   </td>

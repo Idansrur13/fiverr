@@ -16,12 +16,14 @@ const order = {
   sellerId: 'seller-1',
   gig: { id: 'gig-1', title: 'Logo design', imgUrl: '/logo.jpg' },
   gigId: 'gig-1',
-  package: { id: 'package-1', title: 'Standard', daysToMake: 5 },
+  package: { id: 'package-1', title: 'Standard', daysToMake: 5, revisions: 2 },
   price: 120,
   serviceFee: 6.6,
   total: 126.6,
   quantity: 1,
   status: 'IN_PROGRESS',
+  revisionsUsed: 0,
+  deliveries: [],
   createdAt: '2026-11-20T12:00:00.000Z',
   dueAt: '2026-11-25T12:00:00.000Z',
 }
@@ -237,6 +239,79 @@ describe('OrderDetailsPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Logo design' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Order again' })).not.toBeInTheDocument()
+  })
+
+  it('shows Accept and Request revision to the buyer of a delivered order', async () => {
+    orderService.getById.mockResolvedValue({
+      ...order,
+      status: 'DELIVERED',
+      revisionsUsed: 1,
+      deliveries: [
+        {
+          id: 'delivery-1',
+          message: 'The revised logo files are ready for review.',
+          files: ['https://files.test/logo.png'],
+          createdAt: '2026-11-24T12:00:00.000Z',
+        },
+      ],
+    })
+
+    renderOrderDetails()
+
+    expect(await screen.findByRole('button', { name: 'Accept & Complete' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Request revision' })).toBeEnabled()
+    expect(screen.getByText('1 revision(s) remaining')).toBeInTheDocument()
+    expect(screen.getByText('The revised logo files are ready for review.')).toBeInTheDocument()
+  })
+
+  it('shows Accept for a delivered order without a delivery record', async () => {
+    orderService.getById.mockResolvedValue({ ...order, status: 'DELIVERED', deliveries: [] })
+    renderOrderDetails()
+
+    expect(await screen.findByRole('button', { name: 'Accept & Complete' })).toBeInTheDocument()
+  })
+
+  it('requires and submits a message when the buyer requests a revision', async () => {
+    const userEventInstance = userEvent.setup()
+    orderService.getById.mockResolvedValue({ ...order, status: 'DELIVERED', deliveries: [] })
+    vi.spyOn(orderService, 'updateStatus').mockResolvedValue({
+      ...order,
+      status: 'IN_PROGRESS',
+    })
+    renderOrderDetails()
+
+    await userEventInstance.click(await screen.findByRole('button', { name: 'Request revision' }))
+    const message = 'Please adjust the layout and colors.'
+    const textarea = screen.getByLabelText('Explain what needs to be revised')
+    expect(screen.getByRole('button', { name: 'Send revision request' })).toBeDisabled()
+
+    await userEventInstance.type(textarea, message)
+    await userEventInstance.click(screen.getByRole('button', { name: 'Send revision request' }))
+
+    expect(orderService.updateStatus).toHaveBeenCalledWith('order-123', 'IN_PROGRESS', 'buyer', {
+      message,
+    })
+  })
+
+  it('shows the revision request to the seller next to Deliver now', async () => {
+    vi.spyOn(userService, 'getLoggedinUser').mockReturnValue({
+      id: 'seller-1',
+      fullname: 'Seller Name',
+    })
+    const message = 'Please adjust the layout and colors.'
+    orderService.getById.mockResolvedValue({
+      ...order,
+      status: 'IN_PROGRESS',
+      revisionMessage: message,
+      revisionRequestedAt: '2026-11-24T12:00:00.000Z',
+    })
+    renderOrderDetails()
+
+    const note = await screen.findByRole('note')
+    expect(within(note).getByText('Revision requested')).toBeInTheDocument()
+    expect(within(note).getByText(message)).toBeInTheDocument()
+    expect(screen.getAllByText(message)).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Deliver now' })).toBeInTheDocument()
   })
 
   it('hides the countdown for a delivered order', async () => {
