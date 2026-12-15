@@ -95,6 +95,9 @@ afterAll(async () => {
     await prisma.user.deleteMany({ where: { id: { in: [...createdUserIds] } } })
   }
   await prisma.$disconnect()
+  // The conflict test spies on prisma.order.updateMany, and restoring a spy on a Prisma model
+  // leaves it undefined for the next test files in this fork. They get a new client instead.
+  delete globalThis.prisma
 })
 
 describe('/api/orders', () => {
@@ -340,7 +343,8 @@ describe('/api/orders', () => {
     ['DELIVERED', 'COMPLETED', 'completedAt'],
     ['PENDING', 'CANCELLED', 'cancelledAt'],
   ])('saves the date when the order moves from %s to %s', async (from, to, dateField) => {
-    const order = await createOrder({ status: from })
+    // An order can start only after the buyer sent the requirements
+    const order = await createOrder({ status: from, withRequirements: true })
     signInAs(SELLER_ID)
 
     const res = await callApi(updateStatusHandler, {
