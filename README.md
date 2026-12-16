@@ -48,6 +48,7 @@ npm run dev
 | `npm run db:up` / `npm run db:down` | הרמה וכיבוי של ה-DB המקומי                              |
 | `npm run db:migrate`                | יצירה והרצה של migration                                |
 | `npm run db:seed`                   | טעינת נתוני דמו                                         |
+| `npm run db:demo-accounts`          | העברת נתוני דמו לשני חשבונות שנרשמו (פרטים ב-SETUP)     |
 | `npm run db:studio`                 | צפייה בנתונים ב-Prisma Studio                           |
 
 ## מבנה הפרויקט

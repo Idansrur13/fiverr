@@ -3,16 +3,31 @@ import { parseArgs } from 'node:util'
 import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { calcOrderTotal } from '../shared/pricing.service.js'
-import { DEMO_SELLER_ID, toUuid } from './seed-data.js'
+import { DEMO_SELLER_ID, loadDemoGigs, toUuid } from './seed-data.js'
 
 const DAY = 24 * 60 * 60 * 1000
+const ORDER_DATE_FIELDS = ['createdAt', 'startedAt', 'deliveredAt', 'completedAt', 'cancelledAt']
 
-export const DEMO_ORDER_DATES = {
-  PENDING: { createdDaysAgo: 0, dueInDays: 3 },
-  IN_PROGRESS: { createdDaysAgo: 2, dueInDays: 2 },
-  DELIVERED: { createdDaysAgo: 5, dueInDays: 1, deliveredDaysAgo: 1 },
-  COMPLETED: { createdDaysAgo: 12, dueInDays: -7, deliveredDaysAgo: 8 },
-  CANCELLED: { createdDaysAgo: 20, dueInDays: -15 },
+export const DEMO_ORDER_DAYS_AGO = {
+  PENDING: { createdAt: 0 },
+  IN_PROGRESS: { createdAt: 1, startedAt: 0.5 },
+  DELIVERED: { createdAt: 5, startedAt: 4, deliveredAt: 1 },
+  COMPLETED: { createdAt: 12, startedAt: 11, deliveredAt: 8, completedAt: 7 },
+  CANCELLED: { createdAt: 20, cancelledAt: 19 },
+}
+
+export function getDemoOrderId(status) {
+  return toUuid(`demo-order-${status}`)
+}
+
+function toOrderDates(daysAgo, daysToMake, now) {
+  const dates = Object.fromEntries(
+    ORDER_DATE_FIELDS.map((field) => [
+      field,
+      daysAgo[field] === undefined ? null : new Date(now - daysAgo[field] * DAY),
+    ]),
+  )
+  return { ...dates, dueAt: new Date(now + (daysToMake - daysAgo.createdAt) * DAY) }
 }
 
 async function findSignedUpUser(prisma, username, role) {
@@ -35,13 +50,40 @@ export async function linkDemoAccounts(
   }
   const seller = await findSignedUpUser(prisma, sellerUsername, 'seller')
   const buyer = await findSignedUpUser(prisma, buyerUsername, 'buyer')
+
   const seededSeller = await prisma.user.findUnique({ where: { id: toUuid(DEMO_SELLER_ID) } })
-  if (!seededSeller) throw new Error('Run the seed first (npm run db:seed)')
+  const seededGigIds = loadDemoGigs()
+    .filter(({ owner }) => owner.id === DEMO_SELLER_ID)
+    .map(({ id }) => toUuid(id))
+  const gigs = await prisma.gig.findMany({
+    where: { id: { in: seededGigIds }, packages: { some: { tier: 'BASIC' } } },
+    include: { packages: { where: { tier: 'BASIC' } } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  })
+  if (!seededSeller || !gigs.length) throw new Error('Run the seed first (npm run db:seed)')
+
+  const demoOrders = Object.entries(DEMO_ORDER_DAYS_AGO).map(([status, daysAgo], idx) => {
+    const gig = gigs[idx % gigs.length]
+    const [basic] = gig.packages
+    return {
+      id: getDemoOrderId(status),
+      buyerId: buyer.id,
+      sellerId: seller.id,
+      gigId: gig.id,
+      packageId: basic.id,
+      ...calcOrderTotal(Number(basic.price)),
+      status,
+      ...toOrderDates(daysAgo, basic.daysToMake, now),
+    }
+  })
 
   await prisma.$transaction([
-    prisma.gig.updateMany({ where: { ownerId: seededSeller.id }, data: { ownerId: seller.id } }),
+    prisma.gig.updateMany({
+      where: { id: { in: seededGigIds } },
+      data: { ownerId: seller.id },
+    }),
     prisma.order.updateMany({
-      where: { sellerId: seededSeller.id },
+      where: { gigId: { in: seededGigIds } },
       data: { sellerId: seller.id },
     }),
     prisma.user.update({
@@ -54,38 +96,13 @@ export async function linkDemoAccounts(
         languages: seller.languages.length ? seller.languages : seededSeller.languages,
       },
     }),
+    prisma.review.deleteMany({ where: { orderId: { in: demoOrders.map(({ id }) => id) } } }),
+    ...demoOrders.map(({ id, ...data }) =>
+      prisma.order.upsert({ where: { id }, update: data, create: { id, ...data } }),
+    ),
   ])
 
-  const gigs = await prisma.gig.findMany({
-    where: { ownerId: seller.id, status: 'ACTIVE' },
-    include: { packages: { where: { tier: 'BASIC' } } },
-    orderBy: { createdAt: 'asc' },
-  })
-  const sellableGigs = gigs.filter((gig) => gig.packages.length)
-  if (!sellableGigs.length)
-    throw new Error(`${sellerUsername} has no active gig with a basic package`)
-
-  const orders = Object.entries(DEMO_ORDER_DATES).map(([status, dates], idx) => {
-    const gig = sellableGigs[idx % sellableGigs.length]
-    const [basic] = gig.packages
-    const data = {
-      buyerId: buyer.id,
-      sellerId: seller.id,
-      gigId: gig.id,
-      packageId: basic.id,
-      ...calcOrderTotal(Number(basic.price)),
-      status,
-      createdAt: new Date(now - dates.createdDaysAgo * DAY),
-      dueAt: new Date(now + dates.dueInDays * DAY),
-      deliveredAt:
-        dates.deliveredDaysAgo === undefined ? null : new Date(now - dates.deliveredDaysAgo * DAY),
-    }
-    const id = toUuid(`demo-order-${status}`)
-    return prisma.order.upsert({ where: { id }, update: data, create: { id, ...data } })
-  })
-  await prisma.$transaction(orders)
-
-  return { seller, buyer, gigsCount: gigs.length, ordersCount: orders.length }
+  return { seller, buyer, gigsCount: gigs.length, ordersCount: demoOrders.length }
 }
 
 function isRunFromCli() {
@@ -96,20 +113,27 @@ function isRunFromCli() {
   }
 }
 
-if (isRunFromCli()) {
+function getCliAccounts() {
   const { values } = parseArgs({
     options: { seller: { type: 'string' }, buyer: { type: 'string' } },
   })
+  return values
+}
+
+if (isRunFromCli()) {
   const prisma = new PrismaClient()
-  linkDemoAccounts(prisma, values)
-    .then(({ seller, buyer, gigsCount, ordersCount }) => {
-      process.stdout.write(
-        `${seller.username} now sells ${gigsCount} gigs, ${buyer.username} has ${ordersCount} demo orders\n`,
-      )
-    })
-    .catch((err) => {
-      process.stderr.write(`${err.message}\n`)
-      process.exitCode = 1
-    })
-    .finally(() => prisma.$disconnect())
+  try {
+    const { seller, buyer, gigsCount, ordersCount } = await linkDemoAccounts(
+      prisma,
+      getCliAccounts(),
+    )
+    process.stdout.write(
+      `${seller.username} now sells ${gigsCount} seeded gigs, ${buyer.username} has ${ordersCount} demo orders\n`,
+    )
+  } catch (err) {
+    process.stderr.write(`${err.message}\n`)
+    process.exitCode = 1
+  } finally {
+    await prisma.$disconnect()
+  }
 }
