@@ -5,6 +5,7 @@ import filterOptionsHandler from '../../api/gigs/filter-options.js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
 import { loadDemoGigs, toUuid } from '../../prisma/seed-data.js'
+import { calcOrderTotal } from '../../shared/pricing.service.js'
 import { clearSeededTables, createMockReq, createMockRes } from './helpers.js'
 
 const demoGigs = loadDemoGigs()
@@ -125,6 +126,87 @@ describe('GET /api/gigs', () => {
       pageCount: Math.ceil(demoGigs.length / 12),
     })
     expect(res.body.gigs.map((gig) => gig.id)).toEqual(newestIds.slice(12, 24))
+  })
+})
+
+describe('GET /api/gigs sorted by recommended', () => {
+  const FEW_REVIEWS_GIG_ID = toUuid('test-few-reviews-gig')
+  const MANY_REVIEWS_GIG_ID = toUuid('test-many-reviews-gig')
+  const UNRATED_GIG_ID = toUuid('test-unrated-gig')
+  const gigIds = [FEW_REVIEWS_GIG_ID, MANY_REVIEWS_GIG_ID, UNRATED_GIG_ID]
+
+  async function addRatedGig(id, ratings) {
+    const demoGig = await prisma.gig.findUnique({ where: { id: toUuid('g101') } })
+    const packageId = toUuid(`${id}-BASIC`)
+    const buyerId = toUuid(demoGigs[0].reviews[0].by.id)
+    await prisma.gig.create({
+      data: {
+        id,
+        ownerId: demoGig.ownerId,
+        categoryId: demoGig.categoryId,
+        title: 'I will test the recommended order',
+        description: 'A gig for the sort test',
+        images: [],
+        status: 'ACTIVE',
+        packages: {
+          create: {
+            id: packageId,
+            tier: 'BASIC',
+            title: 'Basic',
+            description: 'Basic',
+            price: 50,
+            daysToMake: 3,
+          },
+        },
+      },
+    })
+    const orders = ratings.map((_, idx) => ({
+      id: toUuid(`${id}-order-${idx}`),
+      buyerId,
+      sellerId: demoGig.ownerId,
+      gigId: id,
+      packageId,
+      ...calcOrderTotal(50),
+      status: 'COMPLETED',
+      dueAt: new Date(),
+    }))
+    await prisma.order.createMany({ data: orders })
+    await prisma.review.createMany({
+      data: ratings.map((rating, idx) => ({
+        orderId: orders[idx].id,
+        gigId: id,
+        reviewerId: buyerId,
+        rating,
+        text: 'Review',
+      })),
+    })
+  }
+
+  beforeAll(async () => {
+    await addRatedGig(FEW_REVIEWS_GIG_ID, Array(9).fill(5))
+    await addRatedGig(MANY_REVIEWS_GIG_ID, [...Array(900).fill(5), ...Array(100).fill(4)])
+    await addRatedGig(UNRATED_GIG_ID, [])
+  })
+
+  afterAll(async () => {
+    await prisma.order.deleteMany({ where: { gigId: { in: gigIds } } })
+    await prisma.gig.deleteMany({ where: { id: { in: gigIds } } })
+  })
+
+  it('does not put a 5.0 gig with 9 reviews above a 4.9 gig with 1,000', async () => {
+    const gigs = await getGigs({ sortBy: 'recommended' })
+    const manyReviewsIdx = gigs.findIndex(({ id }) => id === MANY_REVIEWS_GIG_ID)
+    const fewReviewsIdx = gigs.findIndex(({ id }) => id === FEW_REVIEWS_GIG_ID)
+
+    expect(gigs[manyReviewsIdx]).toMatchObject({ rating: 4.9, reviewsCount: 1000 })
+    expect(gigs[fewReviewsIdx]).toMatchObject({ rating: 5, reviewsCount: 9 })
+    expect(manyReviewsIdx).toBeLessThan(fewReviewsIdx)
+  })
+
+  it('puts a gig without reviews last', async () => {
+    const gigs = await getGigs({ sortBy: 'recommended' })
+
+    expect(gigs.at(-1)).toMatchObject({ id: UNRATED_GIG_ID, rating: null, reviewsCount: 0 })
   })
 })
 

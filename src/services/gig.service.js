@@ -73,7 +73,7 @@ function queryPage(filterBy = {}) {
 }
 
 // The home page's Business essentials (#199): the sellers of the best rated gigs in a category
-// (GET /api/gigs, sortBy=recommended = the average rating, then the reviews count). A seller
+// (GET /api/gigs, sortBy=recommended = the average rating weighted by the reviews count). A seller
 // with several gigs counts once, with their best gig's rating and reviews count.
 async function getTopSellers(category, count = 3) {
   const { gigs } = await queryPage({ category, sortBy: 'recommended' })
