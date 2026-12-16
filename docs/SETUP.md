@@ -355,7 +355,7 @@ npm run db:demo-accounts -- --seller <username> --buyer <username>
 אפשר להריץ על production גם מ-GitHub: **Actions** → **Demo accounts** → **Run workflow**, עם שני ה-usernames. ה-workflow צריך את הסודות `DATABASE_URL` ו-`DIRECT_URL` ב-**Settings** → **Secrets and variables** → **Actions**.
 
 - הרצה חוזרת לא יוצרת כפילויות. היא מחזירה את חמש הזמנות הדמו לסטטוס ולתאריכים ההתחלתיים, ומוחקת ביקורות שנכתבו עליהן
-- `npm run db:seed` מחזיר את הגיגים למוכרת מה-seed, אז אחריו מריצים שוב את `db:demo-accounts`
+- קודם מריצים `npm run db:seed` ורק אחר כך `db:demo-accounts`. ה-seed לא משנה גיגים, הזמנות וביקורות שכבר עברו לחשבון הדמו
 
 ---
 
