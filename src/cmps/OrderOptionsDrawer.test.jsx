@@ -96,6 +96,16 @@ describe('OrderOptionsDrawer', () => {
     expect(opener).toHaveFocus()
   })
 
+  it('locks the page scroll only while it is open', () => {
+    renderOrderCard()
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(document.body.style.overflow).toBe('hidden')
+    fireEvent.click(screen.getByRole('button', { name: 'Close order options' }))
+
+    expect(document.body.style.overflow).toBe('')
+  })
+
   it('goes to checkout with the package, quantity and extras', () => {
     renderOrderCard()
     fireEvent.click(screen.getByRole('tab', { name: 'Standard' }))

@@ -7,7 +7,7 @@ import { ReviewForm } from '../cmps/ReviewForm'
 import { ReviewPreview } from '../cmps/ReviewPreview'
 import { orderService } from '../services/order.service'
 import { userService } from '../services/user.service'
-import { formatPrice } from '../../shared/pricing.service.js'
+import { formatPrice, roundToCents } from '../../shared/pricing.service.js'
 
 function getErrorMessage(error) {
   const status = error?.status || error?.response?.status
@@ -35,9 +35,15 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(date)
 }
 
+function getExtras(order) {
+  return Array.isArray(order.extras) ? order.extras : []
+}
+
 function getDeliveryDays(order) {
   const packageDays = Number(order.package?.daysToMake)
-  if (Number.isFinite(packageDays) && packageDays > 0) return packageDays
+  if (Number.isFinite(packageDays) && packageDays > 0) {
+    return getExtras(order).reduce((sum, extra) => sum + Number(extra.extraDays || 0), packageDays)
+  }
   if (order.createdAt == null || order.dueAt == null) return '—'
 
   const duration = new Date(order.dueAt).getTime() - new Date(order.createdAt).getTime()
@@ -51,9 +57,11 @@ function getPriceBreakdown(order) {
   const serviceFee = Number(order.serviceFee)
   const safeServiceFee = Number.isFinite(serviceFee) ? serviceFee : 0
   const total = Number(order.total)
+  const extrasPrice = getExtras(order).reduce((sum, extra) => sum + Number(extra.price || 0), 0)
 
   return {
     price: safePrice,
+    itemPrice: roundToCents(safePrice - extrasPrice),
     serviceFee: safeServiceFee,
     total: Number.isFinite(total) ? total : safePrice + safeServiceFee,
   }
@@ -151,7 +159,8 @@ export function OrderDetailsPage() {
 
   if (!order) return null
 
-  const { price, serviceFee, total } = getPriceBreakdown(order)
+  const { price, itemPrice, serviceFee, total } = getPriceBreakdown(order)
+  const extras = getExtras(order)
   const gigId = order.gigId || order.gig?.id
   const currentUserId = userService.getLoggedinUser()?.id
   const isBuyer = currentUserId && getPartyId(order, 'buyer') === currentUserId
@@ -204,7 +213,16 @@ export function OrderDetailsPage() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td>{itemName}</td>
+                    <td>
+                      {itemName}
+                      {extras.length > 0 && (
+                        <ul className="order-details-extras" aria-label="Extras">
+                          {extras.map((extra) => (
+                            <li key={extra.id}>+ {extra.title}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
                     <td>{quantity}</td>
                     <td>{deliveryDays}</td>
                     <td>{formatPrice(price, { withCents: true })}</td>
@@ -239,7 +257,10 @@ export function OrderDetailsPage() {
           <dl>
             <div>
               <dt>Package</dt>
-              <dd>{itemName}</dd>
+              <dd>
+                {itemName}
+                {quantity > 1 && ` × ${quantity}`}
+              </dd>
             </div>
             <div>
               <dt>Delivery due</dt>
@@ -247,8 +268,14 @@ export function OrderDetailsPage() {
             </div>
             <div>
               <dt>Item</dt>
-              <dd>{formatPrice(price, { withCents: true })}</dd>
+              <dd>{formatPrice(itemPrice, { withCents: true })}</dd>
             </div>
+            {extras.map((extra) => (
+              <div key={extra.id}>
+                <dt>{extra.title}</dt>
+                <dd>{formatPrice(extra.price, { withCents: true })}</dd>
+              </div>
+            ))}
             <div>
               <dt>Service fee</dt>
               <dd>{formatPrice(serviceFee, { withCents: true })}</dd>

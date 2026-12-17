@@ -18,6 +18,14 @@ export function OrderOptionsDrawer({ gig, pkg, onClose, onContinue, openerRef })
     return () => openerEl?.focus()
   }, [openerRef])
 
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [])
+
   function handleKeyDown(event) {
     if (event.key === 'Escape') {
       event.preventDefault()

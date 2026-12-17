@@ -207,6 +207,15 @@
   border-top: 1px solid var(--clr-border);
 }
 
+.order-details-extras {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  font-size: var(--fs-xs);
+  white-space: normal;
+  color: var(--clr-text-light);
+}
+
 .order-details-price-table th {
   font-size: var(--fs-xs);
   text-transform: uppercase;

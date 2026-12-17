@@ -83,6 +83,30 @@ describe('OrderDetailsPage', () => {
     expect(screen.getByRole('link', { name: 'Order again' })).toHaveAttribute('href', '/gig/gig-1')
   })
 
+  it('shows the quantity and the extras of the order to the seller', async () => {
+    vi.spyOn(userService, 'getLoggedinUser').mockReturnValue({
+      id: 'seller-1',
+      fullname: 'Seller Name',
+    })
+    orderService.getById.mockResolvedValue({
+      ...order,
+      quantity: 2,
+      price: 255,
+      extras: [{ id: 'extra-1', title: 'Source file', price: 15, extraDays: 2 }],
+    })
+    renderOrderDetails()
+
+    const table = await screen.findByRole('table')
+    expect(within(table).getByText('+ Source file')).toBeInTheDocument()
+    expect(within(table).getByRole('cell', { name: '7' })).toBeInTheDocument()
+
+    const summary = screen.getByRole('complementary', { name: 'Order summary' })
+    expect(within(summary).getByText('Standard × 2')).toBeInTheDocument()
+    expect(within(summary).getByText('$240.00')).toBeInTheDocument()
+    expect(within(summary).getByText('Source file')).toBeInTheDocument()
+    expect(within(summary).getByText('$15.00')).toBeInTheDocument()
+  })
+
   it('shows the review form only to the buyer after the order is completed', async () => {
     orderService.getById.mockResolvedValue({ ...order, status: 'COMPLETED' })
     renderOrderDetails()
