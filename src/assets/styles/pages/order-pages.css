@@ -50,7 +50,7 @@
 }
 
 .order-table th {
-  padding: 12px var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
   font-size: var(--fs-xs);
   font-weight: 600;
   text-align: start;
@@ -63,6 +63,14 @@
   padding: var(--space-md) var(--space-lg);
   vertical-align: middle;
   border-bottom: 1px solid var(--clr-border);
+}
+
+/* The number and status columns sit on the right, the text columns at the start (#242) */
+.order-table .order-table-due,
+.order-table .order-table-total,
+.order-table .order-table-status,
+.order-table .order-table-actions-cell {
+  text-align: end;
 }
 
 .order-table tbody tr:last-child td {
@@ -93,31 +101,46 @@
 }
 
 .order-due-date.is-overdue {
-  font-weight: 600;
-  color: var(--clr-error);
+  color: var(--clr-status-late);
 }
 
 .order-status-badge {
   display: inline-flex;
   align-items: center;
-  padding: var(--space-xs) var(--space-sm);
+  min-height: 24px;
+  padding: 2px var(--space-sm);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.4;
   white-space: nowrap;
-  color: var(--clr-text-dark);
-  background-color: var(--clr-bg-light);
+  color: var(--clr-status-pending);
+  background-color: var(--clr-status-pending-bg);
   border-radius: var(--radius-md);
 }
 
-.order-status-badge[data-status='LATE'],
-.order-status-badge[data-status='CANCELLED'] {
-  color: var(--clr-error);
-  background-color: #fff0f0;
+.order-status-badge[data-status='IN_PROGRESS'] {
+  color: var(--clr-status-in-progress);
+  background-color: var(--clr-status-in-progress-bg);
+}
+
+.order-status-badge[data-status='DELIVERED'] {
+  color: var(--clr-status-delivered);
+  background-color: var(--clr-status-delivered-bg);
 }
 
 .order-status-badge[data-status='COMPLETED'] {
-  color: #168a54;
-  background-color: #e8f7ef;
+  color: var(--clr-status-completed);
+  background-color: var(--clr-status-completed-bg);
+}
+
+.order-status-badge[data-status='CANCELLED'] {
+  color: var(--clr-status-cancelled);
+  background-color: var(--clr-status-cancelled-bg);
+}
+
+.order-status-badge[data-status='LATE'] {
+  color: var(--clr-status-late);
+  background-color: var(--clr-status-late-bg);
 }
 
 .order-table-actions {
@@ -201,6 +224,13 @@
     text-transform: uppercase;
     color: var(--clr-text-light);
     content: attr(data-label);
+  }
+
+  .order-table .order-table-due,
+  .order-table .order-table-total,
+  .order-table .order-table-status,
+  .order-table .order-table-actions-cell {
+    text-align: start;
   }
 
   .order-table td[data-label='Actions'] {

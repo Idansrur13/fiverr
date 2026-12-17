@@ -21,6 +21,19 @@
   --clr-error: #e44e4e;
   --clr-top-rated-bg: #ffe0b3;
   --clr-top-rated-text: #421300;
+  /* Order statuses (#242): soft colors, each text on its background is at least 4.5:1 */
+  --clr-status-pending: #005f73;
+  --clr-status-pending-bg: #e3f4f7;
+  --clr-status-in-progress: #1a5fd1;
+  --clr-status-in-progress-bg: #e8f0fe;
+  --clr-status-delivered: #6331c4;
+  --clr-status-delivered-bg: #f1eafd;
+  --clr-status-completed: #136c43;
+  --clr-status-completed-bg: #e6f6ee;
+  --clr-status-cancelled: #5c5e64;
+  --clr-status-cancelled-bg: #f0f0f1;
+  --clr-status-late: #8a5300;
+  --clr-status-late-bg: #fff4e0;
   /* The new home (#198): a black hero with a dark search panel */
   --clr-bg-black: #000000;
   --clr-bg-hero: #0c0c0d;

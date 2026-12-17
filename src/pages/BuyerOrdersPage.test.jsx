@@ -200,4 +200,34 @@ describe('BuyerOrdersPage', () => {
 
     expect(store.getState().orderModule.orders).toEqual([])
   })
+
+  it('shows the total with a thousands separator', async () => {
+    orderService.query.mockResolvedValue([
+      {
+        id: 'large-order',
+        buyer,
+        seller: { id: 'seller-6', fullname: 'Seller Six' },
+        gig: { id: 'gig-6', title: 'Large total gig', imgUrl: 'large.jpg' },
+        status: 'IN_PROGRESS',
+        createdAt: 1767916800000,
+        dueAt: 1768176000000,
+        price: 1950,
+        total: 2057.25,
+      },
+    ])
+    renderBuyerOrdersPage()
+
+    const row = await screen.findByRole('row', { name: /Large total gig/ })
+    expect(within(row).getByText('$2,057.25')).toBeInTheDocument()
+  })
+
+  it('puts the due date, total and status of My Orders on the right', async () => {
+    renderBuyerOrdersPage()
+
+    await screen.findAllByRole('row')
+    expect(screen.getByRole('columnheader', { name: 'Due on' })).toHaveClass('buyer-order-due')
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toHaveClass('buyer-order-total')
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toHaveClass('buyer-order-status')
+    expect(screen.getByRole('columnheader', { name: 'Gig' })).not.toHaveClass('buyer-order-due')
+  })
 })

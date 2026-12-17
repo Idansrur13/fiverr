@@ -84,6 +84,21 @@ describe('OrderTable', () => {
     expect(screen.getByRole('row', { name: /Paid gig/ })).toHaveTextContent('$105.50')
   })
 
+  it('shows the seller price with a thousands separator', () => {
+    const paidOrder = {
+      id: 'large-total',
+      status: 'IN_PROGRESS',
+      gig: { title: 'Large total gig' },
+      price: 2000,
+      serviceFee: 57.25,
+      total: 2057.25,
+    }
+
+    renderOrderTable(<OrderTable orders={[paidOrder]} onUpdateStatus={() => {}} />)
+
+    expect(screen.getByRole('row', { name: /Large total gig/ })).toHaveTextContent('$2,000.00')
+  })
+
   it('shows totals with a thousands separator and two decimals', () => {
     const bigOrder = {
       id: 'big',
@@ -96,5 +111,39 @@ describe('OrderTable', () => {
 
     renderOrderTable(<OrderTable orders={[bigOrder]} viewer="buyer" />)
     expect(screen.getByRole('row', { name: /Big gig/ })).toHaveTextContent('$2,057.25')
+  })
+
+  it('puts the due date, total, status and actions on the right, under their headers', () => {
+    renderOrderTable(<OrderTable orders={[orders[0]]} onUpdateStatus={() => {}} />)
+
+    for (const [name, className] of [
+      ['Due on', 'order-table-due'],
+      ['Total', 'order-table-total'],
+      ['Status', 'order-table-status'],
+      ['Actions', 'order-table-actions-cell'],
+    ]) {
+      expect(screen.getByRole('columnheader', { name })).toHaveClass(className)
+    }
+
+    const row = screen.getByRole('row', { name: /Pending gig/ })
+    const cells = within(row).getAllByRole('cell')
+    expect(cells.at(-4)).toHaveClass('order-table-due')
+    expect(cells.at(-3)).toHaveClass('order-table-total')
+    expect(cells.at(-2)).toHaveClass('order-table-status')
+    expect(cells.at(-1)).toHaveClass('order-table-actions-cell')
+    expect(screen.getByRole('columnheader', { name: 'Gig' })).not.toHaveClass('order-table-due')
+  })
+
+  it('marks an overdue date without making it bold red', () => {
+    const lateOrder = { ...orders[1], dueAt: '2020-01-01T00:00:00.000Z' }
+    renderOrderTable(<OrderTable orders={[lateOrder]} onUpdateStatus={() => {}} />)
+
+    const row = screen.getByRole('row', { name: /Active gig/ })
+    expect(within(row).getAllByRole('cell').at(-4)).toHaveClass(
+      'order-table-due',
+      'order-due-date',
+      'is-overdue',
+    )
+    expect(within(row).getByText('Late')).toHaveAttribute('data-status', 'LATE')
   })
 })

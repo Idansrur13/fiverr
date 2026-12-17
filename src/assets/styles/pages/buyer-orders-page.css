@@ -39,6 +39,7 @@
   min-width: 22px;
   height: 22px;
   padding-inline: var(--space-xs);
+  line-height: 1;
   font-size: var(--fs-xs);
   color: var(--clr-text);
   background-color: var(--clr-border);
@@ -78,6 +79,12 @@
   padding: var(--space-md) var(--space-lg);
   vertical-align: middle;
   border-bottom: 1px solid var(--clr-border);
+}
+
+.buyer-order-table .buyer-order-due,
+.buyer-order-table .buyer-order-total,
+.buyer-order-table .buyer-order-status {
+  text-align: end;
 }
 
 .buyer-order-table tbody tr {
