@@ -271,6 +271,7 @@
 
 .order-details-actions .order-actions-confirm {
   display: grid;
+  justify-content: stretch;
   justify-items: stretch;
 }
 

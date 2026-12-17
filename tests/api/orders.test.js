@@ -158,7 +158,7 @@ describe('/api/orders', () => {
     const res = await callApi(ordersHandler, { query: { role: 'buyer' } })
     const expected = await prisma.order.findMany({
       where: { buyerId: BUYER_ID },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     })
 
     expect(res.statusCode).toBe(200)
@@ -180,7 +180,7 @@ describe('/api/orders', () => {
     const res = await callApi(ordersHandler, { query: { role: 'seller' } })
     const expected = await prisma.order.findMany({
       where: { sellerId: SELLER_ID },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     })
 
     expect(res.statusCode).toBe(200)
@@ -247,6 +247,57 @@ describe('/api/orders', () => {
     expect(res.body.counts.LATE).toBe(2)
   })
 
+  it('returns one page of the seller orders with the counts of all of them', async () => {
+    const sellerId = randomUUID()
+    createdUserIds.add(sellerId)
+    await prisma.user.create({
+      data: { id: sellerId, username: `${sellerId}@orders.test`, fullname: 'Busy Seller' },
+    })
+    for (let i = 0; i < 23; i++) await createOrder({ sellerId, status: 'COMPLETED' })
+    await createOrder({ sellerId, status: 'PENDING' })
+    await createOrder({ sellerId, status: 'IN_PROGRESS' })
+    signInAs(sellerId)
+
+    const getPage = (page, status = 'COMPLETED') =>
+      callApi(ordersHandler, { query: { role: 'seller', status, page } })
+    const firstPage = await getPage('1')
+    const secondPage = await getPage('2')
+    const tooFar = await getPage('99')
+    const active = await getPage('1', 'ACTIVE')
+
+    expect(firstPage.body).toMatchObject({ total: 23, page: 1, pageCount: 2 })
+    expect(firstPage.body.orders).toHaveLength(20)
+    expect(firstPage.body.counts).toMatchObject({ COMPLETED: 23, PENDING: 1, IN_PROGRESS: 1 })
+    expect(secondPage.body.orders).toHaveLength(3)
+    expect(
+      new Set([...firstPage.body.orders, ...secondPage.body.orders].map((order) => order.id)).size,
+    ).toBe(23)
+    expect(tooFar.body.page).toBe(2)
+    expect(tooFar.body.orders).toEqual(secondPage.body.orders)
+    expect(active.body).toMatchObject({ total: 2, page: 1, pageCount: 1 })
+    expect(active.body.orders.map((order) => order.status).sort()).toEqual([
+      'IN_PROGRESS',
+      'PENDING',
+    ])
+  })
+
+  it('returns all the orders when no page is asked for', async () => {
+    signInAs(SELLER_ID)
+    const total = await prisma.order.count({ where: { sellerId: SELLER_ID } })
+
+    const res = await callApi(ordersHandler, { query: { role: 'seller' } })
+
+    expect(res.body).toMatchObject({ total, page: 1, pageCount: 1 })
+    expect(res.body.orders).toHaveLength(total)
+  })
+
+  it.each(['0', '-1', 'abc', '1.5'])('rejects the page %s', async (page) => {
+    const res = await callApi(ordersHandler, { query: { role: 'seller', page } })
+
+    expect(res.statusCode).toBe(400)
+    expect(res.body).toEqual({ error: 'Invalid page' })
+  })
+
   it('returns 403 for an order of other users', async () => {
     const order = await createOrder()
     const outsiderId = randomUUID()
@@ -294,7 +345,8 @@ describe('/api/orders', () => {
     const order = await createOrder()
     signInAs(SELLER_ID)
     const originalUpdateMany = prisma.order.updateMany
-    const updateManySpy = vi.spyOn(prisma.order, 'updateMany').mockResolvedValue({ count: 0 })
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 })
+    prisma.order.updateMany = updateMany
 
     try {
       const res = await callApi(updateStatusHandler, {
@@ -305,11 +357,10 @@ describe('/api/orders', () => {
 
       expect(res.statusCode).toBe(409)
       expect(res.body).toEqual({ error: 'Order status changed by another request' })
-      expect(updateManySpy).toHaveBeenCalledWith(
+      expect(updateMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: order.id, status: 'PENDING' } }),
       )
     } finally {
-      updateManySpy.mockRestore()
       prisma.order.updateMany = originalUpdateMany
     }
   })

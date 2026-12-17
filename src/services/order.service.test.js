@@ -108,6 +108,22 @@ describe('orderService', () => {
     expect(lateOrders.counts).toEqual(orders.counts)
   })
 
+  it('splits the local orders into pages', async () => {
+    const localOrders = Array.from({ length: 25 }, (_, idx) => ({
+      id: `order-${idx}`,
+      seller,
+      status: idx < 22 ? 'PENDING' : 'COMPLETED',
+      createdAt: idx,
+    }))
+    localStorage.setItem('orderDB', JSON.stringify(localOrders))
+
+    const orders = await orderService.query({ sellerId: seller.id, status: 'ACTIVE', page: 2 })
+
+    expect(orders.map((order) => order.id)).toEqual(['order-1', 'order-0'])
+    expect(orders).toMatchObject({ page: 2, pageCount: 2 })
+    expect(orders.counts).toMatchObject({ PENDING: 22, COMPLETED: 3 })
+  })
+
   it('creates an order in local storage using local gig and package ids', async () => {
     const order = await orderService.add({ gig, buyer, pkg })
     const storedOrders = await storageService.query('orderDB')
@@ -210,6 +226,27 @@ describe('orderService', () => {
       await orderService.query({ sellerId: dbBuyerId })
 
       expect(get).toHaveBeenCalledWith('orders', { role: 'seller' })
+    })
+
+    it('asks the api for one page of the orders', async () => {
+      const counts = { COMPLETED: 45 }
+      const get = vi.spyOn(httpService, 'get').mockResolvedValue({
+        orders: [{ id: dbOrderId, status: 'COMPLETED' }],
+        counts,
+        total: 45,
+        page: 2,
+        pageCount: 3,
+      })
+
+      const orders = await orderService.query({
+        sellerId: dbBuyerId,
+        status: 'COMPLETED',
+        page: 2,
+      })
+
+      expect(get).toHaveBeenCalledWith('orders', { role: 'seller', status: 'COMPLETED', page: 2 })
+      expect(orders).toEqual([{ id: dbOrderId, status: 'COMPLETED' }])
+      expect(orders).toMatchObject({ counts, page: 2, pageCount: 3 })
     })
 
     it('does not call the api for a local user', async () => {

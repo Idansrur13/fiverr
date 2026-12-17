@@ -25,8 +25,7 @@
 }
 
 .orders-panel-message,
-.orders-page-error,
-.order-table-error {
+.orders-page-error {
   padding: var(--space-lg);
 }
 
@@ -34,8 +33,7 @@
   color: var(--clr-text-light);
 }
 
-.orders-page-error,
-.order-table-error {
+.orders-page-error {
   color: var(--clr-error);
 }
 
@@ -240,6 +238,16 @@
   text-decoration: underline;
 }
 
+@media (min-width: 701px) and (max-width: 1439px) {
+  .order-table .order-actions-question {
+    display: none;
+  }
+
+  .order-table .order-actions-confirm .order-action-btn {
+    padding-inline: var(--space-sm);
+  }
+}
+
 @media (max-width: 700px) {
   .orders-page {
     padding-block: var(--space-lg);
@@ -247,8 +255,7 @@
 
   .orders-panel-title,
   .orders-panel-message,
-  .orders-page-error,
-  .order-table-error {
+  .orders-page-error {
     padding: var(--space-md);
   }
 
@@ -313,6 +320,7 @@
   .order-table .order-actions,
   .order-table .order-actions-confirm {
     display: grid;
+    justify-content: stretch;
     justify-items: stretch;
   }
 

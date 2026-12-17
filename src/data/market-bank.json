@@ -430,6 +430,18 @@
       "The result is fine but it took several revisions to get there.",
       "Okay work, communication could have been faster.",
       "Decent result, though not quite what I had in mind at first."
+    ],
+    "2": [
+      "The work felt rushed and missed several points from my brief.",
+      "Delivered late and it still needed a lot of fixing on my side.",
+      "Below what I expected for the price, communication was slow.",
+      "Some parts were usable, but most of it had to be redone."
+    ],
+    "1": [
+      "Very disappointed, the delivery was nothing like the description.",
+      "Stopped replying after I paid and the work came in late and unfinished.",
+      "I could not use the final files and had to hire someone else.",
+      "Poor quality, and my requests for changes were ignored."
     ]
   }
 }

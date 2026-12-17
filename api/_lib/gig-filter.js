@@ -70,6 +70,7 @@ function toNumber(value) {
 export const SORT_OPTIONS = ['recommended', 'best-selling', 'newest']
 export const DEFAULT_PAGE_SIZE = 12
 const MAX_PAGE_SIZE = 100
+const NEUTRAL_RATING = 3
 
 // Reads sortBy / page / pageSize from the query. Anything invalid falls back to the default.
 export function getGigPaging(query = {}) {
@@ -84,12 +85,21 @@ export function getGigPaging(query = {}) {
 // Only whitelisted SQL goes into ORDER BY. Ties always end with the newest gig, then the id,
 // so the same request returns the same order every time.
 const ORDER_BY_SQL = {
-  recommended: Prisma.sql`
-    (SELECT AVG(r."rating") FROM "Review" r WHERE r."gigId" = g."id") DESC NULLS LAST,
-    (SELECT COUNT(*) FROM "Review" r WHERE r."gigId" = g."id") DESC,`,
+  recommended: Prisma.sql`ratings."score" DESC NULLS LAST,`,
   'best-selling': Prisma.sql`
     (SELECT COUNT(*) FROM "Order" o WHERE o."gigId" = g."id") DESC,`,
   newest: Prisma.empty,
+}
+
+function getSortJoin(sortBy, ids) {
+  if (sortBy !== 'recommended') return Prisma.empty
+  return Prisma.sql`
+    LEFT JOIN (
+      SELECT r."gigId", (AVG(r."rating") - ${NEUTRAL_RATING}::int) * LN(COUNT(*) + 1) AS "score"
+      FROM "Review" r
+      WHERE r."gigId" = ANY(${ids}::uuid[])
+      GROUP BY r."gigId"
+    ) ratings ON ratings."gigId" = g."id"`
 }
 
 // Prisma can't orderBy an average of a relation, so the order comes from raw SQL:
@@ -104,7 +114,7 @@ export async function findGigIdsPage(prisma, where, { sortBy, page, pageSize }) 
 
   const ids = matchingGigs.map((gig) => gig.id)
   const rows = await prisma.$queryRaw`
-    SELECT g."id" FROM "Gig" g
+    SELECT g."id" FROM "Gig" g ${getSortJoin(sortBy, ids)}
     WHERE g."id" = ANY(${ids}::uuid[])
     ORDER BY ${ORDER_BY_SQL[sortBy]} g."createdAt" DESC, g."id"
     LIMIT ${pageSize} OFFSET ${(currentPage - 1) * pageSize}`
