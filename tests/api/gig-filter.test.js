@@ -95,8 +95,9 @@ describe('findGigIdsPage', () => {
     return ids
   }
 
-  function getAvgRating(gig) {
-    return gig.reviews.reduce((sum, review) => sum + review.rating, 0) / gig.reviews.length
+  function getScore({ reviews }) {
+    const avg = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    return (avg - 3) * Math.log(reviews.length + 1)
   }
 
   beforeAll(async () => {
@@ -109,18 +110,14 @@ describe('findGigIdsPage', () => {
     await prisma.$disconnect()
   })
 
-  it('sorts by rating for recommended', async () => {
+  it('sorts by rating weighted by the reviews count for recommended', async () => {
     const ids = await getSortedIds('recommended')
     const gigs = ids.map((id) => demoGigs.find((gig) => toUuid(gig.id) === id))
 
     expect(ids).toHaveLength(demoGigs.length)
     gigs.slice(1).forEach((gig, idx) => {
       const prevGig = gigs[idx]
-      // A lower average never comes first, and on the same average more reviews come first
-      expect(getAvgRating(gig)).toBeLessThanOrEqual(getAvgRating(prevGig))
-      if (getAvgRating(gig) === getAvgRating(prevGig)) {
-        expect(gig.reviews.length).toBeLessThanOrEqual(prevGig.reviews.length)
-      }
+      expect(getScore(gig)).toBeLessThanOrEqual(getScore(prevGig) + 1e-9)
     })
   })
 

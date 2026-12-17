@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { roundRating } from '../../api/_lib/gig-ratings.js'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
 import { buildSeedData, loadDemoGigs, toUuid } from '../../prisma/seed-data.js'
-import { buildMarketData } from '../../prisma/seed-market.js'
+import { buildMarketData, loadMarketBank } from '../../prisma/seed-market.js'
 import { calcOrderTotal } from '../../shared/pricing.service.js'
 import { clearSeededTables } from './helpers.js'
 
@@ -16,6 +17,14 @@ function getReviewsByGig(reviews) {
     reviewsByGig.set(review.gigId, [...(reviewsByGig.get(review.gigId) || []), review])
   })
   return reviewsByGig
+}
+
+function getRatingStats() {
+  const reviewsByGig = getReviewsByGig([...demoData.reviews, ...market.reviews])
+  return [...reviewsByGig.values()].map((reviews) => {
+    const avg = reviews.reduce((total, { rating }) => total + rating, 0) / reviews.length
+    return { avg, shownRating: roundRating(avg), count: reviews.length }
+  })
 }
 
 describe('buildMarketData', () => {
@@ -73,16 +82,47 @@ describe('buildMarketData', () => {
     )
   })
 
-  it('keeps the average rating of every gig between 4.6 and 5 with some 3 and 4 stars', () => {
-    const reviewsByGig = getReviewsByGig([...demoData.reviews, ...market.reviews])
+  it('spreads the gig ratings between 4.0 and 5.0', () => {
+    const stats = getRatingStats()
+    const usualStats = stats.filter(({ shownRating }) => shownRating >= 4.5 && shownRating <= 4.9)
 
-    reviewsByGig.forEach((reviews) => {
-      const avg = reviews.reduce((total, { rating }) => total + rating, 0) / reviews.length
-      expect(avg).toBeGreaterThanOrEqual(4.6)
+    stats.forEach(({ avg }) => {
+      expect(avg).toBeGreaterThanOrEqual(4)
       expect(avg).toBeLessThanOrEqual(5)
     })
-    const ratings = new Set(market.reviews.map(({ rating }) => rating))
-    expect([...ratings].sort()).toEqual([3, 4, 5])
+    expect(usualStats.length).toBeGreaterThan(stats.length * 0.6)
+    expect(stats.some(({ avg }) => avg < 4.3)).toBe(true)
+    expect(new Set(stats.map(({ shownRating }) => shownRating)).size).toBeGreaterThanOrEqual(8)
+  })
+
+  it('gives a 5.0 average only to gigs with few reviews', () => {
+    const stats = getRatingStats()
+    const perfectStats = stats.filter(({ shownRating }) => shownRating === 5)
+
+    expect(perfectStats.length).toBeGreaterThan(0)
+    expect(perfectStats.length).toBeLessThanOrEqual(stats.length * 0.05)
+    perfectStats.forEach(({ count }) => expect(count).toBeLessThan(10))
+  })
+
+  it('adds a few 1 and 2 star reviews with a text that fits the rating', () => {
+    const bank = loadMarketBank()
+    const lowReviews = market.reviews.filter(({ rating }) => rating <= 2)
+
+    expect(new Set(market.reviews.map(({ rating }) => rating))).toEqual(new Set([1, 2, 3, 4, 5]))
+    expect(lowReviews.length).toBeLessThan(market.reviews.length * 0.05)
+    lowReviews.forEach(({ rating, text }) => {
+      expect(bank.reviews[rating].some((sentence) => text.startsWith(sentence))).toBe(true)
+    })
+  })
+
+  it('leaves a few of the newest gigs without reviews', () => {
+    const ratedGigIds = new Set(market.reviews.map(({ gigId }) => gigId))
+    const unratedGigs = market.gigs.filter(({ id }) => !ratedGigIds.has(id))
+    const newestGigs = [...market.gigs].sort((a, b) => b.createdAt - a.createdAt)
+
+    expect(unratedGigs.length).toBeGreaterThan(0)
+    expect(unratedGigs.length).toBeLessThan(market.gigs.length * 0.1)
+    expect(new Set(unratedGigs)).toEqual(new Set(newestGigs.slice(0, unratedGigs.length)))
   })
 
   it('builds 30 to 40 sellers and about 150 buyers with a name, photo and country', () => {

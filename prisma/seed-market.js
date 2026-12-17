@@ -9,6 +9,14 @@ const MARKET_START = MARKET_END - 730 * DAY
 const SELLERS_PER_CATEGORY = 3
 const BUYER_COUNT = 150
 const TOP_GIGS_PER_CATEGORY = 2
+const MAX_REVIEWS_PER_GIG = 1600
+const UNRATED_GIG_COUNT = 8
+const PERFECT_GIG_COUNT = 8
+const LOW_RATING_SHARES = [
+  [1, 0.12],
+  [2, 0.12],
+  [3, 0.2],
+]
 const SELLER_LEVELS = ['NEW', 'LEVEL_1', 'LEVEL_1', 'LEVEL_2', 'LEVEL_2', 'TOP_RATED']
 
 export function loadMarketBank() {
@@ -102,6 +110,7 @@ export function buildMarketData(demoGigs, { bank = loadMarketBank(), reviewScale
     price: demoGig.price,
     daysToMake: demoGig.daysToMake,
     createdAt: demoGig.createdAt,
+    demoRatings: demoGig.reviews.map(({ rating }) => rating),
   }))
 
   for (const slug of categorySlugs) {
@@ -149,14 +158,28 @@ export function buildMarketData(demoGigs, { bank = loadMarketBank(), reviewScale
         price,
         daysToMake,
         createdAt,
+        demoRatings: [],
       })
     })
   }
 
+  const newestGigIds = [...gigs]
+    .sort((gigA, gigB) => gigB.createdAt - gigA.createdAt)
+    .map(({ id }) => id)
+  const unratedGigIds = new Set(newestGigIds.slice(0, UNRATED_GIG_COUNT))
+  const perfectGigIds = new Set(
+    newestGigIds.slice(UNRATED_GIG_COUNT, UNRATED_GIG_COUNT + PERFECT_GIG_COUNT),
+  )
+
   const topGigIds = new Set(
     categorySlugs.flatMap((slug) =>
       random
-        .shuffle(ratedGigs.filter((gig) => gig.categorySlug === slug))
+        .shuffle(
+          ratedGigs.filter(
+            ({ id, categorySlug }) =>
+              categorySlug === slug && !unratedGigIds.has(id) && !perfectGigIds.has(id),
+          ),
+        )
         .slice(0, TOP_GIGS_PER_CATEGORY)
         .map((gig) => gig.id),
     ),
@@ -166,20 +189,23 @@ export function buildMarketData(demoGigs, { bank = loadMarketBank(), reviewScale
   const reviews = []
 
   for (const gig of ratedGigs) {
+    if (unratedGigIds.has(gig.id)) continue
+
     const isTopGig = topGigIds.has(gig.id)
-    const fullCount = isTopGig ? random.int(1000, 1600) : Math.round(8 * 55 ** random.next())
+    const isPerfectGig = perfectGigIds.has(gig.id)
+    const fullCount = pickReviewCount({ isTopGig, isPerfectGig }, random)
     const count = Math.max(1, Math.round(fullCount * reviewScale))
-    const quality = isTopGig ? 4.8 + random.next() * 0.18 : 4.6 + random.next() * 0.38
-    const ratings = buildRatings(count, quality, random)
+    const targetAvg = isPerfectGig ? 5 : pickTargetAvg(isTopGig, random)
+    const ratings = buildRatings(count, targetAvg, gig.demoRatings, random)
     const firstReviewAt = Math.max(gig.createdAt + (gig.daysToMake + 1) * DAY, MARKET_START)
 
     ratings.forEach((rating, idx) => {
-      const key = `${gig.key}-market-review-${idx + 1}`
+      const key = getReviewKey(gig.key, idx + 1)
       const buyer = random.pick(buyers)
       const reviewedAt = random.int(firstReviewAt, MARKET_END)
       const deliveredAt = reviewedAt - DAY
       const createdAt = deliveredAt - gig.daysToMake * DAY
-      const orderId = toUuid(`order-${key}`)
+      const orderId = getOrderId(key)
 
       orders.push({
         id: orderId,
@@ -209,6 +235,7 @@ export function buildMarketData(demoGigs, { bank = loadMarketBank(), reviewScale
   }
 
   return {
+    gigKeys: ratedGigs.map(({ key }) => key),
     users: [...buyers, ...Object.values(sellersByCategory).flat()],
     gigs,
     packages,
@@ -217,17 +244,55 @@ export function buildMarketData(demoGigs, { bank = loadMarketBank(), reviewScale
   }
 }
 
-function buildRatings(count, quality, random) {
-  const threeShare = Math.min(0.03, (5 - quality) / 4)
-  const fourShare = 5 - quality - 2 * threeShare
-  const threes = Math.floor(count * threeShare)
-  const fours = Math.floor(count * fourShare)
-  const ratings = Array.from({ length: count }, (_, idx) => {
-    if (idx < threes) return 3
-    if (idx < threes + fours) return 4
-    return 5
-  })
-  return random.shuffle(ratings)
+export function getMarketOrderIds(gigKeys) {
+  const orderIds = new Set()
+  for (const gigKey of gigKeys) {
+    for (let number = 1; number <= MAX_REVIEWS_PER_GIG; number++) {
+      orderIds.add(getOrderId(getReviewKey(gigKey, number)))
+    }
+  }
+  return orderIds
+}
+
+function getReviewKey(gigKey, number) {
+  return `${gigKey}-market-review-${number}`
+}
+
+function getOrderId(reviewKey) {
+  return toUuid(`order-${reviewKey}`)
+}
+
+function pickReviewCount({ isTopGig, isPerfectGig }, random) {
+  if (isTopGig) return random.int(1000, MAX_REVIEWS_PER_GIG)
+  if (isPerfectGig) return random.int(3, 9)
+  return Math.round(8 * 55 ** random.next())
+}
+
+function pickTargetAvg(isTopGig, random) {
+  if (isTopGig) return 4.35 + random.next() * 0.55
+  const chance = random.next()
+  if (chance < 0.8) return 4.5 + random.next() * 0.4
+  if (chance < 0.95) return 4.25 + random.next() * 0.25
+  return 4.07 + random.next() * 0.18
+}
+
+function buildRatings(count, targetAvg, demoRatings, random) {
+  const demoLostStars = demoRatings.reduce((total, rating) => total + 5 - rating, 0)
+  const totalLostStars = Math.round((count + demoRatings.length) * (5 - targetAvg))
+  const lostStars = Math.max(0, totalLostStars - demoLostStars)
+
+  const ratings = []
+  let starsLeft = lostStars
+  for (const [rating, share] of LOW_RATING_SHARES) {
+    const starsPerReview = 5 - rating
+    const wanted = Math.floor((lostStars * share) / starsPerReview + random.next())
+    const amount = Math.min(wanted, Math.floor(starsLeft / starsPerReview), count - ratings.length)
+    ratings.push(...Array(amount).fill(rating))
+    starsLeft -= amount * starsPerReview
+  }
+  ratings.push(...Array(Math.min(starsLeft, count - ratings.length)).fill(4))
+
+  return random.shuffle([...ratings, ...Array(count - ratings.length).fill(5)])
 }
 
 function buildReviewText(sentences, random) {
