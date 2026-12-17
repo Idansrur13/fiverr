@@ -6,7 +6,14 @@ import { MemoryRouter } from 'react-router-dom'
 import { OrderTable } from './OrderTable'
 
 const orders = [
-  { id: 'pending', status: 'PENDING', gig: { title: 'Pending gig' } },
+  {
+    id: 'pending',
+    status: 'PENDING',
+    requirements: 'Initial buyer requirements.',
+    requirementFiles: [],
+    requirementsAt: '2026-11-20T12:00:00.000Z',
+    gig: { title: 'Pending gig' },
+  },
   { id: 'in-progress', status: 'IN_PROGRESS', gig: { title: 'Active gig' } },
   { id: 'delivered', status: 'DELIVERED', gig: { title: 'Delivered gig' } },
   { id: 'completed', status: 'COMPLETED', gig: { title: 'Completed gig' } },

@@ -109,7 +109,7 @@ export function CheckoutPage() {
         quantity,
         extraIds: selectedExtras.map((extra) => extra.id),
       })
-      navigate(`/orders/${order.id}`, { state: { paymentConfirmed: true } })
+      navigate(`/orders/${order.id}/requirements`, { state: { paymentConfirmed: true } })
     } catch (error) {
       setSubmitError(
         error?.response?.data?.error ||

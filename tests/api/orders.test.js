@@ -53,6 +53,7 @@ async function createOrder({
   sellerId = SELLER_ID,
   status = 'PENDING',
   dueAt = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+  withRequirements = false,
 } = {}) {
   const pkg = await prisma.package.findUnique({ where: { id: PACKAGE_ID } })
   const totals = calcOrderTotal(Number(pkg.price))
@@ -65,6 +66,13 @@ async function createOrder({
       ...totals,
       status,
       dueAt,
+      ...(withRequirements
+        ? {
+            requirements: 'Initial buyer requirements.',
+            requirementFiles: [],
+            requirementsAt: new Date(),
+          }
+        : {}),
     },
     include: ORDER_INCLUDE,
   })
@@ -87,6 +95,9 @@ afterAll(async () => {
     await prisma.user.deleteMany({ where: { id: { in: [...createdUserIds] } } })
   }
   await prisma.$disconnect()
+  // The conflict test spies on prisma.order.updateMany, and restoring a spy on a Prisma model
+  // leaves it undefined for the next test files in this fork. They get a new client instead.
+  delete globalThis.prisma
 })
 
 describe('/api/orders', () => {
@@ -260,7 +271,7 @@ describe('/api/orders', () => {
   })
 
   it('lets the seller move an order to the next status', async () => {
-    const order = await createOrder()
+    const order = await createOrder({ withRequirements: true })
     signInAs(SELLER_ID)
 
     const res = await callApi(updateStatusHandler, {
@@ -291,7 +302,7 @@ describe('/api/orders', () => {
   })
 
   it('returns a conflict when the order status changes concurrently', async () => {
-    const order = await createOrder()
+    const order = await createOrder({ withRequirements: true })
     signInAs(SELLER_ID)
     const originalUpdateMany = prisma.order.updateMany
     const updateMany = vi.fn().mockResolvedValue({ count: 0 })
@@ -332,7 +343,8 @@ describe('/api/orders', () => {
     ['DELIVERED', 'COMPLETED', 'completedAt'],
     ['PENDING', 'CANCELLED', 'cancelledAt'],
   ])('saves the date when the order moves from %s to %s', async (from, to, dateField) => {
-    const order = await createOrder({ status: from })
+    // An order can start only after the buyer sent the requirements
+    const order = await createOrder({ status: from, withRequirements: true })
     signInAs(SELLER_ID)
 
     const res = await callApi(updateStatusHandler, {

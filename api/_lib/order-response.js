@@ -34,6 +34,9 @@ export function toOrderResponse(order) {
     price: Number(order.price),
     serviceFee: Number(order.serviceFee),
     total: Number(order.total),
+    requirements: order.requirements,
+    requirementFiles: order.requirementFiles,
+    requirementsAt: order.requirementsAt,
     buyer: order.buyer,
     seller: order.seller,
     gig: {

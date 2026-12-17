@@ -120,6 +120,9 @@ model Order {
   serviceFee  Decimal     @db.Decimal(10, 2)
   total       Decimal     @db.Decimal(10, 2)
   status      OrderStatus @default(PENDING)
+  requirements     String?     @db.Text
+  requirementFiles String[]    @default([])
+  requirementsAt   DateTime?
   dueAt       DateTime
   startedAt   DateTime?
   deliveredAt DateTime?

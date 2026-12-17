@@ -84,6 +84,7 @@ function renderCheckout(packageId, search = '') {
     <MemoryRouter initialEntries={[{ pathname: '/checkout/g101', search, state: { packageId } }]}>
       <Routes>
         <Route path="/checkout/:gigId" element={<CheckoutPage />} />
+        <Route path="/orders/:orderId/requirements" element={<OrderPageStub />} />
         <Route path="/orders/:orderId" element={<OrderPageStub />} />
         <Route path="/gig/:gigId" element={<h1>Gig details</h1>} />
       </Routes>

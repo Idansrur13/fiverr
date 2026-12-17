@@ -19,6 +19,7 @@ export const orderService = {
   add,
   getById,
   updateStatus,
+  sendRequirements,
 }
 
 async function query({ buyerId, sellerId, role, status } = {}) {
@@ -83,6 +84,9 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
     extras: selectedExtras,
     ...totals,
     status: 'PENDING',
+    requirements: null,
+    requirementFiles: [],
+    requirementsAt: null,
     createdAt: now,
     dueAt: now + totals.daysToMake * 24 * 60 * 60 * 1000,
   }
@@ -102,6 +106,9 @@ async function updateStatus(orderId, status) {
   if (!isValidStatusTransition(order.status, status)) {
     throw new Error(`Cannot change order status from ${order.status} to ${status}`)
   }
+  if (status === 'IN_PROGRESS' && !hasRequirements(order)) {
+    throw new Error('Order requirements must be sent before starting the order')
+  }
 
   const updatedAt = Date.now()
   return storageService.put(STORAGE_KEY, {
@@ -113,6 +120,38 @@ async function updateStatus(orderId, status) {
     ...(status === 'COMPLETED' ? { completedAt: updatedAt } : {}),
     ...(status === 'CANCELLED' ? { cancelledAt: updatedAt } : {}),
   })
+}
+
+async function sendRequirements(orderId, { text, files = [] }) {
+  const requirements = typeof text === 'string' ? text.trim() : ''
+  if (requirements.length < 10 || requirements.length > 2500) {
+    throw new Error('Requirements must be between 10 and 2500 characters')
+  }
+  if (!Array.isArray(files) || files.length > 5) {
+    throw new Error('Add up to 5 files')
+  }
+  if (isDbId(orderId)) {
+    return httpService.put(`orders/${orderId}/requirements`, { text: requirements, files })
+  }
+
+  const order = await getById(orderId)
+  if (order.status !== 'PENDING')
+    throw new Error('Requirements can only be sent for pending orders')
+  if (hasRequirements(order)) throw new Error('Requirements have already been sent')
+  const updatedOrder = {
+    ...order,
+    requirements,
+    requirementFiles: files,
+    requirementsAt: Date.now(),
+    updatedAt: Date.now(),
+  }
+  return storageService.put(STORAGE_KEY, updatedOrder)
+}
+
+function hasRequirements(order) {
+  return Boolean(
+    order.requirementsAt || (typeof order.requirements === 'string' && order.requirements.trim()),
+  )
 }
 
 function isDbId(id) {

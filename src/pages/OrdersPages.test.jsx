@@ -19,6 +19,9 @@ const order = {
   serviceFee: 2.48,
   total: 47.48,
   status: 'PENDING',
+  requirements: 'Initial buyer requirements.',
+  requirementFiles: [],
+  requirementsAt: '2026-11-20T12:00:00.000Z',
   createdAt: 1768003200000,
   dueAt: Date.now() + 24 * 60 * 60 * 1000,
 }
@@ -48,10 +51,7 @@ describe('Orders pages', () => {
     await user.click(within(pendingRow).getByRole('button', { name: 'Approve' }))
 
     expect(await screen.findByRole('heading', { name: 'Active orders' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Active 1' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    expect(screen.getByRole('tab', { name: 'Active 1' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('row', { name: /Logo design/ })).toHaveTextContent('In progress')
     expect(orderService.updateStatus).toHaveBeenCalledWith('order-1', 'IN_PROGRESS')
   })
