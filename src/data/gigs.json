@@ -4,6 +4,22 @@
     "title": "I will design a modern minimalist logo for your brand",
     "price": 45,
     "daysToMake": 2,
+    "extras": [
+      {
+        "id": "g101-extra-source",
+        "title": "Editable source file",
+        "description": "Get the fully editable original design file.",
+        "price": 15,
+        "extraDays": 1
+      },
+      {
+        "id": "g101-extra-fast",
+        "title": "Fast delivery",
+        "description": "Receive your first concepts sooner.",
+        "price": 25,
+        "extraDays": 0
+      }
+    ],
     "packages": [
       {
         "id": "g101-basic",
@@ -102,6 +118,15 @@
     "title": "I will create a complete brand identity and style guide",
     "price": 220,
     "daysToMake": 6,
+    "extras": [
+      {
+        "id": "g102-extra-social",
+        "title": "Social media kit",
+        "description": "Add branded assets for your social profiles.",
+        "price": 60,
+        "extraDays": 2
+      }
+    ],
     "packages": [
       {
         "id": "g102-basic",
@@ -212,6 +237,15 @@
     "title": "I will design eye catching social media posts",
     "price": 35,
     "daysToMake": 2,
+    "extras": [
+      {
+        "id": "g103-extra-source",
+        "title": "Editable design files",
+        "description": "Receive source files for future edits.",
+        "price": 12,
+        "extraDays": 1
+      }
+    ],
     "packages": [
       {
         "id": "g103-basic",
@@ -378,7 +412,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1769817600000
+    "createdAt": 1769817600000,
+    "packages": [
+      {
+        "id": "g104-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 380,
+        "daysToMake": 14,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g105",
@@ -771,7 +817,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1772236800000
+    "createdAt": 1772236800000,
+    "packages": [
+      {
+        "id": "g108-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 400,
+        "daysToMake": 8,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g109",
@@ -1176,7 +1234,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1774656000000
+    "createdAt": 1774656000000,
+    "packages": [
+      {
+        "id": "g112-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 110,
+        "daysToMake": 4,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g113",
@@ -1557,7 +1627,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1777075200000
+    "createdAt": 1777075200000,
+    "packages": [
+      {
+        "id": "g116-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 55,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g117",
@@ -1950,7 +2032,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1779494400000
+    "createdAt": 1779494400000,
+    "packages": [
+      {
+        "id": "g120-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 160,
+        "daysToMake": 5,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g121",
@@ -2355,7 +2449,19 @@
       }
     ],
     "status": "ACTIVE",
-    "createdAt": 1781913600000
+    "createdAt": 1781913600000,
+    "packages": [
+      {
+        "id": "g124-basic",
+        "tier": "BASIC",
+        "title": "Basic",
+        "description": "The essentials to get started",
+        "price": 45,
+        "daysToMake": 2,
+        "revisions": 1,
+        "features": ["Commercial use"]
+      }
+    ]
   },
   {
     "id": "g125",

@@ -42,6 +42,8 @@ export function toOrderResponse(order) {
       imgUrl: order.gig.images[0] || '',
     },
     review: order.review ? toReviewResponse(order.review) : null,
+    quantity: order.quantity ?? 1,
+    extras: order.extras ?? [],
     package: {
       ...order.package,
       price: Number(order.package.price),

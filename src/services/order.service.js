@@ -5,7 +5,7 @@ import {
   isValidStatusTransition,
   ORDERS_PAGE_SIZE,
 } from '../../shared/order-status.js'
-import { calcOrderTotal } from '../../shared/pricing.service.js'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service.js'
 import { httpService } from './http.service'
 import { storageService } from './storage.service'
 import { userService } from './user.service'
@@ -78,15 +78,29 @@ async function queryDbOrders(role) {
 }
 
 async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
+  if (
+    !Number.isSafeInteger(Number(quantity)) ||
+    Number(quantity) < 1 ||
+    Number(quantity) > MAX_ORDER_QUANTITY
+  ) {
+    throw new Error(`quantity must be a positive integer no greater than ${MAX_ORDER_QUANTITY}`)
+  }
+  const safeQuantity = Math.floor(Number(quantity))
+
   if (isDbId(gig.id) && isDbId(pkg?.id)) {
-    return httpService.post('orders', { gigId: gig.id, packageId: pkg.id })
+    return httpService.post('orders', {
+      gigId: gig.id,
+      packageId: pkg.id,
+      quantity: safeQuantity,
+      extraIds,
+    })
   }
 
   const now = Date.now()
   const selectedExtras = (gig.extras || [])
     .filter((extra) => extraIds.includes(extra.id))
     .map(({ id, title, price, extraDays }) => ({ id, title, price, extraDays }))
-  const totals = calcOrderTotal(pkg || gig, quantity, selectedExtras)
+  const totals = calcOrderTotal(pkg || gig, safeQuantity, selectedExtras)
   const order = {
     buyer,
     buyerId: buyer.id,
@@ -100,7 +114,7 @@ async function add({ gig, buyer, pkg = null, quantity = 1, extraIds = [] }) {
     gigId: gig.id,
     package: pkg,
     packageId: pkg?.id,
-    quantity: Math.max(1, Math.floor(Number(quantity) || 1)),
+    quantity: safeQuantity,
     extras: selectedExtras,
     ...totals,
     status: 'PENDING',

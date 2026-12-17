@@ -147,6 +147,37 @@ describe('orderService', () => {
     expect(storedOrders).toContainEqual(order)
   })
 
+  it('creates an order with quantity and selected extra snapshots', async () => {
+    const extra = {
+      id: 'extra-1',
+      title: 'Source file',
+      price: 15,
+      extraDays: 2,
+    }
+    const order = await orderService.add({
+      gig: { ...gig, extras: [extra] },
+      buyer,
+      pkg,
+      quantity: 2,
+      extraIds: [extra.id],
+    })
+
+    expect(order).toMatchObject({
+      quantity: 2,
+      extras: [extra],
+      price: 215,
+      serviceFee: 11.83,
+      total: 226.83,
+    })
+    expect(order.dueAt - order.createdAt).toBe(4 * 24 * 60 * 60 * 1000)
+  })
+
+  it('rejects quantities above the supported maximum', async () => {
+    await expect(orderService.add({ gig, buyer, pkg, quantity: 101 })).rejects.toThrow(
+      'quantity must be a positive integer no greater than 100',
+    )
+  })
+
   it('creates an order using the gig price when the gig has no package', async () => {
     const order = await orderService.add({ gig, buyer })
 
@@ -257,13 +288,32 @@ describe('orderService', () => {
       expect(get).not.toHaveBeenCalled()
     })
 
-    it('creates an order of a database gig through the api with only the ids', async () => {
+    it('creates an order of a database gig through the api with ids and a quantity, no prices', async () => {
       const created = { id: dbOrderId, status: 'PENDING' }
       const post = vi.spyOn(httpService, 'post').mockResolvedValue(created)
 
       await expect(orderService.add({ gig: dbGig, buyer, pkg: dbPkg })).resolves.toBe(created)
-      expect(post).toHaveBeenCalledWith('orders', { gigId: dbGig.id, packageId: dbPkg.id })
+      expect(post).toHaveBeenCalledWith('orders', {
+        gigId: dbGig.id,
+        packageId: dbPkg.id,
+        quantity: 1,
+        extraIds: [],
+      })
       await expect(storageService.query('orderDB')).resolves.toEqual([])
+    })
+
+    it('sends the quantity and the extra ids of a database gig order to the api', async () => {
+      const post = vi.spyOn(httpService, 'post').mockResolvedValue({ id: dbOrderId })
+      const extraId = '33333333-3333-4333-8333-333333333333'
+
+      await orderService.add({ gig: dbGig, buyer, pkg: dbPkg, quantity: 2, extraIds: [extraId] })
+
+      expect(post).toHaveBeenCalledWith('orders', {
+        gigId: dbGig.id,
+        packageId: dbPkg.id,
+        quantity: 2,
+        extraIds: [extraId],
+      })
     })
 
     it('gets a database order from the api', async () => {

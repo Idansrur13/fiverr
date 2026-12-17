@@ -81,6 +81,7 @@ model Gig {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   packages      Package[]
+  extras        GigExtra[]
   orders        Order[]
   reviews       Review[]
   wishlistItems WishlistItem[]
@@ -106,6 +107,18 @@ model Package {
   @@unique([gigId, tier])
 }
 
+model GigExtra {
+  id          String   @id @default(uuid()) @db.Uuid
+  gigId       String   @db.Uuid
+  gig         Gig      @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  price       Decimal  @db.Decimal(10, 2)
+  extraDays   Int
+
+  @@index([gigId])
+}
+
 model Order {
   id          String      @id @default(uuid()) @db.Uuid
   buyerId     String      @db.Uuid
@@ -116,6 +129,8 @@ model Order {
   gig         Gig         @relation(fields: [gigId], references: [id])
   packageId   String      @db.Uuid
   package     Package     @relation(fields: [packageId], references: [id])
+  quantity    Int         @default(1)
+  extras      Json        @default("[]")
   price       Decimal     @db.Decimal(10, 2)
   serviceFee  Decimal     @db.Decimal(10, 2)
   total       Decimal     @db.Decimal(10, 2)

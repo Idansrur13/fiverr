@@ -280,4 +280,14 @@ describe('CheckoutPage', () => {
       })
     })
   })
+
+  it('caps the quantity from the url at the maximum', async () => {
+    renderCheckout('basic', '?quantity=500')
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Pay \$/ }))
+
+    await waitFor(() => {
+      expect(addOrder).toHaveBeenCalledWith(expect.objectContaining({ quantity: 100 }))
+    })
+  })
 })

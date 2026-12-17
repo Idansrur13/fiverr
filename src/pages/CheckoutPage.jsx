@@ -5,7 +5,7 @@ import { OrderSummary } from '../cmps/OrderSummary'
 import { LevelBadge } from '../cmps/LevelBadge'
 import { SellerBadge } from '../cmps/SellerBadge'
 import { gigService } from '../services/gig.service'
-import { calcOrderTotal } from '../../shared/pricing.service'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service'
 import { findPackage } from '../services/package.service'
 import { userService } from '../services/user.service'
 import { addOrder } from '../store/order.actions'
@@ -28,7 +28,9 @@ export function CheckoutPage() {
   const selectedPkg = requestedPkg || packages[0] || null
   const requestedQuantity = Number.parseInt(searchParams.get('quantity') || '1', 10)
   const quantity =
-    Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0 ? requestedQuantity : 1
+    Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0
+      ? Math.min(MAX_ORDER_QUANTITY, requestedQuantity)
+      : 1
   const extraIds = (searchParams.get('extras') || '').split(',').filter(Boolean)
   const selectedExtras = (gig?.extras || []).filter((extra) => extraIds.includes(extra.id))
 

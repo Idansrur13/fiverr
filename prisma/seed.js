@@ -29,7 +29,7 @@ export async function seed(prisma, demoGigs = loadDemoGigs(), { market } = {}) {
   const categories = await prisma.category.findMany({ select: { id: true, slug: true } })
   const categoryIdBySlug = Object.fromEntries(categories.map(({ id, slug }) => [slug, id]))
 
-  const { users, gigs, packages, orders, reviews } = buildSeedData(demoGigs)
+  const { users, gigs, packages, extras, orders, reviews } = buildSeedData(demoGigs)
   const marketData = market === true ? buildMarketData(demoGigs) : market
   const seedUserIds = new Set([...users, ...(marketData?.users ?? [])].map(({ id }) => id))
 
@@ -58,6 +58,7 @@ export async function seed(prisma, demoGigs = loadDemoGigs(), { market } = {}) {
       })),
     ),
     ...upsertById(prisma.package, packages.filter(isOwnGig)),
+    ...upsertById(prisma.gigExtra, extras.filter(isOwnGig)),
     ...upsertById(prisma.order, orders.filter(isOwnOrder)),
     ...upsertById(prisma.review, reviews.filter(isOwnOrder)),
   ])

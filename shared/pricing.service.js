@@ -1,4 +1,6 @@
 export const SERVICE_FEE_RATE = 0.055
+// A higher quantity overflows DECIMAL(10, 2) in the database
+export const MAX_ORDER_QUANTITY = 100
 
 export function roundToCents(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100
@@ -7,7 +9,7 @@ export function roundToCents(value) {
 export function calcOrderTotal(packageOrPrice, quantity = 1, extras = []) {
   const isPackage = typeof packageOrPrice === 'object' && packageOrPrice !== null
   const packagePrice = isPackage ? packageOrPrice.price : packageOrPrice
-  const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 1))
+  const safeQuantity = Math.min(MAX_ORDER_QUANTITY, Math.max(1, Math.floor(Number(quantity) || 1)))
   const extrasPrice = extras.reduce((sum, extra) => sum + Number(extra.price || 0), 0)
   const roundedPrice = roundToCents(Number(packagePrice) * safeQuantity + extrasPrice)
   const serviceFee = roundToCents(roundedPrice * SERVICE_FEE_RATE)

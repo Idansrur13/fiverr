@@ -7,7 +7,7 @@ import {
   ORDERS_PAGE_SIZE,
 } from '../../shared/order-status.js'
 import { prisma } from '../_lib/prisma.js'
-import { calcOrderTotal } from '../../shared/pricing.service.js'
+import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service.js'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const STATUS_GROUPS = ['ACTIVE', 'LATE']
@@ -15,9 +15,22 @@ const STATUS_GROUPS = ['ACTIVE', 'LATE']
 export default createHandler({
   async POST(req, res) {
     const user = await requireAppUser(req)
-    const { gigId, packageId } = req.body ?? {}
+    const { gigId, packageId, quantity = 1, extraIds = [] } = req.body ?? {}
     if (!isUuid(gigId) || !isUuid(packageId)) {
       throw new HttpError(400, 'gigId and packageId must be valid UUIDs')
+    }
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > MAX_ORDER_QUANTITY) {
+      throw new HttpError(
+        400,
+        `quantity must be a positive integer no greater than ${MAX_ORDER_QUANTITY}`,
+      )
+    }
+
+    if (!Array.isArray(extraIds) || extraIds.some((id) => !isUuid(id))) {
+      throw new HttpError(400, 'extraIds must be an array of valid UUIDs')
+    }
+    if (new Set(extraIds).size !== extraIds.length) {
+      throw new HttpError(400, 'extraIds must not contain duplicates')
     }
 
     const gig = await prisma.gig.findUnique({
@@ -33,17 +46,39 @@ export default createHandler({
     })
     if (!pkg) throw new HttpError(404, 'Package not found')
 
-    const price = Number(pkg.price)
-    const totals = calcOrderTotal(price)
+    const selectedExtras = extraIds.length
+      ? await prisma.gigExtra.findMany({
+          where: { id: { in: extraIds }, gigId },
+          select: { id: true, title: true, price: true, extraDays: true },
+        })
+      : []
+    if (selectedExtras.length !== extraIds.length) {
+      throw new HttpError(400, 'One or more extras do not belong to this gig')
+    }
+
+    // A snapshot, so the order keeps its extras even if the seller edits them later
+    const extrasSnapshot = selectedExtras.map((extra) => ({
+      id: extra.id,
+      title: extra.title,
+      price: Number(extra.price),
+      extraDays: extra.extraDays,
+    }))
+    const { daysToMake, ...totals } = calcOrderTotal(
+      { price: Number(pkg.price), daysToMake: pkg.daysToMake },
+      quantity,
+      extrasSnapshot,
+    )
     const order = await prisma.order.create({
       data: {
         buyerId: user.id,
         sellerId: gig.ownerId,
         gigId,
         packageId: pkg.id,
+        quantity,
+        extras: extrasSnapshot,
         ...totals,
         status: 'PENDING',
-        dueAt: new Date(Date.now() + pkg.daysToMake * 24 * 60 * 60 * 1000),
+        dueAt: new Date(Date.now() + daysToMake * 24 * 60 * 60 * 1000),
       },
       include: ORDER_INCLUDE,
     })

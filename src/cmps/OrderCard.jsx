@@ -1,10 +1,14 @@
+import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { userService } from '../services/user.service'
 import { findPackage } from '../services/package.service'
 import { PackageSelector } from './PackageSelector'
+import { OrderOptionsDrawer } from './OrderOptionsDrawer'
 
 export function OrderCard({ gig, selectedPackageTier, onPackageSelect, cardRef }) {
+  const continueButtonRef = useRef(null)
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -31,9 +35,18 @@ export function OrderCard({ gig, selectedPackageTier, onPackageSelect, cardRef }
     setSearchParams(nextParams, { replace: true })
   }
 
-  function handleContinue() {
-    const query = selectedPkg ? `?package=${selectedPkg.tier}` : ''
-    navigate(`/checkout/${gig.id}${query}`, { state: { packageId: selectedPkg?.id } })
+  function handleOpenDrawer() {
+    if (isOwnGig) return
+    setIsDrawerOpen(true)
+  }
+
+  function handleContinueFromDrawer({ quantity, extraIds = [] }) {
+    setIsDrawerOpen(false)
+    const params = new URLSearchParams()
+    if (selectedPkg) params.set('package', selectedPkg.tier)
+    params.set('quantity', String(quantity))
+    if (extraIds.length > 0) params.set('extras', extraIds.join(','))
+    navigate(`/checkout/${gig.id}?${params}`, { state: { packageId: selectedPkg?.id } })
   }
 
   return (
@@ -48,12 +61,23 @@ export function OrderCard({ gig, selectedPackageTier, onPackageSelect, cardRef }
       <button
         type="button"
         className="order-card-continue-btn"
-        onClick={handleContinue}
+        ref={continueButtonRef}
+        onClick={handleOpenDrawer}
         disabled={isOwnGig}
       >
         <span>Continue</span>
         <ArrowRight size={18} />
       </button>
+
+      {isDrawerOpen && (
+        <OrderOptionsDrawer
+          gig={gig}
+          pkg={selectedPkg}
+          openerRef={continueButtonRef}
+          onClose={() => setIsDrawerOpen(false)}
+          onContinue={handleContinueFromDrawer}
+        />
+      )}
     </div>
   )
 }
