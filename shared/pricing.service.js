@@ -46,6 +46,7 @@ export function formatPrice(value, { withCents = false } = {}) {
   const amount = Number(value)
   if (!Number.isFinite(amount)) return '—'
   const rounded = roundToCents(amount)
-  const formatter = withCents || !Number.isInteger(rounded) ? centsPriceFormatter : wholePriceFormatter
+  const formatter =
+    withCents || !Number.isInteger(rounded) ? centsPriceFormatter : wholePriceFormatter
   return formatter.format(rounded)
 }
