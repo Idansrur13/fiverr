@@ -294,7 +294,8 @@ describe('/api/orders', () => {
     const order = await createOrder()
     signInAs(SELLER_ID)
     const originalUpdateMany = prisma.order.updateMany
-    const updateManySpy = vi.spyOn(prisma.order, 'updateMany').mockResolvedValue({ count: 0 })
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 })
+    prisma.order.updateMany = updateMany
 
     try {
       const res = await callApi(updateStatusHandler, {
@@ -305,11 +306,10 @@ describe('/api/orders', () => {
 
       expect(res.statusCode).toBe(409)
       expect(res.body).toEqual({ error: 'Order status changed by another request' })
-      expect(updateManySpy).toHaveBeenCalledWith(
+      expect(updateMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: order.id, status: 'PENDING' } }),
       )
     } finally {
-      updateManySpy.mockRestore()
       prisma.order.updateMany = originalUpdateMany
     }
   })
