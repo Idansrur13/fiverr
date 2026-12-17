@@ -252,6 +252,33 @@
   border-top: 1px solid var(--clr-border);
 }
 
+.order-details-actions {
+  display: grid;
+  justify-items: stretch;
+  margin: 0 var(--space-lg) var(--space-lg);
+}
+
+.order-details-actions .order-actions-buttons {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.order-details-actions .order-action-btn {
+  min-width: 0;
+  height: 44px;
+}
+
+.order-details-actions .order-actions-confirm {
+  display: grid;
+  justify-content: stretch;
+  justify-items: stretch;
+}
+
+.order-details-actions .order-actions-error {
+  text-align: start;
+}
+
 .order-details-again {
   display: flex;
   align-items: center;

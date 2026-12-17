@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { orderService } from '../services/order.service'
 import { reviewService } from '../services/review.service'
 import { userService } from '../services/user.service'
+import * as orderActions from '../store/order.actions'
 import { OrderDetailsPage } from './OrderDetailsPage'
 
 const user = { id: 'buyer-1', fullname: 'Buyer' }
@@ -252,5 +253,37 @@ describe('OrderDetailsPage', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('timer')).not.toBeInTheDocument()
     expect(screen.queryByText('Late')).not.toBeInTheDocument()
+  })
+
+  it('approves the order from the order page and updates the status', async () => {
+    const seller = { id: 'seller-1', fullname: 'Seller Name' }
+    vi.spyOn(userService, 'getLoggedinUser').mockReturnValue(seller)
+    orderService.getById.mockResolvedValue({ ...order, status: 'PENDING' })
+    const startedAt = '2026-11-21T12:00:00.000Z'
+    vi.spyOn(orderActions, 'updateOrderStatus').mockResolvedValue({
+      ...order,
+      status: 'IN_PROGRESS',
+      startedAt,
+    })
+    const user = userEvent.setup()
+    renderOrderDetails()
+
+    const summary = await screen.findByRole('complementary', { name: 'Order summary' })
+    await user.click(within(summary).getByRole('button', { name: 'Approve' }))
+
+    expect(orderActions.updateOrderStatus).toHaveBeenCalledWith('order-123', 'IN_PROGRESS')
+    // The status moved on in place: Approve is gone and Deliver is the next step
+    expect(await within(summary).findByRole('button', { name: 'Deliver' })).toBeInTheDocument()
+    expect(within(summary).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+    expect(orderService.getById).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not show seller actions to the buyer', async () => {
+    orderService.getById.mockResolvedValue({ ...order, status: 'PENDING' })
+    renderOrderDetails()
+
+    const summary = await screen.findByRole('complementary', { name: 'Order summary' })
+    expect(within(summary).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+    expect(within(summary).queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument()
   })
 })

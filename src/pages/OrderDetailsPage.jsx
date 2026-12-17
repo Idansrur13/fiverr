@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { DeliveryCountdown } from '../cmps/DeliveryCountdown'
+import { OrderActions } from '../cmps/OrderActions'
 import { OrderActivity } from '../cmps/OrderActivity'
 import { OrderTimeline } from '../cmps/OrderTimeline'
 import { ReviewForm } from '../cmps/ReviewForm'
 import { ReviewPreview } from '../cmps/ReviewPreview'
 import { orderService } from '../services/order.service'
 import { userService } from '../services/user.service'
+import { updateOrderStatus } from '../store/order.actions'
 import { formatPrice } from '../../shared/pricing.service.js'
 
 function getErrorMessage(error) {
@@ -155,6 +157,7 @@ export function OrderDetailsPage() {
   const gigId = order.gigId || order.gig?.id
   const currentUserId = userService.getLoggedinUser()?.id
   const isBuyer = currentUserId && getPartyId(order, 'buyer') === currentUserId
+  const isSeller = currentUserId && getPartyId(order, 'seller') === currentUserId
   const itemName =
     order.package?.title || order.package?.tier || order.gig?.title || order.title || 'Order item'
   const otherParty = isBuyer ? order.seller : order.buyer
@@ -164,6 +167,12 @@ export function OrderDetailsPage() {
   const hasDelivery =
     Boolean(order.deliveredAt) || (Array.isArray(order.deliveries) && order.deliveries.length > 0)
   const canWriteReview = isBuyer && order.status === 'COMPLETED' && !order.review
+
+  async function handleUpdateStatus(orderId, status) {
+    const updatedOrder = await updateOrderStatus(orderId, status)
+    // The status, the timeline and the activity update in place, without a reload
+    setOrder((currentOrder) => ({ ...currentOrder, ...updatedOrder }))
+  }
 
   function handleReviewSuccess(review) {
     setOrder((currentOrder) => ({ ...currentOrder, review }))
@@ -259,6 +268,13 @@ export function OrderDetailsPage() {
             </div>
           </dl>
           <DeliveryCountdown dueAt={order.dueAt} status={order.status} hasDelivery={hasDelivery} />
+          {isSeller && !isBuyer && (
+            <OrderActions
+              order={order}
+              onUpdateStatus={handleUpdateStatus}
+              className="order-details-actions"
+            />
+          )}
           {isBuyer &&
             order.status === 'COMPLETED' &&
             (gigId ? (
