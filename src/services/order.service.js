@@ -1,8 +1,9 @@
 import {
   getNextStatuses,
   getOrderCounts,
-  isLateOrder,
+  isOrderInStatus,
   isValidStatusTransition,
+  ORDERS_PAGE_SIZE,
 } from '../../shared/order-status.js'
 import { calcOrderTotal, MAX_ORDER_QUANTITY } from '../../shared/pricing.service.js'
 import { httpService } from './http.service'
@@ -21,11 +22,13 @@ export const orderService = {
   updateStatus,
 }
 
-async function query({ buyerId, sellerId, role, status } = {}) {
+async function query({ buyerId, sellerId, role, status, page } = {}) {
   const resolvedRole = role || (sellerId ? 'seller' : 'buyer')
   if (!['buyer', 'seller'].includes(resolvedRole)) throw new Error('Invalid order role')
   const userId =
     (resolvedRole === 'seller' ? sellerId : buyerId) || userService.getLoggedinUser()?.id
+  if (page && isDbId(userId)) return queryDbOrdersPage({ role: resolvedRole, status, page })
+
   const [localOrders, dbOrders] = await Promise.all([
     storageService.query(STORAGE_KEY),
     isDbId(userId) ? queryDbOrders(resolvedRole) : [],
@@ -39,16 +42,34 @@ async function query({ buyerId, sellerId, role, status } = {}) {
     ),
   ]
   const counts = getOrderCounts(userOrders)
-  const filteredOrders = userOrders.filter((order) => {
-    if (!status) return true
-    return status === 'LATE' ? isLateOrder(order) : order.status === status
-  })
+  const filteredOrders = userOrders.filter((order) => isOrderInStatus(order, status))
 
   const sortedOrders = filteredOrders.sort(
     (a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt),
   )
-  Object.defineProperty(sortedOrders, 'counts', { value: counts })
-  return sortedOrders
+  if (!page) return withPaging(sortedOrders, { counts, page: 1, pageCount: 1 })
+
+  const pageCount = Math.max(Math.ceil(sortedOrders.length / ORDERS_PAGE_SIZE), 1)
+  const currentPage = Math.min(page, pageCount)
+  const start = (currentPage - 1) * ORDERS_PAGE_SIZE
+  return withPaging(sortedOrders.slice(start, start + ORDERS_PAGE_SIZE), {
+    counts,
+    page: currentPage,
+    pageCount,
+  })
+}
+
+async function queryDbOrdersPage({ role, status, page }) {
+  const { orders, ...paging } = await httpService.get('orders', { role, status, page })
+  return withPaging(orders, paging)
+}
+
+function withPaging(orders, { counts, page, pageCount }) {
+  return Object.defineProperties(orders, {
+    counts: { value: counts },
+    page: { value: page },
+    pageCount: { value: pageCount },
+  })
 }
 
 async function queryDbOrders(role) {

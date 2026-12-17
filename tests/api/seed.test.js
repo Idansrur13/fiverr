@@ -1,7 +1,9 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import { prisma } from '../../api/_lib/prisma.js'
 import { seed } from '../../prisma/seed.js'
 import { buildSeedData, loadDemoGigs, toUuid } from '../../prisma/seed-data.js'
+import { buildMarketData } from '../../prisma/seed-market.js'
+import { calcOrderTotal } from '../../shared/pricing.service.js'
 import { clearSeededTables } from './helpers.js'
 
 const demoGigs = loadDemoGigs()
@@ -20,6 +22,11 @@ async function countRows() {
   ])
   return { users, gigs, packages, extras, orders, reviews, categories }
 }
+
+afterAll(async () => {
+  await clearSeededTables(prisma)
+  await prisma.$disconnect()
+})
 
 describe('buildSeedData', () => {
   it('creates all package tiers for demo gigs without package definitions', () => {
@@ -54,11 +61,6 @@ describe('prisma seed', () => {
   beforeAll(async () => {
     await clearSeededTables(prisma)
     await seed(prisma, demoGigs)
-  })
-
-  afterAll(async () => {
-    await clearSeededTables(prisma)
-    await prisma.$disconnect()
   })
 
   it('creates a user for every seller in the demo data', async () => {
@@ -154,5 +156,116 @@ describe('prisma seed', () => {
     expect(await countRows()).toEqual(countsAfterFirstRun)
     const gig = await prisma.gig.findUnique({ where: { id: toUuid(firstGig.id) } })
     expect(gig.title).toBe('An updated demo title')
+  })
+})
+
+describe('prisma seed with existing market data', () => {
+  const REAL_USER_ID = '7b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d'
+  const newMarket = buildMarketData(demoGigs, { reviewScale: 0.02 })
+  const biggerMarket = buildMarketData(demoGigs, { reviewScale: 0.04 })
+  const oldMarket = {
+    ...biggerMarket,
+    reviews: biggerMarket.reviews.map((review) => ({ ...review, rating: 5, text: 'Old review' })),
+  }
+  const byId = (a, b) => a.id.localeCompare(b.id)
+
+  beforeEach(async () => {
+    await clearSeededTables(prisma)
+    await seed(prisma, demoGigs, { market: oldMarket })
+    await prisma.user.create({
+      data: { id: REAL_USER_ID, username: 'real_user', fullname: 'Real User', isSeller: true },
+    })
+  })
+
+  function getGigData(gigId) {
+    return prisma.gig.findUnique({
+      where: { id: gigId },
+      include: {
+        packages: { orderBy: { id: 'asc' } },
+        orders: { orderBy: { id: 'asc' }, include: { review: true } },
+      },
+    })
+  }
+
+  it("replaces the market reviews on a second run and keeps real users' orders", async () => {
+    const pkg = await prisma.package.findUnique({ where: { id: toUuid('g101-BASIC') } })
+    const realOrder = await prisma.order.create({
+      data: {
+        buyerId: REAL_USER_ID,
+        sellerId: toUuid('u101'),
+        gigId: toUuid('g101'),
+        packageId: pkg.id,
+        ...calcOrderTotal(Number(pkg.price)),
+        status: 'COMPLETED',
+        dueAt: new Date(),
+        review: {
+          create: {
+            gigId: toUuid('g101'),
+            reviewerId: REAL_USER_ID,
+            rating: 2,
+            text: 'A real review',
+          },
+        },
+      },
+      include: { review: true },
+    })
+
+    await seed(prisma, demoGigs, { market: newMarket })
+
+    const demoReviewIds = demoReviews.map(({ id }) => toUuid(id))
+    const marketReviews = await prisma.review.findMany({
+      where: { id: { notIn: [...demoReviewIds, realOrder.review.id] } },
+      select: { id: true, rating: true, text: true },
+    })
+    const expectedReviews = newMarket.reviews.map(({ id, rating, text }) => ({ id, rating, text }))
+    expect(marketReviews.sort(byId)).toEqual(expectedReviews.sort(byId))
+    expect(await prisma.order.count()).toBe(demoReviews.length + newMarket.orders.length + 1)
+    expect(
+      await prisma.order.findUnique({ where: { id: realOrder.id }, include: { review: true } }),
+    ).toEqual(realOrder)
+  })
+
+  it('does not change the gigs, orders and reviews that moved to a real user', async () => {
+    const marketGigId = newMarket.gigs.find(({ id }) =>
+      newMarket.orders.some(({ gigId }) => gigId === id),
+    ).id
+    const movedGigIds = [toUuid('g101'), marketGigId]
+    await prisma.gig.updateMany({
+      where: { id: { in: movedGigIds } },
+      data: { ownerId: REAL_USER_ID, title: 'My own title' },
+    })
+    await prisma.order.updateMany({
+      where: { gigId: { in: movedGigIds } },
+      data: { sellerId: REAL_USER_ID },
+    })
+    const gigsBefore = await Promise.all(movedGigIds.map(getGigData))
+
+    await seed(prisma, demoGigs, { market: newMarket })
+
+    expect(await Promise.all(movedGigIds.map(getGigData))).toEqual(gigsBefore)
+  })
+
+  it('does not change the orders a real buyer took over', async () => {
+    const movedOrderIds = [toUuid(`order-${demoReviews[0].id}`), newMarket.orders[0].id]
+    await prisma.order.updateMany({
+      where: { id: { in: movedOrderIds } },
+      data: { buyerId: REAL_USER_ID },
+    })
+    await prisma.review.updateMany({
+      where: { orderId: { in: movedOrderIds } },
+      data: { reviewerId: REAL_USER_ID },
+    })
+    const getOrders = () =>
+      prisma.order.findMany({
+        where: { id: { in: movedOrderIds } },
+        include: { review: true },
+        orderBy: { id: 'asc' },
+      })
+    const ordersBefore = await getOrders()
+
+    await seed(prisma, demoGigs, { market: newMarket })
+
+    expect(ordersBefore).toHaveLength(2)
+    expect(await getOrders()).toEqual(ordersBefore)
   })
 })
