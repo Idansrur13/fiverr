@@ -25,8 +25,7 @@
 }
 
 .orders-panel-message,
-.orders-page-error,
-.order-table-error {
+.orders-page-error {
   padding: var(--space-lg);
 }
 
@@ -34,8 +33,7 @@
   color: var(--clr-text-light);
 }
 
-.orders-page-error,
-.order-table-error {
+.orders-page-error {
   color: var(--clr-error);
 }
 
@@ -143,33 +141,111 @@
   background-color: var(--clr-status-late-bg);
 }
 
-.order-table-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+/* The seller's order actions (#243), in the table and on the order page */
+.order-actions {
+  display: inline-grid;
+  justify-items: end;
   gap: var(--space-xs);
 }
 
-.order-status-action {
+.order-actions-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.order-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px var(--space-sm);
+  min-width: 96px;
+  height: 36px;
+  padding-inline: var(--space-md);
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--clr-text);
-  border: 1px solid var(--clr-border);
+  white-space: nowrap;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
 }
 
-.order-status-action:hover:not(:disabled) {
+.order-action-btn.is-primary {
+  color: var(--clr-bg);
+  background-color: var(--clr-primary);
+}
+
+.order-action-btn.is-primary:hover:not(:disabled) {
+  background-color: var(--clr-primary-dark);
+}
+
+.order-action-btn.is-secondary {
   color: var(--clr-text-dark);
+  background-color: var(--clr-bg);
+  border-color: var(--clr-border-input);
+}
+
+.order-action-btn.is-secondary:hover:not(:disabled) {
   border-color: var(--clr-text-dark);
 }
 
-.order-status-action:disabled {
+/* The confirm button of Reject: dark, not red, like the soft status colors (#242) */
+.order-action-btn.is-danger {
+  color: var(--clr-bg);
+  background-color: var(--clr-text-dark);
+}
+
+.order-action-btn.is-danger:hover:not(:disabled) {
+  background-color: var(--clr-text);
+}
+
+.order-action-btn:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.order-action-btn:focus-visible {
+  outline: 2px solid var(--clr-text-dark);
+  outline-offset: 2px;
+}
+
+/* The question sits on the same line as its buttons, so the row keeps its height */
+.order-actions-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.order-actions-question {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--clr-text-dark);
+}
+
+.order-actions-error {
+  font-size: var(--fs-xs);
+  color: var(--clr-error);
+  text-align: end;
+}
+
+.order-view-link {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--clr-text-dark);
+}
+
+.order-view-link:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 701px) and (max-width: 1439px) {
+  .order-table .order-actions-question {
+    display: none;
+  }
+
+  .order-table .order-actions-confirm .order-action-btn {
+    padding-inline: var(--space-sm);
+  }
 }
 
 @media (max-width: 700px) {
@@ -179,8 +255,7 @@
 
   .orders-panel-title,
   .orders-panel-message,
-  .orders-page-error,
-  .order-table-error {
+  .orders-page-error {
     padding: var(--space-md);
   }
 
@@ -237,12 +312,32 @@
     grid-column: 1 / -1;
   }
 
-  .order-table-actions {
-    justify-content: flex-start;
+  /* A completed or cancelled order has no actions, so no empty Actions label either */
+  .order-table td[data-label='Actions']:empty {
+    display: none;
   }
 
-  .order-status-action {
-    min-height: 40px;
-    padding-inline: var(--space-md);
+  .order-table .order-actions,
+  .order-table .order-actions-confirm {
+    display: grid;
+    justify-content: stretch;
+    justify-items: stretch;
+  }
+
+  .order-table .order-actions-buttons {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .order-table .order-action-btn {
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+  }
+
+  .order-table .order-actions-question,
+  .order-table .order-actions-error {
+    text-align: start;
   }
 }
