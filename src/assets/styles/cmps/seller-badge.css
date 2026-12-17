@@ -15,7 +15,8 @@
 .seller-badge .rating-stars {
   display: inline-flex;
   align-items: center;
-  color: #000;
+  gap: 1px;
+  color: var(--clr-text-dark);
 }
 
 .seller-badge .star-icon {

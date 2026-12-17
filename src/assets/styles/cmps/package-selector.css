@@ -46,12 +46,13 @@
   line-height: 24px;
 }
 
+/* Like fiverr.com: the price is large but regular weight, the package title above it is the bold one */
 .package-selector-price {
   margin: 0 0 var(--space-md);
   font-size: var(--fs-lg);
   line-height: 26px;
-  font-weight: 700;
-  color: var(--clr-text-dark);
+  font-weight: 400;
+  color: var(--clr-text);
 }
 
 .package-selector-description {
@@ -131,15 +132,18 @@
   list-style: none;
 }
 
+/* Like fiverr.com: grey feature text next to a bold black check */
 .package-selector-features li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-sm);
-  color: var(--clr-text);
-  font-size: var(--fs-md);
+  color: var(--clr-text-placeholder);
+  font-size: var(--fs-sm);
+  line-height: 22px;
 }
 
 .package-selector-features svg {
   flex-shrink: 0;
   color: var(--clr-text-dark);
+  stroke-width: 3;
 }

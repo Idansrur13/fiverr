@@ -93,8 +93,8 @@
 }
 
 .gig-save-share .gig-save-btn {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 0;
   background: none;
   color: #b5b6ba;
@@ -110,8 +110,8 @@
 }
 
 .gig-save-share .gig-save-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 

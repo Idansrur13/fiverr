@@ -16,7 +16,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-md);
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 }
 
 .about-seller-avatar {
@@ -50,14 +50,20 @@
   gap: var(--space-xs);
 }
 
-.about-seller-header .star-icon,
+.about-seller-header .star-icon.filled,
 .about-seller-header .rating-value {
   color: #222325;
 }
 
+.about-seller-header .star-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .about-seller-contact {
-  flex: 0 0 auto;
-  padding: 8px 16px;
+  display: block;
+  margin-bottom: var(--space-lg);
+  padding: 8px 24px;
   border: 1px solid #222325;
   border-radius: 8px;
   color: #222325;
@@ -134,10 +140,6 @@
 
   .about-seller-header {
     flex-basis: calc(100% - 88px);
-  }
-
-  .about-seller-contact {
-    margin-left: auto;
   }
 
   .about-seller-details {

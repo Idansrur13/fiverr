@@ -11,17 +11,41 @@
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-md);
   overflow: visible;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-sm);
 }
 
-.gig-gallery-main img {
+/* Clips the sliding track to the rounded frame; the arrows stay outside it, half over the edge */
+.gig-gallery-viewport {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: inherit;
 }
 
-.gig-gallery-main button {
+.gig-gallery-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.gig-gallery-slide {
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.gig-gallery-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gig-gallery-track {
+    transition: none;
+  }
+}
+
+.gig-gallery-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -38,23 +62,23 @@
   z-index: 1;
 }
 
-.gig-gallery-main button:first-of-type {
+.gig-gallery-arrow.prev {
   left: 0;
   transform: translate(-50%, -50%);
 }
 
-.gig-gallery-main button:last-of-type {
+.gig-gallery-arrow.next {
   right: 0;
   transform: translate(50%, -50%);
 }
 
 @media (max-width: 600px) {
-  .gig-gallery-main button:first-of-type {
+  .gig-gallery-arrow.prev {
     left: var(--space-sm);
     transform: translateY(-50%);
   }
 
-  .gig-gallery-main button:last-of-type {
+  .gig-gallery-arrow.next {
     right: var(--space-sm);
     transform: translateY(-50%);
   }
@@ -62,7 +86,7 @@
 
 .gig-gallery-thumbs {
   display: flex;
-  gap: 0.625rem;
+  gap: 6px;
   overflow-x: auto;
   padding-bottom: 4px;
 }
@@ -78,20 +102,21 @@
 
 .gig-gallery-thumbs button {
   flex-shrink: 0;
-  width: 96px;
-  height: 64px;
+  width: 100px;
+  height: 60px;
   padding: 0;
-  border: 2px solid transparent;
+  border: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  opacity: 0.6;
+  opacity: 0.4;
   cursor: pointer;
+  transition: opacity 0.2s;
 }
 
+/* Like fiverr.com: no frame on the chosen thumbnail, it's only the one that isn't dimmed */
 .gig-gallery-thumbs button.active,
 .gig-gallery-thumbs button:hover {
   opacity: 1;
-  border-color: var(--clr-primary);
 }
 
 .gig-gallery-thumbs img {

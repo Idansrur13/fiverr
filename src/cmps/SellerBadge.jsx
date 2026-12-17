@@ -19,8 +19,9 @@ export function SellerBadge({ level, rating, reviewsCount, showReviews = true, r
               <Star
                 key={idx}
                 className={`star-icon ${idx < filledStars ? 'filled' : 'empty'}`}
-                size={12}
+                size={14}
                 fill="currentColor"
+                strokeWidth={0}
               />
             ))}
           </span>
