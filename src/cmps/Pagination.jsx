@@ -1,13 +1,16 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 // Like fiverr.com: plain page numbers, the current one underlined, and round arrows
-export function Pagination({ page, pageCount, onChangePage }) {
+export function Pagination({ page, pageCount, onChangePage, isCompact = false }) {
   if (pageCount <= 1) return null
 
-  const pages = Array.from({ length: pageCount }, (_, idx) => idx + 1)
+  const pages = Array.from({ length: pageCount }, (_, idx) => idx + 1).filter(
+    (pageNum) =>
+      !isCompact || pageNum === 1 || pageNum === pageCount || Math.abs(pageNum - page) <= 1,
+  )
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className={`pagination ${isCompact ? 'compact' : ''}`} aria-label="Pagination">
       <button
         type="button"
         className="pagination-step"
@@ -18,8 +21,13 @@ export function Pagination({ page, pageCount, onChangePage }) {
         <ChevronLeft size={20} aria-hidden="true" />
       </button>
       <ul>
-        {pages.map((pageNum) => (
+        {pages.map((pageNum, idx) => (
           <li key={pageNum}>
+            {idx > 0 && pageNum - pages[idx - 1] > 1 && (
+              <span className="pagination-gap" aria-hidden="true">
+                …
+              </span>
+            )}
             <button
               type="button"
               className={`pagination-page ${pageNum === page ? 'current' : ''}`}
