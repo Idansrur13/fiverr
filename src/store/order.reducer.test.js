@@ -64,6 +64,24 @@ describe('orderReducer', () => {
     ])
   })
 
+  it('UPDATE_ORDER moves one order between the counts when only a page is loaded', () => {
+    const counts = {
+      PENDING: 4,
+      IN_PROGRESS: 30,
+      DELIVERED: 2,
+      COMPLETED: 900,
+      CANCELLED: 1,
+      LATE: 1,
+    }
+    const lateOrder = { id: 'o2', status: 'IN_PROGRESS', dueAt: Date.now() - 60_000 }
+    const state = orderReducer(
+      { ...initialState, orders: [orders[0], lateOrder], counts },
+      { type: UPDATE_ORDER, order: { ...lateOrder, status: 'DELIVERED' } },
+    )
+
+    expect(state.counts).toEqual({ ...counts, IN_PROGRESS: 29, DELIVERED: 3, LATE: 0 })
+  })
+
   it('ADD_ORDER and UPDATE_ORDER also change the buyer orders', () => {
     let state = orderReducer(
       { orders: [], buyerOrders: orders },

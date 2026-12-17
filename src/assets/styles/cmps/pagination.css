@@ -51,3 +51,24 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.pagination li {
+  display: flex;
+  align-items: center;
+}
+
+.pagination-gap {
+  min-width: 24px;
+  text-align: center;
+  color: var(--clr-text-light);
+}
+
+@media (max-width: 767px) {
+  .pagination.compact .pagination-page {
+    min-width: 32px;
+  }
+
+  .pagination.compact .pagination-gap {
+    min-width: 16px;
+  }
+}

@@ -52,6 +52,13 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled()
   })
 
+  it('shows only the pages near the current one when compact', () => {
+    render(<Pagination page={50} pageCount={118} onChangePage={vi.fn()} isCompact />)
+
+    const pages = screen.getAllByRole('listitem').map((item) => item.textContent)
+    expect(pages).toEqual(['1', '…49', '50', '51', '…118'])
+  })
+
   it('is hidden when there is one page', () => {
     const { container } = render(<Pagination page={1} pageCount={1} onChangePage={vi.fn()} />)
 

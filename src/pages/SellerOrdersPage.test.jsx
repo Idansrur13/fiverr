@@ -8,6 +8,7 @@ import { store } from '../store/store'
 import { SET_ORDERS } from '../store/order.reducer'
 import { userService } from '../services/user.service'
 import { orderService } from '../services/order.service'
+import { getOrderCounts } from '../../shared/order-status.js'
 
 const seller = userService.getLoggedinUser()
 
@@ -57,10 +58,10 @@ const testOrders = [
   }),
 ]
 
-function renderPage() {
+function renderPage(url = '/') {
   return render(
     <Provider store={store}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[url]}>
         <SellerOrdersPage />
         <LocationOutput />
       </MemoryRouter>
@@ -120,7 +121,7 @@ describe('SellerOrdersPage', () => {
       'aria-selected',
       'true',
     )
-    const table = screen.getByRole('table')
+    const table = await screen.findByRole('table')
     expect(within(table).getByText('Delivered Buyer')).toBeInTheDocument()
     expect(within(table).queryByText('Newest Buyer')).not.toBeInTheDocument()
   })
@@ -164,8 +165,74 @@ describe('SellerOrdersPage', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Cancelled 0' }))
 
-    expect(screen.getByText('No cancelled orders to show')).toBeInTheDocument()
+    expect(await screen.findByText('No cancelled orders to show')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('asks only for the page of the selected tab', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const completed = Array.from({ length: 20 }, (_, idx) =>
+      makeOrder({
+        id: `completed-${idx}`,
+        buyerName: `Buyer ${idx}`,
+        status: 'COMPLETED',
+        createdAt: idx,
+      }),
+    )
+    orderService.query.mockImplementation(async ({ page }) =>
+      Object.defineProperties([...completed], {
+        counts: { value: { ...getOrderCounts([]), COMPLETED: 2313 } },
+        page: { value: page },
+        pageCount: { value: 116 },
+      }),
+    )
+    renderPage('/?tab=completed')
+
+    await screen.findByRole('table')
+    expect(screen.getByRole('tab', { name: 'Completed 2313' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+
+    await screen.findByRole('table')
+    expect(orderService.query).toHaveBeenLastCalledWith({
+      sellerId: seller.id,
+      status: 'COMPLETED',
+      page: 2,
+    })
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?tab=completed&page=2')
+
+    await user.click(screen.getByRole('tab', { name: 'Active 0' }))
+
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?tab=active')
+    expect(await screen.findByText('No active orders to show')).toBeInTheDocument()
+    expect(orderService.query).toHaveBeenLastCalledWith({
+      sellerId: seller.id,
+      status: 'ACTIVE',
+      page: 1,
+    })
+  })
+
+  it('keeps the page when an approved order stays in the active tab', async () => {
+    const user = userEvent.setup()
+    orderService.query.mockResolvedValue(
+      Object.defineProperties([testOrders[0]], {
+        counts: { value: { ...getOrderCounts([]), PENDING: 21 } },
+        page: { value: 2 },
+        pageCount: { value: 2 },
+      }),
+    )
+    vi.spyOn(orderService, 'updateStatus').mockResolvedValue({
+      ...testOrders[0],
+      status: 'IN_PROGRESS',
+    })
+    renderPage('/?page=2')
+
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+
+    expect(await screen.findByRole('button', { name: 'Deliver' })).toBeInTheDocument()
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?page=2')
+    expect(screen.getByRole('tab', { name: 'Active 21' })).toBeInTheDocument()
+    expect(orderService.query).toHaveBeenCalledTimes(1)
   })
 
   it('does not update the store when orders finish loading after unmount', async () => {

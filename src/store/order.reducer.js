@@ -21,24 +21,22 @@ export function orderReducer(state = initialState, action = {}) {
       }
     case SET_BUYER_ORDERS:
       return { ...state, buyerOrders: action.buyerOrders }
-    case ADD_ORDER: {
-      const orders = [action.order, ...state.orders]
+    case ADD_ORDER:
       return {
         ...state,
-        orders,
-        counts: getOrderCounts(orders),
+        orders: [action.order, ...state.orders],
+        counts: moveOrderCount(state, null, action.order),
         buyerOrders: [action.order, ...state.buyerOrders],
       }
-    }
     case UPDATE_ORDER: {
-      const orderExists = state.orders.some((order) => order.id === action.order.id)
-      const orders = orderExists
+      const prevOrder = state.orders.find((order) => order.id === action.order.id)
+      const orders = prevOrder
         ? state.orders.map((order) => (order.id === action.order.id ? action.order : order))
         : [action.order, ...state.orders]
       return {
         ...state,
         orders,
-        counts: getOrderCounts(orders),
+        counts: moveOrderCount(state, prevOrder, action.order),
         buyerOrders: state.buyerOrders.map((order) =>
           order.id === action.order.id ? action.order : order,
         ),
@@ -47,4 +45,15 @@ export function orderReducer(state = initialState, action = {}) {
     default:
       return state
   }
+}
+
+function moveOrderCount({ counts, orders }, prevOrder, nextOrder) {
+  const prevCounts = getOrderCounts(prevOrder ? [prevOrder] : [])
+  const nextCounts = getOrderCounts([nextOrder])
+  return Object.fromEntries(
+    Object.entries(counts || getOrderCounts(orders)).map(([status, count]) => [
+      status,
+      count - prevCounts[status] + nextCounts[status],
+    ]),
+  )
 }
