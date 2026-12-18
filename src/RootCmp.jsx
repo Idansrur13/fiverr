@@ -7,6 +7,7 @@ import { ProtectedRoute } from './cmps/ProtectedRoute'
 import { AppLoginModal } from './cmps/AppLoginModal'
 import { routes } from './routes'
 import { loadWishlist } from './store/wishlist.actions'
+import { loadNotifications } from './store/notification.actions'
 
 export function RootCmp() {
   const userId = useSelector((storeState) => storeState.userModule.user?.id)
@@ -14,6 +15,8 @@ export function RootCmp() {
   // The hearts need the user's saved gigs on every page, so they reload on login / logout
   useEffect(() => {
     loadWishlist().catch(() => {})
+    // The bell's count; the realtime event of #137 will reload it without a refresh
+    loadNotifications().catch(() => {})
   }, [userId])
 
   return (

@@ -1,5 +1,6 @@
 import { requireAppUser } from '../_lib/auth.js'
 import { createHandler, HttpError } from '../_lib/http.js'
+import { notifyOrderChange } from '../_lib/notifications.js'
 import { ORDER_INCLUDE, toOrderResponse } from '../_lib/order-response.js'
 import {
   ACTIVE_ORDER_STATUSES,
@@ -82,6 +83,7 @@ export default createHandler({
       },
       include: ORDER_INCLUDE,
     })
+    await notifyOrderChange(order, user.id)
 
     return res.status(201).json(toOrderResponse(order))
   },
