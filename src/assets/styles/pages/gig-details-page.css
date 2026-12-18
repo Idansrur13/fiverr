@@ -300,43 +300,51 @@
   margin-block: var(--space-xl);
 }
 
-.related-gigs-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
+.related-gigs-title {
+  margin: 0 0 var(--space-md);
 }
 
-.related-gigs-heading h2 {
-  margin: 0;
+.related-gigs-carousel {
+  position: relative;
 }
 
-.related-gigs-controls {
-  display: flex;
-  flex: 0 0 auto;
-  gap: var(--space-sm);
-}
-
-.related-gigs-controls button {
+/* Like the home carousels (#240): a white round arrow on each side, half outside the list,
+   in the middle of the card images (the top comes from RelatedGigs, 25% until it's measured) */
+.related-gigs-arrow {
+  position: absolute;
+  top: var(--related-gigs-arrow-top, 25%);
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   color: var(--clr-text-dark);
   background-color: var(--clr-bg);
-  border: 1px solid var(--clr-border);
+  border: 0;
   border-radius: 50%;
+  box-shadow: var(--shadow-service-card);
+  transform: translateY(-50%);
+  cursor: pointer;
 }
 
-.related-gigs-controls button:hover:not(:disabled) {
+.related-gigs-arrow:hover {
   background-color: var(--clr-bg-hover);
 }
 
-.related-gigs-controls button:disabled {
-  color: var(--clr-text-placeholder);
-  cursor: not-allowed;
-  opacity: 0.55;
+.related-gigs-arrow:focus-visible {
+  outline: 2px solid var(--clr-text-dark);
+  outline-offset: 2px;
+}
+
+/* Never past the side gutter, so the page doesn't scroll sideways on narrow screens */
+.related-gigs-arrow.prev {
+  left: 0;
+  translate: max(-50%, -1 * var(--layout-gutter)) 0;
+}
+
+.related-gigs-arrow.next {
+  right: 0;
+  translate: min(50%, var(--layout-gutter)) 0;
 }
 
 .related-gigs-viewport {
@@ -384,7 +392,7 @@
     margin-bottom: var(--space-xl);
   }
 
-  .related-gigs-controls {
+  .related-gigs-arrow {
     display: none;
   }
 

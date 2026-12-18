@@ -47,7 +47,7 @@ export function GigGallery({ images = [] }) {
           <>
             <button
               type="button"
-              className="gig-gallery-arrow prev"
+              className="carousel-arrow gig-gallery-arrow prev"
               onClick={handlePrev}
               aria-label="Previous image"
             >
@@ -55,7 +55,7 @@ export function GigGallery({ images = [] }) {
             </button>
             <button
               type="button"
-              className="gig-gallery-arrow next"
+              className="carousel-arrow gig-gallery-arrow next"
               onClick={handleNext}
               aria-label="Next image"
             >
