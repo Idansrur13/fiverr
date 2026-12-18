@@ -7,6 +7,7 @@ import { openLoginModal } from '../store/user.actions'
 import { UserMenu } from './UserMenu'
 import { OrdersDropdown } from './OrdersDropdown'
 import { HeaderIconButton } from './HeaderIconButton'
+import { NotificationsPanel } from './NotificationsPanel'
 import { SearchBar } from './SearchBar'
 import { CategoryBar } from './CategoryBar'
 import { MobileMenu } from './MobileMenu'
@@ -32,6 +33,9 @@ export function AppHeader() {
   const isSearchShown = !isHomePage || isScrolledPast
   const isLoggedIn = useSelector((storeState) => Boolean(storeState.userModule.user))
   const isAuthChecked = useSelector((storeState) => storeState.userModule.isAuthChecked)
+  const unreadNotificationsCount = useSelector(
+    (storeState) => storeState.notificationModule.unreadCount,
+  )
   // Home: guests get the section links (the new home, #198), logged in users the categories
   const isHomeSectionsShown = isHomePage && isAuthChecked && !isLoggedIn
   const isCategoryBarShown = pathname === '/explore' || (isHomePage && isLoggedIn)
@@ -92,10 +96,9 @@ export function AppHeader() {
           </NavLink>
           {isLoggedIn && (
             <div className="header-icons">
-              {/* Soli fills the panel with order updates in #156 */}
-              <HeaderIconButton icon={Bell} label="Notifications">
-                <h2 className="header-notifications-title">Notifications</h2>
-                <p className="header-notifications-empty">No notifications yet</p>
+              {/* Order updates (#156): the count of the unread ones, and the list when opened */}
+              <HeaderIconButton icon={Bell} label="Notifications" badge={unreadNotificationsCount}>
+                {({ close }) => <NotificationsPanel onClose={close} />}
               </HeaderIconButton>
               {/* The unread count comes with #137 */}
               <HeaderIconButton icon={Mail} label="Messages" to="/inbox" />

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 // One icon of the logged in header row, like fiverr.com: an icon with a tooltip, an optional
 // count (shown above 0, "9+" above 9), and either a link (`to`) or a panel that opens under it
 // (`children`). The panel closes on Escape or an outside click, and the focus goes back.
+// `children` can be a function that gets `close`, for a panel that closes itself (a link in it).
 export function HeaderIconButton({ icon, label, badge = 0, to, children }) {
   const IconCmp = icon
   const [isOpen, setIsOpen] = useState(false)
@@ -65,7 +66,7 @@ export function HeaderIconButton({ icon, label, badge = 0, to, children }) {
       )}
       {!to && isOpen && (
         <div className="header-icon-panel" id={panelId} role="dialog" aria-label={label}>
-          {children}
+          {typeof children === 'function' ? children({ close: () => setIsOpen(false) }) : children}
         </div>
       )}
     </div>

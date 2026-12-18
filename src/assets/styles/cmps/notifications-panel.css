@@ -1,0 +1,79 @@
+/* The bell's list of order updates (#156), like fiverr.com: a photo, the text, the time and a dot */
+.notifications-list {
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px var(--space-md);
+  border: 0;
+  border-bottom: 1px solid var(--clr-divider);
+  background-color: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.notifications-list li:last-child .notification-item {
+  border-bottom: 0;
+}
+
+.notification-item:hover,
+.notification-item:focus-visible {
+  background-color: var(--clr-bg-hover);
+}
+
+.notification-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--clr-border);
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+.notification-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notification-text {
+  color: var(--clr-text-dark);
+  line-height: 1.4;
+}
+
+.notification-item.is-unread .notification-text {
+  font-weight: 600;
+}
+
+.notification-gig {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  color: var(--clr-text-light);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notification-time {
+  font-size: var(--fs-xs);
+  color: var(--clr-text-light);
+}
+
+.notification-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background-color: var(--clr-primary);
+}

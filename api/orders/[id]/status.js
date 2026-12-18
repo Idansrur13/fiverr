@@ -1,5 +1,6 @@
 import { requireAppUser } from '../../_lib/auth.js'
 import { createHandler, HttpError } from '../../_lib/http.js'
+import { notifyOrderChange } from '../../_lib/notifications.js'
 import { ORDER_INCLUDE, toOrderResponse } from '../../_lib/order-response.js'
 import { isValidStatusTransition } from '../../../shared/order-status.js'
 import { prisma } from '../../_lib/prisma.js'
@@ -43,6 +44,7 @@ export default createHandler({
       where: { id: orderId },
       include: ORDER_INCLUDE,
     })
+    await notifyOrderChange(updatedOrder, user.id)
     return res.status(200).json(toOrderResponse(updatedOrder))
   },
 })
