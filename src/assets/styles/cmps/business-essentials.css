@@ -2,7 +2,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: 60px;
+  margin-block-end: calc(-1 * var(--space-section) / 2);
+  padding-block: calc(var(--space-section) / 2);
   background:
     radial-gradient(circle 300px at 9% 14%, var(--clr-glow-brown), transparent),
     radial-gradient(circle 280px at 95% 50%, var(--clr-glow-red), transparent),
@@ -12,7 +13,7 @@
 }
 
 .home-hero + .business-essentials {
-  margin-block-start: calc(-1 * var(--space-xl));
+  margin-block-start: calc(-1 * var(--space-section));
 }
 
 .business-essentials-content {
@@ -31,6 +32,7 @@
   border: 1px solid color-mix(in srgb, var(--clr-bg) 28%, transparent);
   border-radius: 24px;
   background-color: color-mix(in srgb, var(--clr-bg) 10%, transparent);
+  box-shadow: var(--shadow-glass);
   backdrop-filter: blur(30px) saturate(1.3);
 }
 
@@ -237,10 +239,6 @@
 }
 
 @media (max-width: 899px) {
-  .business-essentials {
-    padding-block: var(--space-xl);
-  }
-
   .business-essentials-cards {
     flex-direction: column;
     gap: var(--space-md);

@@ -1,8 +1,13 @@
 /* Full width, so the hero can touch both edges of the screen. The hero starts right under
    the header, so the top padding of main-content is cancelled here. */
 .home-page {
-  row-gap: var(--space-xl);
+  row-gap: var(--space-section);
   margin-block-start: calc(-1 * var(--space-xl));
+  padding-block-end: calc(var(--space-section) / 2);
+}
+
+.home-page > [id]:not(.business-essentials) {
+  scroll-margin-top: var(--space-xl);
 }
 
 /* The logged in home page (#148) */
@@ -19,6 +24,10 @@
 .welcome-back p {
   margin-block-start: var(--space-xs);
   color: var(--clr-text-light);
+}
+
+:is(.welcome-back, .home-gig-row) + .home-gig-row {
+  margin-block-start: calc(var(--space-xl) - var(--space-section));
 }
 
 .home-gig-row h2 {
