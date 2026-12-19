@@ -9,8 +9,16 @@ export function GigGallery({ images = [] }) {
 
   // Keeps the active thumbnail in view when the arrows move past the visible ones
   useEffect(() => {
-    const activeThumb = thumbsRef.current?.children[activeIdx]
-    activeThumb?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    const thumbs = thumbsRef.current
+    const activeThumb = thumbs?.children[activeIdx]
+    if (!activeThumb) return
+
+    const thumbsRect = thumbs.getBoundingClientRect()
+    const thumbRect = activeThumb.getBoundingClientRect()
+    const overflowStart = thumbRect.left - thumbsRect.left
+    const overflowEnd = thumbRect.right - thumbsRect.right
+    if (overflowStart < 0) thumbs.scrollBy?.({ left: overflowStart, behavior: 'smooth' })
+    else if (overflowEnd > 0) thumbs.scrollBy?.({ left: overflowEnd, behavior: 'smooth' })
   }, [activeIdx])
 
   if (!images.length) return <p>No images to display</p>
