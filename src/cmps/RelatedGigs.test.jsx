@@ -149,14 +149,37 @@ describe('RelatedGigs', () => {
     expect(userService.getById).toHaveBeenCalledWith('seller-1')
   })
 
-  it('keeps the previous arrow disabled at the start of the carousel', async () => {
+  it('hides the previous arrow at the start of the related gigs', async () => {
     mockIntersectionObserver({ triggerOnObserve: true })
     renderRelatedGigs()
     const carousel = await screen.findByRole('region', {
       name: 'People who viewed this service also viewed',
     })
 
-    expect(within(carousel).getByRole('button', { name: 'Previous gigs' })).toBeDisabled()
+    await within(carousel).findByText('Category gig 0')
+    expect(
+      within(carousel).queryByRole('button', { name: 'Previous gigs' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the next arrow when there are more gigs to scroll to', async () => {
+    mockIntersectionObserver({ triggerOnObserve: true })
+    const scrollWidth = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900)
+    const clientWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+    renderRelatedGigs()
+    const carousel = await screen.findByRole('region', {
+      name: 'People who viewed this service also viewed',
+    })
+    await within(carousel).findByText('Category gig 0')
+    window.dispatchEvent(new Event('resize'))
+
+    expect(await within(carousel).findByRole('button', { name: 'Next gigs' })).toBeInTheDocument()
+    expect(
+      within(carousel).queryByRole('button', { name: 'Previous gigs' }),
+    ).not.toBeInTheDocument()
+
+    scrollWidth.mockRestore()
+    clientWidth.mockRestore()
   })
 
   it('shows the other gigs of a seller from the DB instead of the error', async () => {

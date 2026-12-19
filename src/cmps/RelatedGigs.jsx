@@ -44,6 +44,7 @@ function RelatedGigCarousel({ type, gig }) {
   const [hasError, setHasError] = useState(false)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
+  const [arrowTop, setArrowTop] = useState(null)
   const isSellerCarousel = type === 'seller'
   const title = isSellerCarousel
     ? `More services by ${gig.owner?.fullname || 'this seller'}`
@@ -90,6 +91,9 @@ function RelatedGigCarousel({ type, gig }) {
     if (!list) return
     setCanScrollPrev(list.scrollLeft > 0)
     setCanScrollNext(list.scrollLeft + list.clientWidth < list.scrollWidth - 1)
+    // The arrows sit in the middle of the card images, not of the whole cards (#241)
+    const firstImage = list.querySelector('.gig-preview-media')
+    if (firstImage?.offsetHeight) setArrowTop(firstImage.offsetHeight / 2)
   }, [])
 
   useEffect(() => {
@@ -117,27 +121,9 @@ function RelatedGigCarousel({ type, gig }) {
       aria-labelledby={`related-gigs-${type}-title`}
       aria-busy={isLoading}
     >
-      <div className="related-gigs-heading">
-        <h2 id={`related-gigs-${type}-title`}>{title}</h2>
-        <div className="related-gigs-controls">
-          <button
-            type="button"
-            aria-label="Previous gigs"
-            onClick={() => scroll(-1)}
-            disabled={!canScrollPrev}
-          >
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next gigs"
-            onClick={() => scroll(1)}
-            disabled={!canScrollNext}
-          >
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+      <h2 className="related-gigs-title" id={`related-gigs-${type}-title`}>
+        {title}
+      </h2>
       {hasError ? (
         <p className="related-gigs-error" role="alert">
           Could not load related services. Please try again later.
@@ -147,12 +133,38 @@ function RelatedGigCarousel({ type, gig }) {
           Loading services...
         </p>
       ) : (
-        <div className="related-gigs-viewport" ref={listRef} onScroll={updateScrollState}>
-          <div className="related-gigs-list">
-            {gigs.map((relatedGig) => (
-              <GigPreview key={relatedGig.id} gig={relatedGig} />
-            ))}
+        <div
+          className="related-gigs-carousel"
+          style={arrowTop ? { '--related-gigs-arrow-top': `${arrowTop}px` } : undefined}
+        >
+          {/* An arrow shows only when there's more to scroll that way, never a grey one (#241) */}
+          {canScrollPrev && (
+            <button
+              type="button"
+              className="carousel-arrow related-gigs-arrow prev"
+              aria-label="Previous gigs"
+              onClick={() => scroll(-1)}
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+          )}
+          <div className="related-gigs-viewport" ref={listRef} onScroll={updateScrollState}>
+            <div className="related-gigs-list">
+              {gigs.map((relatedGig) => (
+                <GigPreview key={relatedGig.id} gig={relatedGig} />
+              ))}
+            </div>
           </div>
+          {canScrollNext && (
+            <button
+              type="button"
+              className="carousel-arrow related-gigs-arrow next"
+              aria-label="Next gigs"
+              onClick={() => scroll(1)}
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </section>

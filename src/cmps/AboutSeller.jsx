@@ -67,12 +67,14 @@ export function AboutSeller({ owner, rating, reviewsCount }) {
           </h3>
           <SellerBadge level={level} rating={rating} reviewsCount={reviewsCount} />
         </div>
-        {!(loggedInUser?.id && owner?.id && loggedInUser.id === owner.id) && (
-          <button className="about-seller-contact" type="button" disabled>
-            Contact me
-          </button>
-        )}
       </div>
+
+      {/* Like fiverr.com: the button sits under the seller's photo and name */}
+      {!(loggedInUser?.id && owner?.id && loggedInUser.id === owner.id) && (
+        <button className="about-seller-contact" type="button" disabled>
+          Contact me
+        </button>
+      )}
 
       {hasDetails && (
         <div className={`about-seller-card${about && detailItems.length ? ' has-about' : ''}`}>
