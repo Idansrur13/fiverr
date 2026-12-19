@@ -5,13 +5,13 @@
   flex-direction: column;
   gap: var(--space-lg);
   min-width: 0;
-  padding-block: var(--space-xl);
 }
 
 /* One row that scrolls sideways when the tabs don't fit */
 .category-showcase-tabs {
   display: flex;
-  gap: var(--space-sm);
+  justify-content: space-between;
+  gap: var(--space-xs);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -46,6 +46,7 @@
 .category-showcase-panel {
   display: flex;
   flex-direction: column;
+  gap: var(--space-lg);
 }
 
 /* Masonry: CSS columns, each item kept whole inside its column */

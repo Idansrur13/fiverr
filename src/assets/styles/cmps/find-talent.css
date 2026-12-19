@@ -3,7 +3,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
-  padding-block: var(--space-xl);
 }
 
 .find-talent > h2 {
@@ -58,8 +57,7 @@
 }
 
 .find-talent-card .search-bar {
-  width: 100%;
-  max-width: none;
+  border: 1px solid var(--clr-divider);
   background-color: var(--clr-bg);
 }
 

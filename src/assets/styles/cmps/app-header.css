@@ -278,6 +278,7 @@
    when it doesn't fit */
 .home-sections ul {
   display: flex;
+  margin-inline: calc(-1 * var(--space-md));
   gap: var(--space-sm);
   overflow-x: auto;
   scrollbar-width: none;

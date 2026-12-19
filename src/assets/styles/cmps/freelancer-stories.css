@@ -3,9 +3,8 @@
 .freelancer-stories {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--space-xl);
   min-width: 0;
-  padding-block: var(--space-xl);
 }
 
 .freelancer-stories-header h2 {

@@ -56,7 +56,7 @@ const CATEGORIES = [
 // demo gigs), in a few heights for the masonry grid; they can be swapped here in one place.
 const SUBCATEGORY_IMG_BASE = 'https://picsum.photos/seed'
 const SUBCATEGORY_IMG_WIDTH = 400
-const SUBCATEGORY_IMG_HEIGHTS = [300, 420, 360, 260]
+const SUBCATEGORY_IMG_HEIGHTS = [300, 420, 400, 320]
 
 const SUBCATEGORY_NAMES = {
   'graphics-design': [
